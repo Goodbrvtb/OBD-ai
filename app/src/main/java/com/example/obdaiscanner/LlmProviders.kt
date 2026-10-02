@@ -33,7 +33,7 @@ object LlmProviders {
             title = "Локальная нейросеть (на телефоне)",
             apiStyle = LlmProvider.ApiStyle.OPENAI,
             baseUrl = "",
-            models = listOf("gemma3_270m_q8", "gemma3_1b_int4"),
+            models = OnDeviceModelCatalog.MODELS.map { it.id },
             hint = "Нужно скачать модель ниже (.task через MediaPipe или .gguf через llama.cpp, в т.ч. CARpsy — офлайн-резерв по DTC). " +
                 "Работает без интернета и без API-ключа. Может быть медленно на слабых CPU."
         ),

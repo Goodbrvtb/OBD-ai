@@ -56,6 +56,31 @@
                     android:text="@string/home_ecu_line"/>
 
                 <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_vehicle_pick"
+                    android:textColor="@color/obd_accent_dim"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="8dp"/>
+
+                <Spinner
+                    android:id="@+id/spinHomeVehicle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+
+                <TextView
+                    android:id="@+id/txtVehicleStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/obd_muted"
+                    android:textSize="12sp"
+                    android:layout_marginTop="2dp"
+                    android:visibility="gone"/>
+
+                <TextView
                     android:id="@+id/txtVinStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

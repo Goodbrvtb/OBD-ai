@@ -8,7 +8,6 @@ import android.widget.Button
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 
 class WorkLogActivity : AppCompatActivity() {
@@ -112,7 +111,7 @@ class WorkLogActivity : AppCompatActivity() {
                 refreshSessions(selectCurrent = true)
             }
             else -> {
-                AlertDialog.Builder(this)
+                ObdDialogs.appCompatBuilder(this)
                     .setTitle("Удалить сессию?")
                     .setMessage(sel.label())
                     .setPositiveButton("Удалить") { _, _ ->
@@ -126,6 +125,8 @@ class WorkLogActivity : AppCompatActivity() {
                         toast("История очищена")
                     }
                     .setNegativeButton("Отмена", null)
+                    .create()
+                    .also { ObdDialogs.ensureReadable(it) }
                     .show()
             }
         }

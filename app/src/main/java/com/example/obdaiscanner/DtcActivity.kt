@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.concurrent.thread
@@ -83,11 +82,13 @@ class DtcActivity : BaseScreenActivity() {
 
     private fun confirmClear() {
         if (requireObdOrToast() == null) return
-        AlertDialog.Builder(this)
+        ObdDialogs.appCompatBuilder(this)
             .setTitle(R.string.dtc_clear_title)
             .setMessage(R.string.dtc_clear_message)
             .setPositiveButton(R.string.dtc_clear_confirm) { _, _ -> clear() }
             .setNegativeButton(R.string.dtc_clear_cancel, null)
+            .create()
+            .also { ObdDialogs.ensureReadable(it) }
             .show()
     }
 
@@ -160,13 +161,15 @@ class DtcActivity : BaseScreenActivity() {
     }
 
     private fun showDetail(code: String) {
-        AlertDialog.Builder(this)
+        ObdDialogs.appCompatBuilder(this)
             .setTitle(code)
             .setMessage(model.describeDtc(code))
             .setPositiveButton(android.R.string.ok, null)
             .setNeutralButton("AI") { _, _ ->
                 startActivity(android.content.Intent(this, AiActivity::class.java))
             }
+            .create()
+            .also { ObdDialogs.ensureReadable(it) }
             .show()
     }
 

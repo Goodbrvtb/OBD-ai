@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /**
  * AI-анализ OBD:
@@ -118,6 +119,9 @@ class AiAnalyzer(context: Context) {
         pack: AiContextPrep.Pack,
         isCancelled: () -> Boolean = { false }
     ): RemoteResult {
+        if (!VehicleProfiles.cloudConsent(appCtx)) {
+            throw IllegalStateException("Нет согласия на облачный AI (Настройки → AI)")
+        }
         val cfg = loadRemoteConfig()
         if (!isRemoteEnabled()) throw IllegalStateException("Облачный API не настроен (провайдер/ключ)")
 
@@ -128,13 +132,20 @@ class AiAnalyzer(context: Context) {
 
         val attempts = mutableListOf<String>()
         var lastError: Exception? = null
+        pruneExpiredCache()
 
         for (model in queue) {
             if (isCancelled()) throw AiCancelledException()
-            val cacheKey = "cache_" + (cfg.provider.id + "|" + model + "|" + promptKey).hashCode()
+            val digest = sha256Hex(cfg.provider.id + "|" + model + "|" + promptKey)
+            val cacheKey = "cache_v2_$digest"
+            val metaKey = "cache_meta_$digest"
             prefs.getString(cacheKey, null)?.let { cached ->
-                attempts += "$model: кэш"
-                return RemoteResult("📦 Из кэша ($model):\n$cached", model, attempts)
+                val savedAt = prefs.getLong(metaKey, 0L)
+                if (savedAt > 0L && System.currentTimeMillis() - savedAt < CACHE_TTL_MS) {
+                    attempts += "$model: кэш"
+                    return RemoteResult("📦 Из кэша ($model):\n$cached", model, attempts)
+                }
+                prefs.edit().remove(cacheKey).remove(metaKey).apply()
             }
             try {
                 val tryCfg = cfg.copy(model = model)
@@ -146,8 +157,7 @@ class AiAnalyzer(context: Context) {
                     attempts += "$model: пустой ответ"
                     continue
                 }
-                prefs.edit().putString(cacheKey, text).apply()
-                // запоминаем удачную модель как выбранную
+                putCache(cacheKey, metaKey, text)
                 prefs.edit().putString(KEY_MODEL, model).apply()
                 attempts += "$model: OK"
                 val prefix = if (attempts.size > 1) {
@@ -166,6 +176,58 @@ class AiAnalyzer(context: Context) {
             "Все модели не ответили (${queue.size}):\n$detail",
             lastError
         )
+    }
+
+    private fun sha256Hex(s: String): String {
+        val dig = MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8))
+        return dig.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun putCache(cacheKey: String, metaKey: String, text: String) {
+        val ed = prefs.edit()
+            .putString(cacheKey, text)
+            .putLong(metaKey, System.currentTimeMillis())
+        ed.apply()
+        pruneCacheSize()
+    }
+
+    private fun pruneExpiredCache() {
+        val now = System.currentTimeMillis()
+        val ed = prefs.edit()
+        var changed = false
+        prefs.all.keys.filter { it.startsWith("cache_meta_") }.forEach { metaKey ->
+            val savedAt = prefs.getLong(metaKey, 0L)
+            if (savedAt <= 0L || now - savedAt >= CACHE_TTL_MS) {
+                val digest = metaKey.removePrefix("cache_meta_")
+                ed.remove(metaKey).remove("cache_v2_$digest")
+                // legacy hashCode keys cleanup opportunistically
+                changed = true
+            }
+        }
+        // remove old hashCode cache_* without meta
+        prefs.all.keys.filter { it.startsWith("cache_") && !it.startsWith("cache_v2_") && !it.startsWith("cache_meta_") }
+            .forEach {
+                ed.remove(it)
+                changed = true
+            }
+        if (changed) ed.apply()
+    }
+
+    private fun pruneCacheSize() {
+        val metas = prefs.all.entries
+            .filter { it.key.startsWith("cache_meta_") }
+            .mapNotNull { e ->
+                val t = (e.value as? Long) ?: return@mapNotNull null
+                e.key to t
+            }
+            .sortedByDescending { it.second }
+        if (metas.size <= CACHE_MAX_ENTRIES) return
+        val ed = prefs.edit()
+        metas.drop(CACHE_MAX_ENTRIES).forEach { (metaKey, _) ->
+            val digest = metaKey.removePrefix("cache_meta_")
+            ed.remove(metaKey).remove("cache_v2_$digest")
+        }
+        ed.apply()
     }
 
     /** Выбранная модель первой, затем остальные из списка провайдера без дублей. */
@@ -301,6 +363,8 @@ class AiAnalyzer(context: Context) {
 
     companion object {
         private const val MAX_OUT_TOKENS = 2048
+        private const val CACHE_TTL_MS = 24L * 60 * 60 * 1000
+        private const val CACHE_MAX_ENTRIES = 20
         const val PREFS = "obd_ai_prefs"
         const val KEY_PROVIDER = "llm_provider"
         const val KEY_MODEL = "llm_model"

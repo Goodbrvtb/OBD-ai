@@ -530,6 +530,14 @@ class AiActivity : BaseScreenActivity() {
                             )
                         }
                     }
+                    !VehicleProfiles.cloudConsent(this@AiActivity) -> {
+                        val out = local + "\n\n— Нет согласия на облачный AI."
+                        ObdSession.lastAiReport = out
+                        ui {
+                            txtResult.text = out
+                            showError(getString(R.string.ai_cloud_consent_needed))
+                        }
+                    }
                     else -> {
                         ui {
                             txtResult.text = "Локальные правила готовы.\nЗапрос в облако…"

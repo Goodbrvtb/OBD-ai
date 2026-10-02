@@ -4,9 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.AdapterView
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +21,10 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var txtEcu: TextView
     private lateinit var txtVin: TextView
     private lateinit var txtProfile: TextView
+    private lateinit var txtVehicle: TextView
+    private lateinit var spinHomeVehicle: Spinner
+    private var homeVehicles: List<VehicleProfile> = emptyList()
+    @Volatile private var suppressHomeVehicle = false
 
     private data class Tile(val titleRes: Int, val iconRes: Int, val action: () -> Unit)
 
@@ -31,9 +37,22 @@ class HomeActivity : AppCompatActivity() {
         txtEcu = findViewById(R.id.txtEcuStatus)
         txtVin = findViewById(R.id.txtVinStatus)
         txtProfile = findViewById(R.id.txtProfileStatus)
+        txtVehicle = findViewById(R.id.txtVehicleStatus)
+        spinHomeVehicle = findViewById(R.id.spinHomeVehicle)
         ObdSession.ensureManager()
         WorkLog.init(this)
         DebugLog.enabled = true
+
+        spinHomeVehicle.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressHomeVehicle) return
+                if (homeVehicles.isEmpty() || position !in homeVehicles.indices) return
+                VehicleProfiles.setActiveId(this@HomeActivity, homeVehicles[position].id)
+                txtVehicle.visibility = View.VISIBLE
+                txtVehicle.text = getString(R.string.home_vehicle_line, homeVehicles[position].label())
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
 
         val host = findViewById<LinearLayout>(R.id.layoutMenuSections)
         addSection(
@@ -130,6 +149,23 @@ class HomeActivity : AppCompatActivity() {
         refreshStatus()
     }
 
+    private fun reloadHomeVehicles() {
+        homeVehicles = VehicleProfiles.all(this)
+        suppressHomeVehicle = true
+        if (homeVehicles.isEmpty()) {
+            spinHomeVehicle.adapter = SpinnerAdapters.of(this, listOf(getString(R.string.home_vehicle_none)))
+            txtVehicle.visibility = View.GONE
+        } else {
+            spinHomeVehicle.adapter = SpinnerAdapters.of(this, homeVehicles.map { it.label() })
+            val aid = VehicleProfiles.activeId(this)
+            val idx = homeVehicles.indexOfFirst { it.id == aid }.takeIf { it >= 0 } ?: 0
+            spinHomeVehicle.setSelection(idx)
+            txtVehicle.visibility = View.VISIBLE
+            txtVehicle.text = getString(R.string.home_vehicle_line, homeVehicles[idx].label())
+        }
+        suppressHomeVehicle = false
+    }
+
     private fun refreshStatus() {
         val elmOk = ObdSession.elmConnected
         val ok = ContextCompat.getColor(this, R.color.obd_ok)
@@ -148,6 +184,9 @@ class HomeActivity : AppCompatActivity() {
             txtEcu.text = getString(R.string.home_ecu_line, "—")
             txtEcu.setTextColor(muted)
         }
+
+        reloadHomeVehicles()
+        txtVehicle.setTextColor(muted)
 
         val vin = ObdSession.vin
         if (!vin.isNullOrBlank()) {

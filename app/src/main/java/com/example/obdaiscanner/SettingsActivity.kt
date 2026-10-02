@@ -32,6 +32,14 @@ class SettingsActivity : BaseScreenActivity() {
     private lateinit var progressOnDevice: ProgressBar
     private lateinit var layoutDownloadError: View
     private lateinit var txtDownloadError: TextView
+    private lateinit var spinVehicleProfiles: Spinner
+    private lateinit var editVehicleMake: EditText
+    private lateinit var editVehicleModel: EditText
+    private lateinit var editVehicleDisp: EditText
+    private lateinit var editVehicleYear: EditText
+    private var vehicleList: List<VehicleProfile> = emptyList()
+    private var editingVehicleId: String? = null
+    @Volatile private var suppressVehicleSpinner = false
     @Volatile private var downloading = false
     private var lastDownloadError: String = ""
     private var lastErrorSpec: OnDeviceModelSpec? = null
@@ -99,6 +107,16 @@ class SettingsActivity : BaseScreenActivity() {
         DebugLog.enabled = chkDebug.isChecked
         editMac.setText(prefs.getString(AppPrefs.KEY_LAST_MAC, "") ?: "")
         refreshFontLabel()
+
+        spinVehicleProfiles = findViewById(R.id.spinVehicleProfiles)
+        editVehicleMake = findViewById(R.id.editVehicleMake)
+        editVehicleModel = findViewById(R.id.editVehicleModel)
+        editVehicleDisp = findViewById(R.id.editVehicleDisp)
+        editVehicleYear = findViewById(R.id.editVehicleYear)
+        setupVehicleProfilesUi()
+
+        findViewById<CheckBox>(R.id.chkCloudConsent).isChecked = VehicleProfiles.cloudConsent(this)
+        findViewById<CheckBox>(R.id.chkSendFullVin).isChecked = VehicleProfiles.sendFullVin(this)
 
         when (AppPrefs.pollSpeed(this)) {
             AppPrefs.SPEED_TURBO -> findViewById<RadioButton>(R.id.rbSpeedTurbo).isChecked = true
@@ -202,6 +220,16 @@ class SettingsActivity : BaseScreenActivity() {
                 .putBoolean(AppPrefs.KEY_DEBUG, chkDebug.isChecked)
                 .putString(AppPrefs.KEY_LAST_MAC, editMac.text.toString().trim().uppercase())
                 .apply()
+            // текущий редактируемый профиль авто тоже сохраняем
+            saveCurrentVehicleForm(makeActive = false, toastOk = false)
+            VehicleProfiles.setCloudConsent(
+                this,
+                findViewById<CheckBox>(R.id.chkCloudConsent).isChecked
+            )
+            VehicleProfiles.setSendFullVin(
+                this,
+                findViewById<CheckBox>(R.id.chkSendFullVin).isChecked
+            )
             saveAi()
             toast("Настройки сохранены")
         }
@@ -376,6 +404,103 @@ class SettingsActivity : BaseScreenActivity() {
         store.setHfToken(editHfToken.text.toString())
         ai.saveRemoteConfig(provider.id, model, editKey.text.toString(), editUrl.text.toString())
         refreshOnDeviceStatus()
+    }
+
+    private fun setupVehicleProfilesUi() {
+        findViewById<Button>(R.id.btnVehicleNew).setOnClickListener {
+            editingVehicleId = null
+            clearVehicleForm()
+            toast("Новый профиль — заполните и нажмите «Сохранить»")
+        }
+        findViewById<Button>(R.id.btnVehicleSave).setOnClickListener {
+            saveCurrentVehicleForm(makeActive = true, toastOk = true)
+        }
+        findViewById<Button>(R.id.btnVehicleDelete).setOnClickListener {
+            val id = editingVehicleId
+            if (id.isNullOrBlank()) {
+                clearVehicleForm()
+                toast(getString(R.string.toast_vehicle_deleted))
+                return@setOnClickListener
+            }
+            ObdDialogs.appCompatBuilder(this)
+                .setTitle(R.string.btn_vehicle_delete)
+                .setMessage(readVehicleForm().label())
+                .setPositiveButton(R.string.btn_vehicle_delete) { _, _ ->
+                    VehicleProfiles.delete(this, id)
+                    editingVehicleId = null
+                    reloadVehicleSpinner(selectActive = true)
+                    toast(getString(R.string.toast_vehicle_deleted))
+                }
+                .setNegativeButton(R.string.dtc_clear_cancel, null)
+                .create()
+                .also { ObdDialogs.ensureReadable(it) }
+                .show()
+        }
+        spinVehicleProfiles.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (suppressVehicleSpinner) return
+                if (vehicleList.isEmpty() || pos !in vehicleList.indices) return
+                bindVehicleForm(vehicleList[pos])
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+        reloadVehicleSpinner(selectActive = true)
+    }
+
+    private fun reloadVehicleSpinner(selectActive: Boolean) {
+        vehicleList = VehicleProfiles.all(this)
+        val labels = if (vehicleList.isEmpty()) {
+            listOf(getString(R.string.home_vehicle_none))
+        } else {
+            vehicleList.map { it.label() }
+        }
+        suppressVehicleSpinner = true
+        spinVehicleProfiles.adapter = SpinnerAdapters.of(this, labels)
+        if (vehicleList.isNotEmpty()) {
+            val wantId = if (selectActive) VehicleProfiles.activeId(this) else editingVehicleId
+            val idx = vehicleList.indexOfFirst { it.id == wantId }.takeIf { it >= 0 } ?: 0
+            spinVehicleProfiles.setSelection(idx)
+            bindVehicleForm(vehicleList[idx])
+        } else {
+            editingVehicleId = null
+            clearVehicleForm()
+        }
+        suppressVehicleSpinner = false
+    }
+
+    private fun bindVehicleForm(p: VehicleProfile) {
+        editingVehicleId = p.id
+        editVehicleMake.setText(p.make)
+        editVehicleModel.setText(p.model)
+        editVehicleDisp.setText(p.displacementL)
+        editVehicleYear.setText(p.year)
+    }
+
+    private fun clearVehicleForm() {
+        editVehicleMake.setText("")
+        editVehicleModel.setText("")
+        editVehicleDisp.setText("")
+        editVehicleYear.setText("")
+    }
+
+    private fun readVehicleForm(): VehicleProfile = VehicleProfile(
+        id = editingVehicleId ?: java.util.UUID.randomUUID().toString(),
+        make = editVehicleMake.text.toString(),
+        model = editVehicleModel.text.toString(),
+        displacementL = editVehicleDisp.text.toString(),
+        year = editVehicleYear.text.toString()
+    )
+
+    private fun saveCurrentVehicleForm(makeActive: Boolean, toastOk: Boolean) {
+        val profile = readVehicleForm()
+        if (profile.isEmpty()) {
+            if (toastOk) toast(getString(R.string.toast_vehicle_empty))
+            return
+        }
+        VehicleProfiles.upsert(this, profile, makeActive = makeActive)
+        editingVehicleId = profile.id
+        reloadVehicleSpinner(selectActive = makeActive)
+        if (toastOk) toast(getString(R.string.toast_vehicle_saved))
     }
 
     private fun refreshFontLabel() {

@@ -9,7 +9,6 @@ import android.text.method.LinkMovementMethod
 import android.text.util.Linkify
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.text.util.LinkifyCompat
 
@@ -108,7 +107,7 @@ object AppGuide {
 
     fun showLocalModelDialog(activity: AppCompatActivity, licenseUrl: String? = null) {
         val msg = localModelGuide(licenseUrl)
-        AlertDialog.Builder(activity)
+        ObdDialogs.appCompatBuilder(activity)
             .setTitle("Инструкция")
             .setMessage(msg)
             .setPositiveButton("Открыть токены HF") { _, _ ->
@@ -118,6 +117,8 @@ object AppGuide {
                 openUrl(activity, licenseUrl ?: HF_HOME)
             }
             .setNegativeButton("Закрыть", null)
+            .create()
+            .also { ObdDialogs.ensureReadable(it) }
             .show()
     }
 
@@ -126,9 +127,10 @@ object AppGuide {
             setPadding(48, 24, 48, 8)
             textSize = 13f
             setTextIsSelectable(true)
+            setTextColor(androidx.core.content.ContextCompat.getColor(activity, R.color.obd_dialog_text))
         }
         setLinkifiedText(tv, errorBody)
-        AlertDialog.Builder(activity)
+        ObdDialogs.appCompatBuilder(activity)
             .setTitle("Ошибка скачивания")
             .setView(tv)
             .setPositiveButton("Копировать") { _, _ ->
@@ -140,11 +142,13 @@ object AppGuide {
             .setNegativeButton("Токены") { _, _ ->
                 openUrl(activity, HF_TOKENS_URL)
             }
+            .create()
+            .also { ObdDialogs.ensureReadable(it) }
             .show()
     }
 
     fun showAboutDialog(activity: AppCompatActivity) {
-        AlertDialog.Builder(activity)
+        ObdDialogs.appCompatBuilder(activity)
             .setTitle("OBD AI Scanner")
             .setMessage(
                 "Диагностика OBD-II + AI.\n\n" +
@@ -158,6 +162,8 @@ object AppGuide {
                 activity.startActivity(Intent(activity, SettingsActivity::class.java))
             }
             .setNegativeButton("OK", null)
+            .create()
+            .also { ObdDialogs.ensureReadable(it) }
             .show()
     }
 }

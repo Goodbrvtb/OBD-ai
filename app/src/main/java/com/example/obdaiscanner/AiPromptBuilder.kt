@@ -82,10 +82,17 @@ object AiPromptBuilder {
         milOn: Boolean,
         milCount: Int
     ): String = buildString {
-        val vin = ObdSession.vin?.takeIf { it.isNotBlank() }
+        val ctx = ObdApp.instance
+        val vehicle = ctx?.let { VehicleProfiles.load(it).forPrompt() }.orEmpty()
+        val vinRaw = ObdSession.vin?.takeIf { it.isNotBlank() }
+        val vinShown = if (ctx != null) VehicleProfiles.vinForPrompt(ctx, vinRaw) else vinRaw.orEmpty()
         val profile = ObdSession.profileLabel.takeIf { it.isNotBlank() && it != "—" }
         append("Автомобиль: ")
-        append(vin?.let { "VIN $it" } ?: "VIN неизвестен")
+        if (vehicle.isNotBlank()) append(vehicle).append(" · ")
+        append(if (vinShown.isNotBlank()) "VIN $vinShown" else "VIN неизвестен")
+        if (vinRaw != null && ctx != null && !VehicleProfiles.sendFullVin(ctx) && vinShown.contains('*')) {
+            append(" (полный VIN скрыт)")
+        }
         profile?.let { append(" · профиль ЭБУ: ").append(it) }
         append('\n')
         if (includeSensors) {

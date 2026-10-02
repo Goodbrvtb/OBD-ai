@@ -41,6 +41,7 @@ class LocalDiagnosticModel(context: Context) {
 
     private data class SensorRule(
         val sensor: String,
+        val pids: List<String>,
         val op: String,
         val threshold: Double,
         val rpmMin: Double?,
@@ -91,6 +92,7 @@ class LocalDiagnosticModel(context: Context) {
             val o = arr.getJSONObject(i)
             rules += SensorRule(
                 sensor = o.getString("sensor"),
+                pids = if (o.has("pids")) o.getJSONArray("pids").toStringList() else emptyList(),
                 op = o.getString("op"),
                 threshold = o.getDouble("threshold"),
                 rpmMin = if (o.has("rpm_min")) o.getDouble("rpm_min") else null,
@@ -171,9 +173,9 @@ class LocalDiagnosticModel(context: Context) {
         }
 
         val sensorLines = mutableListOf<String>()
-        val rpm = sensors["Обороты двигателя"]
+        val rpm = resolveSensor(sensors, "Обороты двигателя", listOf("010C"))
         sensorRules.forEach { rule ->
-            val value = sensors[rule.sensor]
+            val value = resolveSensor(sensors, rule.sensor, rule.pids)
             val fired = when (rule.op) {
                 "lt" -> value != null && value < rule.threshold
                 "gt" -> value != null && value > rule.threshold
@@ -272,6 +274,27 @@ class LocalDiagnosticModel(context: Context) {
         }
         if (isEmpty()) append("Правила аномалий не нашли.")
     }.trim()
+
+    private fun resolveSensor(
+        sensors: Map<String, Double>,
+        name: String,
+        pids: List<String>
+    ): Double? {
+        sensors[name]?.let { return it }
+        // частичное совпадение имени (локализация / сокращения)
+        sensors.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value?.let { return it }
+        sensors.entries.firstOrNull {
+            it.key.contains(name, ignoreCase = true) || name.contains(it.key, ignoreCase = true)
+        }?.value?.let { return it }
+        pids.forEach { pid ->
+            val defName = VehicleCatalog.findPid(pid)?.name
+            if (defName != null) sensors[defName]?.let { return it }
+            sensors.entries.firstOrNull { e ->
+                e.key.contains(pid, ignoreCase = true)
+            }?.value?.let { return it }
+        }
+        return null
+    }
 
     private fun confidenceFromScore(score: Double): Int {
         // score ~30–90 на одно срабатывание; несколько усиливают

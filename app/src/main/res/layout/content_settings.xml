@@ -110,6 +110,56 @@
                     android:layout_marginTop="12dp"/>
 
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_vehicle" android:textColor="@color/obd_accent_dim"
+                    android:textStyle="bold" android:layout_marginTop="16dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_vehicle_hint" android:textColor="@color/obd_muted"
+                    android:textSize="11sp"/>
+
+                <Spinner android:id="@+id/spinVehicleProfiles" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+
+                <EditText android:id="@+id/editVehicleMake" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:hint="@string/hint_vehicle_make"
+                    android:inputType="textCapWords"
+                    android:textColor="@color/obd_on_surface" android:textColorHint="@color/obd_muted"/>
+                <EditText android:id="@+id/editVehicleModel" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:hint="@string/hint_vehicle_model"
+                    android:inputType="textCapWords"
+                    android:textColor="@color/obd_on_surface" android:textColorHint="@color/obd_muted"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <EditText android:id="@+id/editVehicleDisp" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:hint="@string/hint_vehicle_disp"
+                        android:inputType="numberDecimal"
+                        android:textColor="@color/obd_on_surface" android:textColorHint="@color/obd_muted"/>
+                    <EditText android:id="@+id/editVehicleYear" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:hint="@string/hint_vehicle_year"
+                        android:inputType="number"
+                        android:maxLength="4"
+                        android:textColor="@color/obd_on_surface" android:textColorHint="@color/obd_muted"/>
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="6dp">
+                    <Button android:id="@+id/btnVehicleNew" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/btn_vehicle_new"
+                        android:backgroundTint="@color/obd_btn_secondary" android:textColor="@android:color/white"/>
+                    <Button android:id="@+id/btnVehicleSave" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/btn_vehicle_save"
+                        android:backgroundTint="@color/obd_btn_primary" android:textColor="@android:color/white"/>
+                    <Button android:id="@+id/btnVehicleDelete" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/btn_vehicle_delete"
+                        android:backgroundTint="@color/obd_btn_danger" android:textColor="@android:color/white"/>
+                </LinearLayout>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/settings_last_mac" android:textColor="@color/obd_accent_dim"
                     android:textStyle="bold" android:layout_marginTop="12dp"/>
                 <EditText android:id="@+id/editSettingsMac" android:layout_width="match_parent"
@@ -163,6 +213,16 @@
                     android:fontFamily="monospace" android:textSize="12sp"/>
                 <TextView android:id="@+id/txtLlmHint" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:textColor="@color/obd_muted" android:textSize="11sp"/>
+
+                <CheckBox android:id="@+id/chkCloudConsent" android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/settings_cloud_consent"
+                    android:textColor="@color/obd_on_surface"/>
+                <CheckBox android:id="@+id/chkSendFullVin" android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_send_full_vin"
+                    android:textColor="@color/obd_on_surface"/>
             </LinearLayout>
 
             <!-- ===== MODEL ===== -->

@@ -18,6 +18,40 @@
         <item name="spinnerDropDownItemStyle">@style/Widget.Obd.SpinnerDropDownItem</item>
         <item name="android:dropDownListViewStyle">@style/Widget.Obd.DropDownList</item>
         <item name="materialButtonStyle">@style/Widget.Obd.Button</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Obd.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Obd.AlertDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Obd.AlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/obd_dialog_bg</item>
+        <item name="colorOnSurface">@color/obd_dialog_text</item>
+        <item name="android:background">@color/obd_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/obd_dialog_text</item>
+        <item name="android:textColorSecondary">@color/obd_dialog_text_secondary</item>
+        <item name="android:textColor">@color/obd_dialog_text</item>
+        <item name="colorPrimary">@color/obd_btn_primary</item>
+        <item name="colorAccent">@color/obd_btn_primary</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Obd.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Obd.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Obd.DialogButton</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/TextAppearance.Obd.DialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.Obd.DialogBody</item>
+    </style>
+
+    <style name="TextAppearance.Obd.DialogTitle" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+        <item name="android:textColor">@color/obd_dialog_text</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Obd.DialogBody" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
+        <item name="android:textColor">@color/obd_dialog_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Widget.Obd.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/obd_btn_primary</item>
+        <item name="android:textAllCaps">false</item>
     </style>
 
     <style name="Widget.Obd.SpinnerItem" parent="Widget.AppCompat.TextView.SpinnerItem">

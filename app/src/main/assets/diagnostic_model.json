@@ -1,7 +1,7 @@
 {
   "name": "obd-local-v1",
-  "version": "1.0",
-  "description": "Локальная диагностическая модель OBD-II: DTC + сенсорные правила с весами",
+  "version": "1.1",
+  "description": "Локальная диагностическая модель OBD-II: DTC + сенсорные правила с весами и PID-алиасами",
   "dtcs": {
     "P0171": {
       "title": "Бедная смесь (банк 1)",
@@ -230,6 +230,138 @@
       "severity": 80,
       "causes": ["ЭБУ АКПП", "соленоиды", "датчики КПП"],
       "hypotheses": ["transmission"]
+    },
+    "P0100": {
+      "title": "Расходомер воздуха (MAF) — цепь",
+      "severity": 70,
+      "causes": ["MAF", "разъём", "проводка", "подсос после MAF"],
+      "hypotheses": ["maf_fault", "vacuum_leak"]
+    },
+    "P0101": {
+      "title": "MAF — диапазон/производительность",
+      "severity": 75,
+      "causes": ["загрязнённый MAF", "подсос", "неверный сигнал"],
+      "hypotheses": ["maf_fault", "vacuum_leak"]
+    },
+    "P0102": {
+      "title": "MAF — низкий сигнал",
+      "severity": 70,
+      "causes": ["обрыв MAF", "подсос после расходомера", "засорённый фильтр"],
+      "hypotheses": ["maf_fault", "intake_restriction"]
+    },
+    "P0113": {
+      "title": "Датчик температуры воздуха (IAT) — высокий сигнал",
+      "severity": 45,
+      "causes": ["обрыв IAT", "разъём", "проводка"],
+      "hypotheses": ["maf_fault"]
+    },
+    "P0117": {
+      "title": "Датчик ОЖ — низкий сигнал",
+      "severity": 60,
+      "causes": ["датчик ОЖ", "короткое замыкание", "разъём"],
+      "hypotheses": ["coolant_sensor"]
+    },
+    "P0118": {
+      "title": "Датчик ОЖ — высокий сигнал",
+      "severity": 60,
+      "causes": ["обрыв датчика ОЖ", "разъём", "проводка"],
+      "hypotheses": ["coolant_sensor"]
+    },
+    "P0128": {
+      "title": "Термостат — температура ниже нормы",
+      "severity": 55,
+      "causes": ["термостат завис открытым", "датчик ОЖ", "низкий уровень ОЖ"],
+      "hypotheses": ["thermostat", "coolant_sensor"]
+    },
+    "P0130": {
+      "title": "ДК банк 1 датчик 1 — цепь",
+      "severity": 65,
+      "causes": ["передний ДК", "подогрев", "проводка"],
+      "hypotheses": ["o2_fault"]
+    },
+    "P0133": {
+      "title": "ДК банк 1 датчик 1 — медленный отклик",
+      "severity": 60,
+      "causes": ["старый ДК", "утечка выхлопа", "богатая/бедная смесь"],
+      "hypotheses": ["o2_fault", "exhaust_leak", "fuel_trim"]
+    },
+    "P0325": {
+      "title": "Датчик детонации банк 1 — цепь",
+      "severity": 55,
+      "causes": ["датчик детонации", "разъём", "проводка"],
+      "hypotheses": ["ignition"]
+    },
+    "P0335": {
+      "title": "Датчик положения коленвала — цепь",
+      "severity": 85,
+      "causes": ["ДПКВ", "зазор", "венец", "проводка"],
+      "hypotheses": ["crank_sensor"]
+    },
+    "P0340": {
+      "title": "Датчик положения распредвала — цепь",
+      "severity": 75,
+      "causes": ["ДПРВ", "фаза ГРМ", "проводка"],
+      "hypotheses": ["cam_sensor", "timing"]
+    },
+    "P0401": {
+      "title": "EGR — недостаточный поток",
+      "severity": 70,
+      "causes": ["клапан EGR нагар", "каналы", "вакуум/электропривод"],
+      "hypotheses": ["egr"]
+    },
+    "P0402": {
+      "title": "EGR — избыточный поток",
+      "severity": 70,
+      "causes": ["клапан EGR завис открытым", "привод"],
+      "hypotheses": ["egr"]
+    },
+    "P0403": {
+      "title": "EGR — цепь управления",
+      "severity": 65,
+      "causes": ["электроклапан EGR", "разъём", "проводка"],
+      "hypotheses": ["egr"]
+    },
+    "P0507": {
+      "title": "Холостой ход выше нормы",
+      "severity": 50,
+      "causes": ["подсос", "дроссель", "адаптация ХХ"],
+      "hypotheses": ["idle_control", "vacuum_leak", "throttle"]
+    },
+    "P0562": {
+      "title": "Низкое напряжение системы",
+      "severity": 75,
+      "causes": ["генератор", "АКБ", "массы", "ремень"],
+      "hypotheses": ["charging"]
+    },
+    "P0563": {
+      "title": "Высокое напряжение системы",
+      "severity": 75,
+      "causes": ["регулятор генератора", "АКБ"],
+      "hypotheses": ["charging"]
+    },
+    "P2187": {
+      "title": "Система слишком бедная на ХХ (банк 1)",
+      "severity": 70,
+      "causes": ["подсос на ХХ", "форсунки", "MAF", "давление топлива"],
+      "hypotheses": ["vacuum_leak", "fuel_delivery", "maf_fault"]
+    },
+    "P2188": {
+      "title": "Система слишком богатая на ХХ (банк 1)",
+      "severity": 70,
+      "causes": ["форсунки", "ДК", "давление топлива", "адсорбер"],
+      "hypotheses": ["fuel_delivery", "o2_fault", "evap"]
+    },
+    "P2195": {
+      "title": "ДК банк 1 датчик 1 — сигнал бедный",
+      "severity": 65,
+      "causes": ["подсос", "ДК", "топливо"],
+      "hypotheses": ["vacuum_leak", "o2_fault", "fuel_delivery"]
+    },
+    "P2196": {
+      "title": "ДК банк 1 датчик 1 — сигнал богатый",
+      "severity": 65,
+      "causes": ["форсунки", "ДК", "давление топлива"],
+      "hypotheses": ["fuel_delivery", "o2_fault"]
     }
   },
   "hypotheses": {
@@ -339,6 +471,7 @@
   "sensor_rules": [
     {
       "sensor": "Темп. охл. жидкости",
+      "pids": ["0105"],
       "op": "lt",
       "threshold": 70,
       "weight": 40,
@@ -347,6 +480,7 @@
     },
     {
       "sensor": "Темп. охл. жидкости",
+      "pids": ["0105"],
       "op": "gt",
       "threshold": 105,
       "weight": 90,
@@ -355,6 +489,7 @@
     },
     {
       "sensor": "STFT банк 1",
+      "pids": ["0106"],
       "op": "abs_gt",
       "threshold": 10,
       "weight": 45,
@@ -363,6 +498,7 @@
     },
     {
       "sensor": "LTFT банк 1",
+      "pids": ["0107"],
       "op": "abs_gt",
       "threshold": 10,
       "weight": 55,
@@ -371,6 +507,7 @@
     },
     {
       "sensor": "Обороты двигателя",
+      "pids": ["010C"],
       "op": "lt",
       "threshold": 650,
       "weight": 40,
@@ -379,6 +516,7 @@
     },
     {
       "sensor": "Обороты двигателя",
+      "pids": ["010C"],
       "op": "gt",
       "threshold": 950,
       "weight": 40,
@@ -387,6 +525,7 @@
     },
     {
       "sensor": "Напряжение бортсети",
+      "pids": ["0142"],
       "op": "lt",
       "threshold": 13.2,
       "weight": 70,
@@ -395,6 +534,7 @@
     },
     {
       "sensor": "Напряжение бортсети",
+      "pids": ["0142"],
       "op": "gt",
       "threshold": 14.8,
       "weight": 75,
@@ -403,6 +543,7 @@
     },
     {
       "sensor": "Положение дросселя",
+      "pids": ["0111", "0145"],
       "op": "gt",
       "threshold": 15,
       "weight": 35,
@@ -411,6 +552,7 @@
     },
     {
       "sensor": "MAF (расход воздуха)",
+      "pids": ["0110"],
       "op": "combo_rpm_maf_low",
       "threshold": 2.0,
       "rpm_min": 700,
@@ -420,11 +562,30 @@
     },
     {
       "sensor": "Расход топлива",
+      "pids": ["015E"],
       "op": "gt",
       "threshold": 8.0,
       "weight": 35,
       "hypotheses": ["dpf", "egr"],
       "message": "Расход топлива высокий ({value} л/ч) — возможна активная регенерация FAP или утечка"
+    },
+    {
+      "sensor": "Нагрузка двигателя",
+      "pids": ["0104"],
+      "op": "gt",
+      "threshold": 85,
+      "weight": 40,
+      "hypotheses": ["intake_restriction", "fuel_delivery"],
+      "message": "Высокая расчётная нагрузка ({value}%) — ограничение впуска/мощности"
+    },
+    {
+      "sensor": "Давление во впускном коллекторе",
+      "pids": ["010B"],
+      "op": "gt",
+      "threshold": 95,
+      "weight": 45,
+      "hypotheses": ["map_fault", "vacuum_leak"],
+      "message": "MAP высокий ({value} кПа) на ХХ — подсос или датчик MAP"
     }
   ]
 }

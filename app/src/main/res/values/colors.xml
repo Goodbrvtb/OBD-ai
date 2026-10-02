@@ -21,4 +21,7 @@
     <color name="obd_section_chip_on">#FF1565C0</color>
     <color name="obd_spinner_text">#FFE0E0E0</color>
     <color name="obd_spinner_dropdown_bg">#FF1E1E1E</color>
+    <color name="obd_dialog_bg">#FFF2F2F2</color>
+    <color name="obd_dialog_text">#FF1A1A1A</color>
+    <color name="obd_dialog_text_secondary">#FF333333</color>
 </resources>
