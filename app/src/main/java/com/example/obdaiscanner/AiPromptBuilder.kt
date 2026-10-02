@@ -16,78 +16,148 @@ object AiPromptBuilder {
     /**
      * @param compact true для маленьких локальных моделей (меньше датчиков, короче формат).
      * @param localSummary сжатый вывод локальных правил — как гипотеза для проверки.
+     * @param workLog фрагмент лога работы (уже обрезанный).
+     * @param workLogLabel подпись сессии лога.
+     * @param includeDtcs / includeSensors — галочки источников (если false, блок не пишется).
      */
     fun build(
         dtcs: List<String>,
         sensors: Map<String, Double>,
         localSummary: String = "",
-        compact: Boolean = false
+        compact: Boolean = false,
+        workLog: String = "",
+        workLogLabel: String = "",
+        includeDtcs: Boolean = true,
+        includeSensors: Boolean = true,
+        pendingDtcs: List<String> = ObdSession.lastPendingDtcs,
+        milOn: Boolean = ObdSession.milOn,
+        milCount: Int = ObdSession.milCount
     ): Prompt = Prompt(
         system = if (compact) SYSTEM_COMPACT else SYSTEM_FULL,
-        user = buildUser(dtcs, sensors, localSummary, compact)
+        user = buildUser(
+            dtcs = dtcs,
+            sensors = sensors,
+            localSummary = localSummary,
+            compact = compact,
+            workLog = workLog,
+            workLogLabel = workLogLabel,
+            includeDtcs = includeDtcs,
+            includeSensors = includeSensors,
+            pendingDtcs = pendingDtcs,
+            milOn = milOn,
+            milCount = milCount
+        )
+    )
+
+    fun buildFromPack(
+        pack: AiContextPrep.Pack,
+        localSummary: String = "",
+        compact: Boolean = false
+    ): Prompt = build(
+        dtcs = pack.dtcs,
+        sensors = pack.sensors,
+        localSummary = localSummary,
+        compact = compact,
+        workLog = if (pack.options.includeWorkLog) {
+            truncateForPrompt(pack.workLog, if (compact) 2_500 else 6_000)
+        } else "",
+        workLogLabel = pack.workLogLabel,
+        includeDtcs = pack.options.includeDtcs,
+        includeSensors = pack.options.includeSensors,
+        pendingDtcs = pack.pendingDtcs,
+        milOn = pack.milOn,
+        milCount = pack.milCount
     )
 
     private fun buildUser(
         dtcs: List<String>,
         sensors: Map<String, Double>,
         localSummary: String,
-        compact: Boolean
+        compact: Boolean,
+        workLog: String,
+        workLogLabel: String,
+        includeDtcs: Boolean,
+        includeSensors: Boolean,
+        pendingDtcs: List<String>,
+        milOn: Boolean,
+        milCount: Int
     ): String = buildString {
-        // --- автомобиль ---
         val vin = ObdSession.vin?.takeIf { it.isNotBlank() }
         val profile = ObdSession.profileLabel.takeIf { it.isNotBlank() && it != "—" }
         append("Автомобиль: ")
         append(vin?.let { "VIN $it" } ?: "VIN неизвестен")
         profile?.let { append(" · профиль ЭБУ: ").append(it) }
         append('\n')
-        append("Режим при съёмке: ").append(detectMode(sensors)).append('\n')
-
-        // --- ошибки ---
-        append("DTC сохранённые: ").append(dtcs.joinToString(", ").ifEmpty { "нет" }).append('\n')
-        val pending = ObdSession.lastPendingDtcs
-        if (pending.isNotEmpty()) append("DTC ожидающие: ").append(pending.joinToString(", ")).append('\n')
-        append("MIL (Check Engine): ")
-            .append(if (ObdSession.milOn) "горит" else "не горит")
-            .append(if (ObdSession.milCount > 0) ", кодов по MIL: ${ObdSession.milCount}" else "")
-            .append('\n')
-
-        // --- датчики с трендами ---
-        val stats = ObdSession.sensorStats()
-        val limit = if (compact) 18 else 40
-        append("\nДатчики")
-        append(if (stats.isNotEmpty()) " (сейчас | min…max | среднее | тренд за окно записи):\n" else ":\n")
-        if (sensors.isEmpty()) {
-            append("- нет данных\n")
-        } else {
-            sensors.entries.take(limit).forEach { (name, now) ->
-                append("- ").append(name).append(": ")
-                val st = stats[name]
-                val unit = st?.unit.orEmpty()
-                append(fmt(now)).append(if (unit.isNotBlank()) " $unit" else "")
-                if (st != null && st.count >= 3) {
-                    append(" | ").append(fmt(st.min)).append("…").append(fmt(st.max))
-                    append(" | ср. ").append(fmt(st.avg))
-                    append(" | ").append(trend(st))
-                    if (!compact) append(" (n=${st.count})")
-                }
-                append('\n')
-            }
-            if (sensors.size > limit) append("(ещё ${sensors.size - limit} датчиков опущено)\n")
+        if (includeSensors) {
+            append("Режим при съёмке: ").append(detectMode(sensors)).append('\n')
         }
 
-        // --- предварительный разбор правил ---
+        if (includeDtcs) {
+            append("DTC сохранённые: ").append(dtcs.joinToString(", ").ifEmpty { "нет" }).append('\n')
+            if (pendingDtcs.isNotEmpty()) {
+                append("DTC ожидающие: ").append(pendingDtcs.joinToString(", ")).append('\n')
+            }
+            append("MIL (Check Engine): ")
+                .append(if (milOn) "горит" else "не горит")
+                .append(if (milCount > 0) ", кодов по MIL: $milCount" else "")
+                .append('\n')
+        } else {
+            append("DTC: источник не выбран (не учитывать коды).\n")
+        }
+
+        if (includeSensors) {
+            val stats = ObdSession.sensorStats()
+            val limit = if (compact) 18 else 40
+            append("\nДатчики")
+            append(if (stats.isNotEmpty()) " (сейчас | min…max | среднее | тренд за окно записи):\n" else ":\n")
+            if (sensors.isEmpty()) {
+                append("- нет данных\n")
+            } else {
+                sensors.entries.take(limit).forEach { (name, now) ->
+                    append("- ").append(name).append(": ")
+                    val st = stats[name]
+                    val unit = st?.unit.orEmpty()
+                    append(fmt(now)).append(if (unit.isNotBlank()) " $unit" else "")
+                    if (st != null && st.count >= 3) {
+                        append(" | ").append(fmt(st.min)).append("…").append(fmt(st.max))
+                        append(" | ср. ").append(fmt(st.avg))
+                        append(" | ").append(trend(st))
+                        if (!compact) append(" (n=${st.count})")
+                    }
+                    append('\n')
+                }
+                if (sensors.size > limit) append("(ещё ${sensors.size - limit} датчиков опущено)\n")
+            }
+        } else {
+            append("\nДатчики: источник не выбран.\n")
+        }
+
+        if (workLog.isNotBlank()) {
+            append("\nЛог работы")
+            if (workLogLabel.isNotBlank()) append(" («").append(workLogLabel).append("»)")
+            append(":\n")
+            append(workLog.trim()).append('\n')
+        }
+
         val sum = localSummary.trim()
         if (sum.isNotEmpty()) {
             append("\nПредварительный разбор правил (гипотеза — проверь по данным выше):\n")
             append(sum.take(if (compact) 700 else 1600)).append('\n')
         }
 
-        // --- доменные подсказки (DPF/EGR) ---
-        val hint = listOf(DiagnosticHints.forDtcs(dtcs), DiagnosticHints.forSensors(sensors))
+        val dtcForHint = if (includeDtcs) dtcs else emptyList()
+        val sensorsForHint = if (includeSensors) sensors else emptyMap()
+        val hint = listOf(DiagnosticHints.forDtcs(dtcForHint), DiagnosticHints.forSensors(sensorsForHint))
             .firstOrNull { it.isNotBlank() }.orEmpty()
         if (hint.isNotBlank() && !compact) append('\n').append(hint).append('\n')
 
         append("\nСделай разбор по заданному формату.")
+    }
+
+    private fun truncateForPrompt(raw: String, max: Int): String {
+        val t = raw.trim()
+        if (t.length <= max) return t
+        return "…(обрезано)…\n" + t.takeLast(max)
     }
 
     // ---------- тренды / режим ----------

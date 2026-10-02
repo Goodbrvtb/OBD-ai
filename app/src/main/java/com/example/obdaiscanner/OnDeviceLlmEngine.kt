@@ -126,15 +126,10 @@ class OnDeviceLlmEngine(context: Context) {
      * Анализ выбранной локальной моделью: .task → MediaPipe, .gguf → llama.cpp.
      * Модели маленькие, поэтому всегда компактный промпт.
      */
-    fun analyzeObd(
-        dtcs: List<String>,
-        sensors: Map<String, Double>,
-        localSummary: String = ""
-    ): String {
+    fun analyzeObd(pack: AiContextPrep.Pack, localSummary: String = ""): String {
         val spec = store.selectedSpec()
-        val prompt = AiPromptBuilder.build(dtcs, sensors, localSummary, compact = true)
+        val prompt = AiPromptBuilder.buildFromPack(pack, localSummary, compact = true)
         return if (spec.isGguf) {
-            // освобождаем RAM от MediaPipe-модели перед загрузкой GGUF
             close()
             gguf.generate(spec, store.localFile(spec), prompt.system, prompt.user)
         } else {

@@ -104,6 +104,10 @@ object ObdSession {
     var lastFoundSensors: List<ObdManager.SensorReading> = emptyList()
     var lastAiReport: String = ""
 
+    /** Последний собранный контекст для AI (DTC / датчики / лог). */
+    @Volatile
+    var aiPreparedContext: AiContextPrep.Pack? = null
+
     fun ensureManager(): ObdManager {
         val existing = manager
         if (existing != null) return existing

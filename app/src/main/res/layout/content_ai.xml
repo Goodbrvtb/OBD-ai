@@ -30,6 +30,46 @@
             android:text="Ключи / скачать модель (Настройки)"
             android:backgroundTint="#455A64" android:textColor="#FFF"/>
 
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Контекст для анализа" android:textColor="#90CAF9" android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:textSize="12sp" android:textColor="#9E9E9E"
+            android:text="Отметьте источники (можно один или все). «Подготовить» считает их с адаптера / лога."/>
+
+        <CheckBox android:id="@+id/chkAiDtcs" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="Ошибки (DTC + MIL)" android:textColor="#FFF" android:checked="true"/>
+        <CheckBox android:id="@+id/chkAiSensors" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Показания датчиков" android:textColor="#FFF" android:checked="true"/>
+        <CheckBox android:id="@+id/chkAiWorkLog" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Лог работы (сессия)" android:textColor="#FFF" android:checked="true"/>
+
+        <Spinner android:id="@+id/spinAiWorkLogSession" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:backgroundTint="#FFF"
+            android:layout_marginTop="2dp"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="6dp">
+            <Button android:id="@+id/btnAiCtxAll" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Все" android:backgroundTint="#37474F" android:textColor="#FFF"
+                android:layout_marginEnd="4dp"/>
+            <Button android:id="@+id/btnPrepareContext" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="2"
+                android:text="Подготовить контекст"
+                android:backgroundTint="#00695C" android:textColor="#FFF"
+                android:layout_marginStart="4dp"/>
+        </LinearLayout>
+
+        <TextView android:id="@+id/txtAiContextSummary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:padding="10dp" android:background="#1A237E"
+            android:textColor="#C5CAE9" android:textSize="12sp"
+            android:text="Контекст ещё не собран. Отметьте источники и нажмите «Подготовить»."/>
+
         <Button android:id="@+id/btnRunAi" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="16dp"
             android:text="Запустить AI-анализ"

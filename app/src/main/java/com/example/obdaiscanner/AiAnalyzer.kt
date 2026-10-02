@@ -20,15 +20,27 @@ class AiAnalyzer(context: Context) {
     private val onDeviceStore = OnDeviceModelStore(appCtx)
     private val onDeviceLlm = OnDeviceLlmEngine(appCtx)
 
-    fun analyzeLocal(dtcs: List<String>, sensors: Map<String, Double>): String {
-        val result = localModel.infer(dtcs, sensors)
-        return localModel.format(result)
+    fun analyzeLocal(pack: AiContextPrep.Pack): String {
+        val result = localModel.infer(
+            if (pack.options.includeDtcs) pack.dtcs else emptyList(),
+            if (pack.options.includeSensors) pack.sensors else emptyMap()
+        )
+        val base = localModel.format(result)
+        return if (pack.options.includeWorkLog && pack.workLog.isNotBlank()) {
+            base + "\n\n— Лог работы (${pack.workLogLabel}) —\n" +
+                AiContextPrep.truncateLog(pack.workLog, 1_500)
+        } else base
     }
 
     /** Короткая сводка правил — вкладывается в промпт LLM как гипотеза. */
-    private fun localSummary(dtcs: List<String>, sensors: Map<String, Double>): String =
+    private fun localSummary(pack: AiContextPrep.Pack): String =
         try {
-            localModel.formatForPrompt(localModel.infer(dtcs, sensors))
+            localModel.formatForPrompt(
+                localModel.infer(
+                    if (pack.options.includeDtcs) pack.dtcs else emptyList(),
+                    if (pack.options.includeSensors) pack.sensors else emptyMap()
+                )
+            )
         } catch (e: Exception) {
             DebugLog.w("localSummary: ${e.message}")
             ""
@@ -43,17 +55,16 @@ class AiAnalyzer(context: Context) {
     }
 
     /** Генерация ответа скачанной нейросетью. Вызывать в фоне. */
-    fun analyzeOnDevice(dtcs: List<String>, sensors: Map<String, Double>): String {
+    fun analyzeOnDevice(pack: AiContextPrep.Pack): String {
         if (!onDeviceStore.isDownloaded()) {
             throw IllegalStateException("Локальная нейросеть не скачана")
         }
-        // если в списке моделей выбран id каталога — переключаем файл
         val cfg = loadRemoteConfig()
         if (cfg.provider.id == "ondevice_llm" && cfg.model.isNotBlank()) {
             val spec = OnDeviceModelCatalog.MODELS.firstOrNull { it.id == cfg.model }
             if (spec != null) onDeviceStore.setSelectedId(spec.id)
         }
-        return onDeviceLlm.analyzeObd(dtcs, sensors, localSummary(dtcs, sensors))
+        return onDeviceLlm.analyzeObd(pack, localSummary(pack))
     }
 
     data class RemoteConfig(
@@ -104,14 +115,13 @@ class AiAnalyzer(context: Context) {
      * Вызывать в фоне.
      */
     fun analyzeRemote(
-        dtcs: List<String>,
-        sensors: Map<String, Double>,
+        pack: AiContextPrep.Pack,
         isCancelled: () -> Boolean = { false }
     ): RemoteResult {
         val cfg = loadRemoteConfig()
         if (!isRemoteEnabled()) throw IllegalStateException("Облачный API не настроен (провайдер/ключ)")
 
-        val prompt = AiPromptBuilder.build(dtcs, sensors, localSummary(dtcs, sensors), compact = false)
+        val prompt = AiPromptBuilder.buildFromPack(pack, localSummary(pack), compact = false)
         val promptKey = prompt.system + "\n" + prompt.user
         val queue = modelFallbackQueue(cfg)
         if (queue.isEmpty()) throw IllegalStateException("Нет моделей для перебора")

@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.ProgressBar
 import android.widget.Spinner
 import android.widget.TextView
@@ -29,6 +30,16 @@ class AiActivity : BaseScreenActivity() {
     private lateinit var txtError: TextView
     private lateinit var btnRun: Button
     private lateinit var btnCancel: Button
+    private lateinit var chkDtcs: CheckBox
+    private lateinit var chkSensors: CheckBox
+    private lateinit var chkWorkLog: CheckBox
+    private lateinit var spinWorkLog: Spinner
+    private lateinit var btnPrepare: Button
+    private lateinit var btnCtxAll: Button
+    private lateinit var txtContext: TextView
+
+    private var workLogSessions: List<WorkLog.SessionInfo> = emptyList()
+    @Volatile private var preparing = false
 
     private var suppressSpinner = false
     @Volatile private var analyzing = false
@@ -56,6 +67,13 @@ class AiActivity : BaseScreenActivity() {
         btnRun = findViewById(R.id.btnRunAi)
         btnCancel = findViewById(R.id.btnCancelAi)
         btnCancel.setOnClickListener { cancelAi() }
+        chkDtcs = findViewById(R.id.chkAiDtcs)
+        chkSensors = findViewById(R.id.chkAiSensors)
+        chkWorkLog = findViewById(R.id.chkAiWorkLog)
+        spinWorkLog = findViewById(R.id.spinAiWorkLogSession)
+        btnPrepare = findViewById(R.id.btnPrepareContext)
+        btnCtxAll = findViewById(R.id.btnAiCtxAll)
+        txtContext = findViewById(R.id.txtAiContextSummary)
 
         ArrayAdapter(this, android.R.layout.simple_spinner_item, LlmProviders.ALL.map { it.title })
             .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
@@ -89,14 +107,30 @@ class AiActivity : BaseScreenActivity() {
             if (text.isBlank()) toast("Нечего копировать")
             else AppGuide.copyText(this, "ai_error", text)
         }
+        btnCtxAll.setOnClickListener {
+            chkDtcs.isChecked = true
+            chkSensors.isChecked = true
+            chkWorkLog.isChecked = true
+            refreshContextUi()
+        }
+        val onChk = { _: android.widget.CompoundButton, _: Boolean -> refreshContextUi() }
+        chkDtcs.setOnCheckedChangeListener(onChk)
+        chkSensors.setOnCheckedChangeListener(onChk)
+        chkWorkLog.setOnCheckedChangeListener(onChk)
+        btnPrepare.setOnClickListener { prepareContext() }
 
         reloadSpinnersFromPrefs()
+        reloadWorkLogSessions()
+        ObdSession.aiPreparedContext?.let { txtContext.text = it.summary() }
+        refreshContextUi()
     }
 
     override fun onResume() {
         super.onResume()
         if (!analyzing) reloadSpinnersFromPrefs()
+        reloadWorkLogSessions()
         refreshSummary()
+        refreshContextUi()
     }
 
     override fun onDestroy() {
@@ -191,11 +225,111 @@ class AiActivity : BaseScreenActivity() {
 
     private fun setAnalyzingUi(active: Boolean) {
         analyzing = active
-        btnRun.isEnabled = !active
-        spinProvider.isEnabled = !active
-        spinModel.isEnabled = !active && selectedProvider().id != "local_only"
+        btnRun.isEnabled = !active && !preparing
+        spinProvider.isEnabled = !active && !preparing
+        spinModel.isEnabled = !active && !preparing && selectedProvider().id != "local_only"
         btnRun.text = if (active) "Анализ…" else "Запустить AI-анализ"
         btnCancel.visibility = if (active) View.VISIBLE else View.GONE
+        setContextControlsEnabled(!active && !preparing)
+    }
+
+    private fun setContextControlsEnabled(enabled: Boolean) {
+        chkDtcs.isEnabled = enabled
+        chkSensors.isEnabled = enabled
+        chkWorkLog.isEnabled = enabled
+        spinWorkLog.isEnabled = enabled && chkWorkLog.isChecked
+        btnPrepare.isEnabled = enabled
+        btnCtxAll.isEnabled = enabled
+    }
+
+    private fun selectedContextOptions(): AiContextPrep.Options = AiContextPrep.Options(
+        includeDtcs = chkDtcs.isChecked,
+        includeSensors = chkSensors.isChecked,
+        includeWorkLog = chkWorkLog.isChecked
+    )
+
+    private fun selectedWorkLogSession(): WorkLog.SessionInfo? =
+        workLogSessions.getOrNull(spinWorkLog.selectedItemPosition)
+
+    private fun reloadWorkLogSessions() {
+        workLogSessions = WorkLog.listSessions()
+        val labels = if (workLogSessions.isEmpty()) {
+            listOf("Нет сессий лога")
+        } else {
+            workLogSessions.map { it.label() }
+        }
+        val prevId = selectedWorkLogSession()?.id
+        ArrayAdapter(this, android.R.layout.simple_spinner_item, labels)
+            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            .also { spinWorkLog.adapter = it }
+        val idx = prevId?.let { id -> workLogSessions.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: 0
+        if (labels.isNotEmpty()) spinWorkLog.setSelection(idx.coerceIn(0, labels.lastIndex))
+    }
+
+    private fun refreshContextUi() {
+        spinWorkLog.isEnabled = !analyzing && !preparing && chkWorkLog.isChecked
+        val opts = selectedContextOptions()
+        val prepared = ObdSession.aiPreparedContext
+        if (prepared != null) {
+            txtContext.text = prepared.summary() +
+                "\n\nДля анализа сейчас: ${opts.label()}"
+        } else {
+            txtContext.text = buildString {
+                append("Контекст ещё не собран.\n")
+                append("Выбрано: ${opts.label()}\n")
+                append("Нажмите «Подготовить контекст», чтобы считать отмеченные источники ")
+                append("(с адаптера, если подключены, иначе из кэша / лога).")
+            }
+        }
+    }
+
+    private fun prepareContext() {
+        if (analyzing || preparing) {
+            toast("Подождите, занято")
+            return
+        }
+        val opts = selectedContextOptions()
+        if (!opts.any()) {
+            toast("Отметьте хотя бы один источник")
+            return
+        }
+        preparing = true
+        setContextControlsEnabled(false)
+        btnPrepare.text = "Сбор…"
+        btnRun.isEnabled = false
+        clearError()
+        showProgress(10, "Подготовка контекста: ${opts.label()}…")
+        val session = selectedWorkLogSession()
+        val obd = try {
+            ObdSession.requireConnected()
+        } catch (_: Exception) {
+            null
+        }
+        thread(name = "ai-ctx") {
+            try {
+                val pack = AiContextPrep.prepare(obd, opts, session)
+                ObdSession.aiPreparedContext = pack
+                WorkLog.append("AI-контекст подготовлен: ${opts.label()}")
+                runOnUiSafe {
+                    preparing = false
+                    btnPrepare.text = "Подготовить контекст"
+                    setAnalyzingUi(false)
+                    layoutProgress.visibility = View.GONE
+                    refreshContextUi()
+                    txtResult.text = "Контекст готов.\n\n" + pack.summary() +
+                        "\n\nМожно запускать AI-анализ."
+                    toast("Контекст готов")
+                }
+            } catch (e: Exception) {
+                DebugLog.e("ai-ctx", e)
+                runOnUiSafe {
+                    preparing = false
+                    btnPrepare.text = "Подготовить контекст"
+                    setAnalyzingUi(false)
+                    showError("Не удалось подготовить контекст:\n${e.message}")
+                }
+            }
+        }
     }
 
     private fun showProgress(stepPct: Int, message: String) {
@@ -275,22 +409,36 @@ class AiActivity : BaseScreenActivity() {
     }
 
     private fun runAi() {
-        if (analyzing) {
+        if (analyzing || preparing) {
             toast("Уже выполняется")
+            return
+        }
+        val opts = selectedContextOptions()
+        if (!opts.any()) {
+            toast("Отметьте хотя бы один источник контекста")
             return
         }
         persistSelection()
         clearError()
         setAnalyzingUi(true)
-        showProgress(5, "1/3 · Локальные правила OBD…")
+        showProgress(5, "1/3 · Сборка контекста (${opts.label()})…")
 
         val myRun = ++runId
-        // UI-обновления от отменённого запуска игнорируются
         fun ui(block: () -> Unit) = runOnUiSafe { if (myRun == runId) block() }
+        val workLogSession = selectedWorkLogSession()
 
         thread(name = "ai-run") {
+            val pack = AiContextPrep.sliceForAnalysis(
+                options = opts,
+                prepared = ObdSession.aiPreparedContext,
+                workLogSession = workLogSession
+            )
+            if (myRun != runId) return@thread
+            ui {
+                showProgress(15, "1/3 · Локальные правила · ${opts.label()}")
+            }
             val local = try {
-                ai.analyzeLocal(ObdSession.lastDtcs, ObdSession.sensorData)
+                ai.analyzeLocal(pack)
             } catch (e: Exception) {
                 DebugLog.e("ai-local", e)
                 ui {
@@ -300,7 +448,7 @@ class AiActivity : BaseScreenActivity() {
                 return@thread
             }
             if (myRun != runId) return@thread
-            WorkLog.append("AI локальный анализ выполнен")
+            WorkLog.append("AI локальный анализ выполнен (${opts.label()})")
             val cfg = ai.loadRemoteConfig()
 
             when {
@@ -308,7 +456,7 @@ class AiActivity : BaseScreenActivity() {
                     ObdSession.lastAiReport = local
                     ui {
                         txtResult.text = local
-                        finishProgressOk("Готово · только правила OBD")
+                        finishProgressOk("Готово · только правила OBD · ${opts.label()}")
                     }
                 }
                 cfg.provider.id == "ondevice_llm" -> {
@@ -330,7 +478,7 @@ class AiActivity : BaseScreenActivity() {
                         startProgressTicker("2/3 · Генерация on-device (${ai.onDeviceEngine().modelLabel()})")
                     }
                     try {
-                        val text = ai.analyzeOnDevice(ObdSession.lastDtcs, ObdSession.sensorData)
+                        val text = ai.analyzeOnDevice(pack)
                         if (myRun != runId) {
                             WorkLog.append("AI on-device: результат отменённого запуска отброшен")
                             return@thread
@@ -376,11 +524,7 @@ class AiActivity : BaseScreenActivity() {
                         startProgressTicker("2/3 · Ожидание ответа ${cfg.provider.title}")
                     }
                     try {
-                        val remote = ai.analyzeRemote(
-                            ObdSession.lastDtcs,
-                            ObdSession.sensorData,
-                            isCancelled = { myRun != runId }
-                        )
+                        val remote = ai.analyzeRemote(pack, isCancelled = { myRun != runId })
                         if (myRun != runId) return@thread
                         val out = local + "\n\n=== ${cfg.provider.title} / ${remote.modelUsed} ===\n" + remote.text
                         ObdSession.lastAiReport = out
@@ -390,7 +534,7 @@ class AiActivity : BaseScreenActivity() {
                             finishProgressOk("Готово · ${cfg.provider.title} / ${remote.modelUsed}")
                         }
                     } catch (e: AiAnalyzer.AiCancelledException) {
-                        return@thread // UI уже сброшен в cancelAi()
+                        return@thread
                     } catch (e: Exception) {
                         if (myRun != runId) return@thread
                         val out = local + "\n\n❌ Облако: ${e.message}"
