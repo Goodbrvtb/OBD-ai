@@ -12,7 +12,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
@@ -77,10 +76,10 @@ class ConnectActivity : BaseScreenActivity() {
             if (it.isNotBlank()) editMac.setText(it)
         }
 
-        ArrayAdapter(this, android.R.layout.simple_spinner_item,
-            listOf("Bluetooth Classic", "Bluetooth LE", "Wi-Fi", "Демо"))
-            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinConnType.adapter = it }
+        spinConnType.adapter = SpinnerAdapters.of(
+            this,
+            listOf("Bluetooth Classic", "Bluetooth LE", "Wi-Fi", "Демо")
+        )
 
         spinConnType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -91,9 +90,7 @@ class ConnectActivity : BaseScreenActivity() {
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
 
-        ArrayAdapter(this, android.R.layout.simple_spinner_item, VehicleCatalog.MODULES.map { it.title })
-            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinModule.adapter = it }
+        spinModule.adapter = SpinnerAdapters.of(this, VehicleCatalog.MODULES.map { it.title })
         spinModule.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 val m = VehicleCatalog.MODULES[pos]
@@ -173,22 +170,20 @@ class ConnectActivity : BaseScreenActivity() {
     @SuppressLint("MissingPermission")
     private fun refreshBonded() {
         if (!hasPerms()) {
-            spinDevice.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, listOf("Нет разрешений"))
+            spinDevice.adapter = SpinnerAdapters.of(this, listOf("Нет разрешений"))
             bondedList = emptyList()
             return
         }
         val adapter = BluetoothAdapter.getDefaultAdapter()
         if (adapter == null || !adapter.isEnabled) {
-            spinDevice.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, listOf("Bluetooth выключен"))
+            spinDevice.adapter = SpinnerAdapters.of(this, listOf("Bluetooth выключен"))
             bondedList = emptyList()
             return
         }
         bondedList = adapter.bondedDevices.sortedBy { it.name ?: it.address }
         val labels = if (bondedList.isEmpty()) listOf("Нет сопряжённых устройств")
         else bondedList.map { "${it.name ?: "?"}  ${it.address}" }
-        spinDevice.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
-            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
+        spinDevice.adapter = SpinnerAdapters.of(this, labels)
         val prefer = editMac.text.toString().trim()
         val idx = bondedList.indexOfFirst { it.address.equals(prefer, true) }
         if (idx >= 0) spinDevice.setSelection(idx)

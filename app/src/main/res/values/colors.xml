@@ -19,4 +19,6 @@
     <color name="obd_row_divider">#FF333333</color>
     <color name="obd_section_chip">#FF37474F</color>
     <color name="obd_section_chip_on">#FF1565C0</color>
+    <color name="obd_spinner_text">#FFE0E0E0</color>
+    <color name="obd_spinner_dropdown_bg">#FF1E1E1E</color>
 </resources>

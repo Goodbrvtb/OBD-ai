@@ -12,7 +12,27 @@
         <item name="android:statusBarColor">@color/obd_surface_elevated</item>
         <item name="android:navigationBarColor">@color/obd_bg</item>
         <item name="android:windowBackground">@color/obd_bg</item>
+        <item name="android:textColorPrimary">@color/obd_on_surface</item>
+        <item name="android:textColorSecondary">@color/obd_muted</item>
+        <item name="android:spinnerItemStyle">@style/Widget.Obd.SpinnerItem</item>
+        <item name="spinnerDropDownItemStyle">@style/Widget.Obd.SpinnerDropDownItem</item>
+        <item name="android:dropDownListViewStyle">@style/Widget.Obd.DropDownList</item>
         <item name="materialButtonStyle">@style/Widget.Obd.Button</item>
+    </style>
+
+    <style name="Widget.Obd.SpinnerItem" parent="Widget.AppCompat.TextView.SpinnerItem">
+        <item name="android:textColor">@color/obd_spinner_text</item>
+    </style>
+
+    <style name="Widget.Obd.SpinnerDropDownItem" parent="Widget.AppCompat.DropDownItem.Spinner">
+        <item name="android:textColor">@color/obd_spinner_text</item>
+        <item name="android:background">@color/obd_spinner_dropdown_bg</item>
+    </style>
+
+    <style name="Widget.Obd.DropDownList" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:background">@color/obd_spinner_dropdown_bg</item>
+        <item name="android:divider">@color/obd_row_divider</item>
+        <item name="android:dividerHeight">1dp</item>
     </style>
 
     <style name="Widget.Obd.Button" parent="Widget.MaterialComponents.Button">

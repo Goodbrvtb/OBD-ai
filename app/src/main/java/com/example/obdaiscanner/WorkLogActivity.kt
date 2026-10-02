@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ScrollView
 import android.widget.Spinner
@@ -70,9 +69,7 @@ class WorkLogActivity : AppCompatActivity() {
             sessions.map { it.label() }
         }
         suppressSpinner = true
-        spinSession.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
-            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
+        spinSession.adapter = SpinnerAdapters.of(this, labels)
         val idx = when {
             sessions.isEmpty() -> 0
             selectCurrent -> sessions.indexOfFirst { it.isCurrent }.coerceAtLeast(0)

@@ -7,7 +7,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.View
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ProgressBar
@@ -75,9 +74,7 @@ class AiActivity : BaseScreenActivity() {
         btnCtxAll = findViewById(R.id.btnAiCtxAll)
         txtContext = findViewById(R.id.txtAiContextSummary)
 
-        ArrayAdapter(this, android.R.layout.simple_spinner_item, LlmProviders.ALL.map { it.title })
-            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinProvider.adapter = it }
+        spinProvider.adapter = SpinnerAdapters.of(this, LlmProviders.ALL.map { it.title })
 
         spinProvider.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -158,9 +155,7 @@ class AiActivity : BaseScreenActivity() {
             else -> models
         }
         suppressSpinner = true
-        ArrayAdapter(this, android.R.layout.simple_spinner_item, labels)
-            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinModel.adapter = it }
+        spinModel.adapter = SpinnerAdapters.of(this, labels)
         val prefer = preferModel?.takeIf { it.isNotBlank() && it != "—" }
             ?: if (provider.id == "ondevice_llm") store.selectedId() else null
         val mi = prefer?.let { id -> models.indexOf(id) }?.takeIf { it >= 0 } ?: 0
@@ -259,9 +254,7 @@ class AiActivity : BaseScreenActivity() {
             workLogSessions.map { it.label() }
         }
         val prevId = selectedWorkLogSession()?.id
-        ArrayAdapter(this, android.R.layout.simple_spinner_item, labels)
-            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinWorkLog.adapter = it }
+        spinWorkLog.adapter = SpinnerAdapters.of(this, labels)
         val idx = prevId?.let { id -> workLogSessions.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: 0
         if (labels.isNotEmpty()) spinWorkLog.setSelection(idx.coerceIn(0, labels.lastIndex))
     }

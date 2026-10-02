@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.Spinner
 import android.widget.TextView
@@ -76,9 +75,7 @@ class ChartActivity : BaseScreenActivity() {
         }
         val names = pids.map { it.name }
         val prev = selected?.name
-        spin.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, names).also {
-            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
+        spin.adapter = SpinnerAdapters.of(this, names)
         val idx = prev?.let { names.indexOf(it) }?.takeIf { it >= 0 } ?: 0
         if (names.isNotEmpty()) {
             spin.setSelection(idx)

@@ -5,7 +5,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -119,16 +118,12 @@ class SettingsActivity : BaseScreenActivity() {
             refreshOnDeviceStatus()
         }
 
-        ArrayAdapter(this, android.R.layout.simple_spinner_item, LlmProviders.ALL.map { it.title })
-            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinProvider.adapter = it }
+        spinProvider.adapter = SpinnerAdapters.of(this, LlmProviders.ALL.map { it.title })
 
-        ArrayAdapter(
+        spinOnDevice.adapter = SpinnerAdapters.of(
             this,
-            android.R.layout.simple_spinner_item,
             OnDeviceModelCatalog.MODELS.map { it.spinnerLabel() }
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinOnDevice.adapter = it }
+        )
 
         val selIdx = OnDeviceModelCatalog.MODELS.indexOfFirst { it.id == store.selectedId() }
             .coerceAtLeast(0)
@@ -360,9 +355,7 @@ class SettingsActivity : BaseScreenActivity() {
             else -> if (provider.models.isEmpty()) listOf("—") else provider.models
         }
 
-        ArrayAdapter(this, android.R.layout.simple_spinner_item, models)
-            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            .also { spinModel.adapter = it }
+        spinModel.adapter = SpinnerAdapters.of(this, models)
         val mi = prefer?.let { models.indexOf(it) }?.takeIf { it >= 0 } ?: 0
         spinModel.setSelection(mi.coerceIn(0, (models.size - 1).coerceAtLeast(0)))
 

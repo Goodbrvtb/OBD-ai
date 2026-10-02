@@ -31,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="8dp"
-        android:backgroundTint="#FFF"/>
+        android:popupBackground="@color/obd_spinner_dropdown_bg"/>
 
     <ScrollView
         android:id="@+id/scrollWork"

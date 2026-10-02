@@ -14,10 +14,10 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="Провайдер / модель" android:textColor="#90CAF9" android:textStyle="bold"/>
         <Spinner android:id="@+id/spinAiProvider" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:backgroundTint="#FFF"
+            android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"
             android:layout_marginTop="4dp"/>
         <Spinner android:id="@+id/spinAiModel" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:backgroundTint="#FFF"
+            android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"
             android:layout_marginTop="4dp"/>
         <TextView android:id="@+id/txtAiConfigSummary" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"
@@ -48,7 +48,7 @@
             android:text="Лог работы (сессия)" android:textColor="#FFF" android:checked="true"/>
 
         <Spinner android:id="@+id/spinAiWorkLogSession" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:backgroundTint="#FFF"
+            android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"
             android:layout_marginTop="2dp"/>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"

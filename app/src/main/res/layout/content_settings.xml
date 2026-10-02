@@ -148,9 +148,9 @@
                     android:text="Провайдер" android:textColor="@color/obd_accent_dim" android:textStyle="bold"
                     android:layout_marginTop="12dp"/>
                 <Spinner android:id="@+id/spinLlmProvider" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:backgroundTint="@android:color/white"/>
+                    android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"/>
                 <Spinner android:id="@+id/spinLlmModel" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:backgroundTint="@android:color/white"
+                    android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"
                     android:layout_marginTop="4dp"/>
                 <EditText android:id="@+id/editApiKey" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:hint="API ключ"
@@ -191,7 +191,7 @@
 
                 <Spinner android:id="@+id/spinOnDeviceModel" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                    android:backgroundTint="@android:color/white"/>
+                    android:popupBackground="@color/obd_spinner_dropdown_bg"/>
                 <TextView android:id="@+id/txtOnDeviceStatus" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="4dp"
                     android:textColor="@color/obd_sensor_value" android:textSize="12sp"
