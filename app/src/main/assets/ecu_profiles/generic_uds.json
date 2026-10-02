@@ -1,0 +1,44 @@
+{
+  "id": "generic_uds",
+  "title": "Generic UDS identity",
+  "description": "Стандартные DID ISO 14229 для опознания ЭБУ. Mode 22 может ответить NO DATA на части клонов.",
+  "requestHeader": "7E0",
+  "responseFilter": "7E8",
+  "vinPrefixes": [],
+  "detectCommands": ["22F187", "22F190", "22F191"],
+  "pids": [
+    {
+      "command": "22F187",
+      "name": "ECU software number (F187)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "Идентификатор ПО ЭБУ (UDS). Сырые байты — для детекта поддержки Mode 22."
+    },
+    {
+      "command": "22F190",
+      "name": "VIN via UDS (F190)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "VIN через UDS; дополняет Mode 09 0902."
+    },
+    {
+      "command": "22F191",
+      "name": "ECU hardware number (F191)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "Аппаратный номер ЭБУ."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#000000">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#2A2A2A"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+        <Button android:id="@+id/btnScreenHome" android:layout_width="wrap_content"
+            android:layout_height="36dp" android:text="☰" android:minWidth="48dp"
+            android:backgroundTint="#424242" android:textColor="#FFF"/>
+        <TextView android:id="@+id/txtScreenTitle" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:paddingStart="12dp" android:textColor="#FFF"
+            android:textSize="17sp" android:textStyle="bold" android:text="Экран"/>
+    </LinearLayout>
+
+    <FrameLayout android:id="@+id/screenContent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+</LinearLayout>

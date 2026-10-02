@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#111111"
+    android:padding="12dp">
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Датчик для графика" android:textColor="#90CAF9" android:textStyle="bold"/>
+
+    <Spinner android:id="@+id/spinChartSensor" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:backgroundTint="#FFF"/>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+        <Button android:id="@+id/btnChartPoll" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="Опрос" android:backgroundTint="#00695C" android:textColor="#FFF"/>
+        <Button android:id="@+id/btnChartStop" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="Стоп" android:backgroundTint="#455A64" android:textColor="#FFF"/>
+        <Button android:id="@+id/btnChartClear" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="Очистить" android:backgroundTint="#5D4037" android:textColor="#FFF"/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/txtChartValue" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp"
+        android:textColor="#C8E6C9" android:fontFamily="monospace" android:textSize="22sp"
+        android:textStyle="bold" android:gravity="center"
+        android:text="—"/>
+
+    <com.example.obdaiscanner.LineChartView
+        android:id="@+id/chart"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:background="#1A1A1A"/>
+
+    <TextView android:id="@+id/txtChartHint" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:textColor="#9E9E9E" android:textSize="11sp"
+        android:text="Опрашивается только выбранный датчик — максимальная частота обновления."/>
+</LinearLayout>

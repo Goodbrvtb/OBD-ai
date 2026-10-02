@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#111111">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Шрифт показаний" android:textColor="#90CAF9" android:textStyle="bold"/>
+
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical" android:layout_marginTop="4dp">
+            <Button android:id="@+id/btnFontMinus" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="A−"
+                android:backgroundTint="#37474F" android:textColor="#FFF"/>
+            <TextView android:id="@+id/txtFontSize" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:gravity="center" android:textColor="#EEE" android:textSize="16sp"
+                android:text="13 sp"/>
+            <Button android:id="@+id/btnFontPlus" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="A+"
+                android:backgroundTint="#37474F" android:textColor="#FFF"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Скорость опроса датчиков" android:textColor="#90CAF9"
+            android:textStyle="bold" android:layout_marginTop="16dp"/>
+
+        <RadioGroup android:id="@+id/rgPollSpeed" android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <RadioButton android:id="@+id/rbSpeedNormal" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="Обычный (все PID)"
+                android:textColor="#EEE"/>
+            <RadioButton android:id="@+id/rbSpeedFast" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="Быстрый (основные PID)"
+                android:textColor="#EEE" android:checked="true"/>
+            <RadioButton android:id="@+id/rbSpeedTurbo" android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Турбо (RPM / скорость / дроссель / MAP / напряжение)"
+                android:textColor="#EEE"/>
+        </RadioGroup>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Общие" android:textColor="#90CAF9" android:textStyle="bold"
+            android:layout_marginTop="16dp"/>
+
+        <CheckBox android:id="@+id/chkDebugEnabled" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Писать Debug TX/RX"
+            android:textColor="#EEE" android:checked="true"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Последний MAC" android:textColor="#90CAF9" android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
+        <EditText android:id="@+id/editSettingsMac" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="AA:BB:CC:DD:EE:FF"
+            android:inputType="textCapCharacters"
+            android:fontFamily="monospace"
+            android:textColor="#EEE" android:textColorHint="#888"/>
+
+        <!-- ===== AI ===== -->
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="AI / нейросеть" android:textColor="#90CAF9" android:textStyle="bold"
+            android:layout_marginTop="20dp"/>
+
+        <Button android:id="@+id/btnShowGuide" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📘 Инструкция: как скачать модель"
+            android:backgroundTint="#0277BD" android:textColor="#FFF"/>
+
+        <TextView android:id="@+id/txtGuideShort" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:padding="10dp" android:background="#1A237E"
+            android:textColor="#E3F2FD" android:textSize="12sp"
+            android:text="Инструкция загружается…"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Провайдер" android:textColor="#B3E5FC" android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
+        <Spinner android:id="@+id/spinLlmProvider" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:backgroundTint="#FFF"/>
+        <Spinner android:id="@+id/spinLlmModel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:backgroundTint="#FFF"
+            android:layout_marginTop="4dp"/>
+        <EditText android:id="@+id/editApiKey" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="API ключ"
+            android:inputType="textPassword" android:fontFamily="monospace"
+            android:textColor="#EEE" android:textColorHint="#888" android:textSize="12sp"/>
+        <EditText android:id="@+id/editApiUrl" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="URL (свой endpoint)"
+            android:inputType="textUri" android:visibility="gone"
+            android:textColor="#EEE" android:textColorHint="#888" android:fontFamily="monospace"
+            android:textSize="12sp"/>
+        <TextView android:id="@+id/txtLlmHint" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#9E9E9E" android:textSize="11sp"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Локальная нейросеть (скачать на телефон)" android:textColor="#B3E5FC"
+            android:textStyle="bold" android:layout_marginTop="14dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#FFCC80" android:textSize="11sp"
+            android:text="Без HF-токена будет ошибка 401. Нажмите «Инструкция» — там все шаги."/>
+
+        <EditText android:id="@+id/editHfToken" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:hint="HF токен (hf_...)" android:inputType="textPassword"
+            android:fontFamily="monospace" android:textColor="#EEE" android:textColorHint="#888"
+            android:textSize="12sp"/>
+        <Button android:id="@+id/btnSaveHfToken" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Сохранить HF-токен"
+            android:backgroundTint="#EF6C00" android:textColor="#FFF"/>
+
+        <Spinner android:id="@+id/spinOnDeviceModel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:backgroundTint="#FFF"/>
+        <TextView android:id="@+id/txtOnDeviceStatus" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:textColor="#C8E6C9" android:textSize="12sp" android:fontFamily="monospace"
+            android:text="Статус: —"/>
+        <ProgressBar android:id="@+id/progressOnDevice" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:max="100" android:progress="0" android:visibility="gone"/>
+        <TextView android:id="@+id/txtOnDeviceProgress" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#9E9E9E" android:textSize="11sp"
+            android:visibility="gone" android:textIsSelectable="true"/>
+
+        <LinearLayout android:id="@+id/layoutDownloadError" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginTop="8dp" android:padding="10dp"
+            android:background="#4A1515" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Ошибка скачивания" android:textColor="#FF8A80" android:textStyle="bold"
+                android:textSize="12sp"/>
+            <TextView android:id="@+id/txtDownloadError" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textColor="#FFCDD2" android:textSize="12sp" android:fontFamily="monospace"
+                android:textIsSelectable="true" android:linksClickable="true"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="8dp">
+                <Button android:id="@+id/btnCopyDownloadError" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="Копировать" android:textSize="12sp"
+                    android:backgroundTint="#C62828" android:textColor="#FFF"/>
+                <Button android:id="@+id/btnOpenModelPage" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="Модель HF" android:textSize="12sp"
+                    android:backgroundTint="#1565C0" android:textColor="#FFF"/>
+                <Button android:id="@+id/btnOpenHfTokens" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="Токены" android:textSize="12sp"
+                    android:backgroundTint="#EF6C00" android:textColor="#FFF"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="6dp">
+            <Button android:id="@+id/btnDownloadModel" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Скачать" android:backgroundTint="#1565C0" android:textColor="#FFF"/>
+            <Button android:id="@+id/btnCancelDownload" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Отмена" android:backgroundTint="#5D4037" android:textColor="#FFF"/>
+            <Button android:id="@+id/btnDeleteModel" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Удалить" android:backgroundTint="#455A64" android:textColor="#FFF"/>
+        </LinearLayout>
+
+        <Button android:id="@+id/btnSaveSettings" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Сохранить все настройки"
+            android:backgroundTint="#2E7D32" android:textColor="#FFF"/>
+
+        <Button android:id="@+id/btnClearCaches" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Очистить логи (Debug + Работа)"
+            android:backgroundTint="#455A64" android:textColor="#FFF"/>
+
+        <TextView android:id="@+id/txtSettingsInfo" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:textColor="#9E9E9E" android:textSize="12sp"
+            android:text="Шрифт и скорость опроса применяются сразу. Анализ запускается в меню «AI / диагностика»."/>
+    </LinearLayout>
+</ScrollView>

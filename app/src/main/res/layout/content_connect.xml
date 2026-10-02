@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#111111">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Тип связи" android:textColor="#90CAF9" android:textStyle="bold"/>
+        <Spinner android:id="@+id/spinConnType" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:backgroundTint="#FFF"/>
+
+        <LinearLayout android:id="@+id/layoutBt" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginTop="8dp">
+            <LinearLayout android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <Spinner android:id="@+id/spinDevice" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:backgroundTint="#FFF"/>
+                <Button android:id="@+id/btnRefreshDevices" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="↻" android:minWidth="48dp"/>
+            </LinearLayout>
+            <EditText android:id="@+id/editMac" android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="MAC AA:BB:CC:DD:EE:FF"
+                android:textColor="#EEE" android:textColorHint="#888"
+                android:inputType="textCapCharacters" android:fontFamily="monospace"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/layoutWifi" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal"
+            android:visibility="gone" android:layout_marginTop="8dp">
+            <EditText android:id="@+id/editHost" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="3"
+                android:hint="192.168.0.10" android:textColor="#EEE" android:textColorHint="#888"/>
+            <EditText android:id="@+id/editPort" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:hint="35000" android:inputType="number"
+                android:textColor="#EEE" android:textColorHint="#888"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Блок ЭБУ" android:textColor="#90CAF9" android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
+        <Spinner android:id="@+id/spinModule" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:backgroundTint="#FFF"/>
+        <TextView android:id="@+id/txtModuleInfo" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#AAAAAA" android:textSize="12sp"/>
+
+        <Button android:id="@+id/btnConnect" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Подключить" android:backgroundTint="#2E7D32" android:textColor="#FFF"/>
+        <Button android:id="@+id/btnDetectEcu" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Определить ЭБУ (VIN / Mode 22)" android:backgroundTint="#1565C0" android:textColor="#FFF"/>
+        <Button android:id="@+id/btnDisconnect" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Отключить" android:backgroundTint="#C62828" android:textColor="#FFF"/>
+
+        <TextView android:id="@+id/txtStatus" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:textColor="#FFF" android:textStyle="bold" android:text="Не подключено"/>
+        <TextView android:id="@+id/txtConnectLog" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:textColor="#B0BEC5" android:fontFamily="monospace" android:textSize="12sp"/>
+    </LinearLayout>
+</ScrollView>

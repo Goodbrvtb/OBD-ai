@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <Spinner android:id="@+id/spinConnType" android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btnHome" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="☰ Меню"/>
+        <Button android:id="@+id/btnOpenDebug" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="Debug-лог"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/layoutBt" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <Spinner android:id="@+id/spinDevice" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"/>
+            <Button android:id="@+id/btnRefreshDevices" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="↻"
+                android:minWidth="48dp"/>
+        </LinearLayout>
+        <EditText android:id="@+id/editMac" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="MAC вручную (AA:BB:CC:DD:EE:FF)"
+            android:inputType="textCapCharacters"
+            android:fontFamily="monospace"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/layoutWifi" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:visibility="gone">
+        <EditText android:id="@+id/editHost" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="3"
+            android:hint="192.168.0.10" android:inputType="text"/>
+        <EditText android:id="@+id/editPort" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:hint="35000" android:inputType="number"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Блок:" android:paddingEnd="6dp"/>
+        <Spinner android:id="@+id/spinModule" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"/>
+    </LinearLayout>
+    <TextView android:id="@+id/txtModuleInfo" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="11sp"
+        android:textColor="#666666" android:paddingBottom="4dp"/>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btnConnect" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="Подключить"/>
+        <Button android:id="@+id/btnDtc" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="Ошибки"/>
+        <Button android:id="@+id/btnSensors" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="Датчики"/>
+        <Button android:id="@+id/btnClear" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="Сброс"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/btnAnalyze" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="🤖 AI-анализ"/>
+        <Button android:id="@+id/btnExport" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="💾 Экспорт"/>
+        <Button android:id="@+id/btnStop" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="Стоп"/>
+        <Button android:id="@+id/btnScanAll" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:text="Все датчики"/>
+    </LinearLayout>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Облачный LLM (опционально)" android:textStyle="bold"
+        android:paddingTop="6dp"/>
+    <Spinner android:id="@+id/spinLlmProvider" android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <Spinner android:id="@+id/spinLlmModel" android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <EditText android:id="@+id/editApiKey" android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="API ключ"
+        android:inputType="textPassword"
+        android:fontFamily="monospace"
+        android:textSize="12sp"/>
+    <EditText android:id="@+id/editApiUrl" android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="URL (для своего endpoint)"
+        android:inputType="textUri"
+        android:visibility="gone"
+        android:fontFamily="monospace"
+        android:textSize="12sp"/>
+    <TextView android:id="@+id/txtLlmHint" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="11sp"
+        android:textColor="#666666"/>
+    <Button android:id="@+id/btnSaveLlm" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Сохранить настройки AI"/>
+
+    <TextView android:id="@+id/txtStatus" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Не подключено"
+        android:textStyle="bold" android:paddingTop="6dp"/>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="График:" android:paddingEnd="6dp"/>
+        <Spinner android:id="@+id/spinChartSensor" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"/>
+    </LinearLayout>
+    <com.example.obdaiscanner.LineChartView android:id="@+id/chart"
+        android:layout_width="match_parent" android:layout_height="160dp"
+        android:background="#FAFAFA"/>
+
+    <TextView android:id="@+id/txtLog" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:minHeight="200dp"
+        android:textIsSelectable="true"
+        android:fontFamily="monospace" android:textSize="12sp"/>
+</LinearLayout>
+</ScrollView>

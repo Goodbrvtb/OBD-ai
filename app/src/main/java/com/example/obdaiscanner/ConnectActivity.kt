@@ -1,0 +1,319 @@
+package com.example.obdaiscanner
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Spinner
+import android.widget.TextView
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.example.obdaiscanner.transport.BleTransport
+import com.example.obdaiscanner.transport.BtClassicTransport
+import com.example.obdaiscanner.transport.DemoTransport
+import com.example.obdaiscanner.transport.ObdTransport
+import com.example.obdaiscanner.transport.WifiTransport
+import kotlin.concurrent.thread
+
+class ConnectActivity : BaseScreenActivity() {
+
+    companion object {
+        const val EXTRA_DEMO = "demo"
+        private const val REQ_PERMS = 1
+        private const val REQ_ENABLE_BT = 2
+        private const val CONN_BT = 0
+        private const val CONN_BLE = 1
+        private const val CONN_WIFI = 2
+        private const val CONN_DEMO = 3
+        private const val PREFS = "obd_prefs"
+        private const val KEY_LAST_MAC = "last_mac"
+        private val MAC_REGEX = Regex("(?i)^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
+    }
+
+    private lateinit var obd: ObdManager
+    private lateinit var spinConnType: Spinner
+    private lateinit var layoutBt: View
+    private lateinit var layoutWifi: View
+    private lateinit var spinDevice: Spinner
+    private lateinit var editMac: EditText
+    private lateinit var editHost: EditText
+    private lateinit var editPort: EditText
+    private lateinit var spinModule: Spinner
+    private lateinit var txtModuleInfo: TextView
+    private lateinit var txtStatus: TextView
+    private lateinit var txtLog: TextView
+    private var bondedList: List<BluetoothDevice> = emptyList()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupScreen("Подключение", R.layout.content_connect)
+        obd = ObdSession.ensureManager()
+
+        spinConnType = findViewById(R.id.spinConnType)
+        layoutBt = findViewById(R.id.layoutBt)
+        layoutWifi = findViewById(R.id.layoutWifi)
+        spinDevice = findViewById(R.id.spinDevice)
+        editMac = findViewById(R.id.editMac)
+        editHost = findViewById(R.id.editHost)
+        editPort = findViewById(R.id.editPort)
+        spinModule = findViewById(R.id.spinModule)
+        txtModuleInfo = findViewById(R.id.txtModuleInfo)
+        txtStatus = findViewById(R.id.txtStatus)
+        txtLog = findViewById(R.id.txtConnectLog)
+
+        WorkLog.init(this)
+        getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_LAST_MAC, null)?.let {
+            if (it.isNotBlank()) editMac.setText(it)
+        }
+
+        ArrayAdapter(this, android.R.layout.simple_spinner_item,
+            listOf("Bluetooth Classic", "Bluetooth LE", "Wi-Fi", "Демо"))
+            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            .also { spinConnType.adapter = it }
+
+        spinConnType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                layoutWifi.visibility = if (pos == CONN_WIFI) View.VISIBLE else View.GONE
+                layoutBt.visibility = if (pos == CONN_WIFI || pos == CONN_DEMO) View.GONE else View.VISIBLE
+                if (pos == CONN_BT || pos == CONN_BLE) refreshBonded()
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
+        ArrayAdapter(this, android.R.layout.simple_spinner_item, VehicleCatalog.MODULES.map { it.title })
+            .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            .also { spinModule.adapter = it }
+        spinModule.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                val m = VehicleCatalog.MODULES[pos]
+                txtModuleInfo.text = "${m.description} · ATSH ${m.requestHeader}"
+                if (ObdSession.elmConnected) {
+                    thread {
+                        try {
+                            obd.selectModule(m)
+                            ObdSession.markConnected(ObdSession.connLabel, m.title)
+                            runOnUi { txtStatus.text = "✅ ${m.title}" }
+                        } catch (e: Exception) {
+                            runOnUi { txtLog.text = "Ошибка смены блока: ${e.message}" }
+                        }
+                    }
+                }
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+        txtModuleInfo.text = VehicleCatalog.MODULES.first().description
+
+        spinDevice.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (pos in bondedList.indices) editMac.setText(bondedList[pos].address)
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
+        findViewById<Button>(R.id.btnRefreshDevices).setOnClickListener { refreshBonded() }
+        findViewById<Button>(R.id.btnConnect).setOnClickListener { connect() }
+        findViewById<Button>(R.id.btnDetectEcu).setOnClickListener { detectEcu() }
+        findViewById<Button>(R.id.btnDisconnect).setOnClickListener {
+            ObdSession.disconnect()
+            txtStatus.text = "Не подключено"
+            txtLog.text = "Отключено"
+        }
+
+        requestPerms()
+        if (intent.getBooleanExtra(EXTRA_DEMO, false)) {
+            spinConnType.setSelection(CONN_DEMO)
+            Handler(Looper.getMainLooper()).postDelayed({ connect() }, 250)
+        }
+        refreshStatusUi()
+    }
+
+    private fun refreshStatusUi() {
+        if (ObdSession.elmConnected) {
+            txtStatus.text = "✅ ${ObdSession.ecuLabel}"
+        }
+    }
+
+    private fun hasPerms(): Boolean = if (Build.VERSION.SDK_INT >= 31) {
+        ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
+    } else {
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun requestPerms() {
+        val perms = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= 31) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)
+                perms += Manifest.permission.BLUETOOTH_CONNECT
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED)
+                perms += Manifest.permission.BLUETOOTH_SCAN
+        } else if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            perms += Manifest.permission.ACCESS_FINE_LOCATION
+        }
+        if (perms.isNotEmpty()) ActivityCompat.requestPermissions(this, perms.toTypedArray(), REQ_PERMS)
+        else refreshBonded()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_PERMS && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) refreshBonded()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun refreshBonded() {
+        if (!hasPerms()) {
+            spinDevice.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, listOf("Нет разрешений"))
+            bondedList = emptyList()
+            return
+        }
+        val adapter = BluetoothAdapter.getDefaultAdapter()
+        if (adapter == null || !adapter.isEnabled) {
+            spinDevice.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, listOf("Bluetooth выключен"))
+            bondedList = emptyList()
+            return
+        }
+        bondedList = adapter.bondedDevices.sortedBy { it.name ?: it.address }
+        val labels = if (bondedList.isEmpty()) listOf("Нет сопряжённых устройств")
+        else bondedList.map { "${it.name ?: "?"}  ${it.address}" }
+        spinDevice.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
+            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        val prefer = editMac.text.toString().trim()
+        val idx = bondedList.indexOfFirst { it.address.equals(prefer, true) }
+        if (idx >= 0) spinDevice.setSelection(idx)
+        else if (bondedList.isNotEmpty()) editMac.setText(bondedList[0].address)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun connect() {
+        val type = spinConnType.selectedItemPosition
+        if (type != CONN_WIFI && type != CONN_DEMO && !hasPerms()) {
+            txtLog.text = "Нужны разрешения Bluetooth"
+            requestPerms()
+            return
+        }
+        thread {
+            try {
+                if (type != CONN_WIFI && type != CONN_DEMO) {
+                    val a = BluetoothAdapter.getDefaultAdapter() ?: throw Exception("BT недоступен")
+                    if (!a.isEnabled) {
+                        runOnUi { startActivityForResult(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), REQ_ENABLE_BT) }
+                        throw Exception("Включите Bluetooth и повторите")
+                    }
+                }
+                runOnUi { txtStatus.text = "Подключение..."; txtLog.text = "..." }
+                val transport = buildTransport(type)
+                val mod = VehicleCatalog.MODULES[spinModule.selectedItemPosition]
+                obd.setTransport(transport)
+                obd.selectModule(mod)
+                obd.connect()
+                if (type != CONN_DEMO) {
+                    resolveMacOrNull()?.let {
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_LAST_MAC, it).apply()
+                    }
+                }
+                val detect = try {
+                    obd.detectEcu(this@ConnectActivity)
+                } catch (e: Exception) {
+                    DebugLog.w("detectEcu: ${e.message}")
+                    null
+                }
+                ObdSession.markConnected(
+                    spinConnType.selectedItem.toString(),
+                    mod.title,
+                    vinValue = detect?.vin,
+                    profileValue = detect?.profile?.title
+                )
+                ObdSession.markDetect(detect?.vin, detect?.profile)
+                runOnUi {
+                    txtStatus.text = if (type == CONN_DEMO) "🎭 Демо · ${mod.title}" else "✅ ${mod.title}"
+                    txtLog.text = buildString {
+                        append("OK · ATSH ${mod.requestHeader}\n")
+                        detect?.notes?.forEach { append(it).append('\n') }
+                        if (detect?.profile != null) {
+                            append("PID профиля: ${detect.profile.pids.size}\n")
+                        }
+                        if (type == CONN_DEMO) append("Демо DTC: P0171 P0300 P0420")
+                    }
+                }
+            } catch (e: Exception) {
+                DebugLog.e("connect", e)
+                ObdSession.disconnect()
+                runOnUi { txtStatus.text = "❌ Ошибка"; txtLog.text = e.message }
+            }
+        }
+    }
+
+    private fun detectEcu() {
+        if (!ObdSession.elmConnected) {
+            txtLog.text = "Сначала подключитесь"
+            return
+        }
+        thread {
+            try {
+                runOnUi { txtLog.text = "Определение ЭБУ..." }
+                val result = obd.detectEcu(this@ConnectActivity)
+                ObdSession.markDetect(result.vin, result.profile)
+                runOnUi {
+                    txtLog.text = buildString {
+                        result.notes.forEach { append(it).append('\n') }
+                        result.profile?.let {
+                            append("Применён: ${it.title} (${it.pids.size} PID)\n")
+                        }
+                    }
+                    if (result.profile != null) {
+                        txtStatus.text = "✅ ${ObdSession.ecuLabel} · ${result.profile.title}"
+                    }
+                }
+            } catch (e: Exception) {
+                DebugLog.e("detectEcu", e)
+                runOnUi { txtLog.text = "Ошибка детекта: ${e.message}" }
+            }
+        }
+    }
+
+    private fun resolveMac(): String {
+        val raw = editMac.text.toString().trim().uppercase()
+        if (raw.isNotBlank()) {
+            if (!MAC_REGEX.matches(raw)) throw Exception("Неверный MAC")
+            return raw
+        }
+        val pos = spinDevice.selectedItemPosition
+        if (pos !in bondedList.indices) throw Exception("Выберите устройство или введите MAC")
+        return bondedList[pos].address
+    }
+
+    private fun resolveMacOrNull() = try { resolveMac() } catch (_: Exception) { null }
+
+    @SuppressLint("MissingPermission")
+    private fun buildTransport(type: Int): ObdTransport = when (type) {
+        CONN_DEMO -> DemoTransport()
+        CONN_WIFI -> WifiTransport(
+            editHost.text.toString().ifBlank { "192.168.0.10" },
+            editPort.text.toString().toIntOrNull() ?: 35000
+        )
+        CONN_BLE -> BleTransport(this, resolveMac())
+        else -> BtClassicTransport(resolveMac())
+    }
+
+    private fun runOnUi(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) block()
+        else Handler(Looper.getMainLooper()).post(block)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_ENABLE_BT) refreshBonded()
+    }
+}

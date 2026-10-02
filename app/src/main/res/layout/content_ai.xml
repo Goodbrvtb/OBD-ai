@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#111111">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Провайдер / модель" android:textColor="#90CAF9" android:textStyle="bold"/>
+        <Spinner android:id="@+id/spinAiProvider" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:backgroundTint="#FFF"
+            android:layout_marginTop="4dp"/>
+        <Spinner android:id="@+id/spinAiModel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:backgroundTint="#FFF"
+            android:layout_marginTop="4dp"/>
+        <TextView android:id="@+id/txtAiConfigSummary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:padding="10dp" android:background="#1B5E20"
+            android:textColor="#E8F5E9" android:textSize="12sp"
+            android:text="Конфигурация AI…"/>
+
+        <Button android:id="@+id/btnOpenAiSettings" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:text="Ключи / скачать модель (Настройки)"
+            android:backgroundTint="#455A64" android:textColor="#FFF"/>
+
+        <Button android:id="@+id/btnRunAi" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Запустить AI-анализ"
+            android:backgroundTint="#6A1B9A" android:textColor="#FFF"/>
+
+        <Button android:id="@+id/btnCancelAi" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="Отменить проверку"
+            android:backgroundTint="#B71C1C" android:textColor="#FFF"
+            android:visibility="gone"/>
+
+        <LinearLayout android:id="@+id/layoutAiProgress" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginTop="12dp" android:padding="10dp"
+            android:background="#263238" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Ход анализа" android:textColor="#80CBC4" android:textStyle="bold"
+                android:textSize="12sp"/>
+            <ProgressBar android:id="@+id/progressAi" style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:max="100" android:progress="0"
+                android:indeterminate="false"/>
+            <TextView android:id="@+id/txtAiProgress" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textColor="#ECEFF1" android:textSize="13sp"
+                android:text="—"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/layoutAiError" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginTop="12dp" android:padding="10dp"
+            android:background="#4A1515" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Ошибка анализа" android:textColor="#FF8A80" android:textStyle="bold"
+                android:textSize="12sp"/>
+            <TextView android:id="@+id/txtAiError" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textColor="#FFCDD2" android:textSize="13sp" android:fontFamily="monospace"
+                android:textIsSelectable="true" android:linksClickable="true"/>
+            <Button android:id="@+id/btnCopyAiError" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                android:text="Копировать ошибку"
+                android:backgroundTint="#C62828" android:textColor="#FFF"/>
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Результат" android:textColor="#90CAF9" android:textStyle="bold"
+            android:layout_marginTop="12dp"/>
+        <TextView android:id="@+id/txtAiResult" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="200dp"
+            android:textColor="#E1BEE7" android:fontFamily="monospace" android:textSize="12sp"
+            android:text="Сначала считайте ошибки/датчики, затем запустите анализ."/>
+    </LinearLayout>
+</ScrollView>

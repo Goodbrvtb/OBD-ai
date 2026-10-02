@@ -1,0 +1,166 @@
+package com.example.obdaiscanner
+
+import com.example.obdaiscanner.transport.BtClassicTransport
+
+/** Общее состояние приложения между экранами меню. */
+object ObdSession {
+    @Volatile
+    var manager: ObdManager? = null
+        private set
+
+    @Volatile
+    var elmConnected: Boolean = false
+
+    @Volatile
+    var ecuLabel: String = "—"
+
+    @Volatile
+    var connLabel: String = "Не подключено"
+
+    @Volatile
+    var vin: String? = null
+
+    @Volatile
+    var profileLabel: String = "—"
+
+    @Volatile
+    var polling: Boolean = false
+
+    val sensorData: MutableMap<String, Double> = linkedMapOf()
+
+    /** Один замер датчика (для трендов в AI-анализе). */
+    data class Sample(val tMs: Long, val value: Double)
+
+    /** Статистика по окну записи датчика. */
+    data class SensorStats(
+        val name: String,
+        val unit: String,
+        val count: Int,
+        val first: Double,
+        val last: Double,
+        val min: Double,
+        val max: Double,
+        val avg: Double,
+        val spanSec: Double
+    ) {
+        val delta: Double get() = last - first
+    }
+
+    private val historyLock = Any()
+    private val history = LinkedHashMap<String, ArrayDeque<Sample>>()
+    private val units = HashMap<String, String>()
+    private const val HISTORY_MAX = 240
+
+    /** Записать значение датчика: текущее значение + история для трендов. */
+    fun putSensor(name: String, value: Double, unit: String = "") {
+        synchronized(historyLock) {
+            sensorData[name] = value
+            if (unit.isNotBlank()) units[name] = unit
+            val q = history.getOrPut(name) { ArrayDeque() }
+            q.addLast(Sample(System.currentTimeMillis(), value))
+            while (q.size > HISTORY_MAX) q.removeFirst()
+        }
+    }
+
+    fun clearSensorHistory() {
+        synchronized(historyLock) {
+            history.clear()
+            units.clear()
+        }
+    }
+
+    /** Снимок статистики по всем датчикам, у которых есть история. */
+    fun sensorStats(): Map<String, SensorStats> = synchronized(historyLock) {
+        val out = LinkedHashMap<String, SensorStats>()
+        history.forEach { (name, q) ->
+            if (q.isEmpty()) return@forEach
+            var mn = Double.MAX_VALUE
+            var mx = -Double.MAX_VALUE
+            var sum = 0.0
+            q.forEach {
+                if (it.value < mn) mn = it.value
+                if (it.value > mx) mx = it.value
+                sum += it.value
+            }
+            out[name] = SensorStats(
+                name = name,
+                unit = units[name].orEmpty(),
+                count = q.size,
+                first = q.first().value,
+                last = q.last().value,
+                min = mn,
+                max = mx,
+                avg = sum / q.size,
+                spanSec = (q.last().tMs - q.first().tMs) / 1000.0
+            )
+        }
+        out
+    }
+
+    var lastDtcs: List<String> = emptyList()
+    var lastPendingDtcs: List<String> = emptyList()
+    var milOn: Boolean = false
+    var milCount: Int = 0
+    var lastFoundSensors: List<ObdManager.SensorReading> = emptyList()
+    var lastAiReport: String = ""
+
+    fun ensureManager(): ObdManager {
+        val existing = manager
+        if (existing != null) return existing
+        val created = ObdManager(BtClassicTransport("00:00:00:00:00:00"))
+        manager = created
+        return created
+    }
+
+    fun requireConnected(): ObdManager {
+        val m = ensureManager()
+        if (!elmConnected || !m.isConnected) {
+            throw IllegalStateException("Сначала подключитесь (меню → Подключение / Демо)")
+        }
+        return m
+    }
+
+    fun markConnected(conn: String, ecu: String, vinValue: String? = vin, profileValue: String? = profileLabel) {
+        if (elmConnected && WorkLog.hasActiveSession()) {
+            connLabel = conn
+            ecuLabel = ecu
+            WorkLog.updateSessionMeta(ecu = ecu)
+            WorkLog.append("Смена блока ЭБУ: $ecu")
+            return
+        }
+        elmConnected = true
+        connLabel = conn
+        ecuLabel = ecu
+        if (!vinValue.isNullOrBlank()) vin = vinValue
+        if (!profileValue.isNullOrBlank()) profileLabel = profileValue
+        WorkLog.startSession(conn = conn, ecu = ecu, vin = vin, profile = profileLabel)
+    }
+
+    fun markDetect(vinValue: String?, profile: EcuProfile?) {
+        vin = vinValue
+        profileLabel = profile?.title ?: "—"
+        WorkLog.updateSessionMeta(vin = vinValue, profile = profileLabel, ecu = ecuLabel)
+        if (profile != null) {
+            WorkLog.append("ЭБУ профиль: ${profile.title}" + (vinValue?.let { " · VIN $it" } ?: ""))
+        } else if (!vinValue.isNullOrBlank()) {
+            WorkLog.append("VIN: $vinValue")
+        }
+    }
+
+    fun disconnect() {
+        polling = false
+        try {
+            manager?.clearProfile()
+            manager?.disconnect()
+        } catch (_: Exception) {
+        }
+        elmConnected = false
+        connLabel = "Не подключено"
+        ecuLabel = "—"
+        vin = null
+        profileLabel = "—"
+        clearSensorHistory()
+        DebugLog.i("ObdSession: отключено")
+        WorkLog.endSession()
+    }
+}
