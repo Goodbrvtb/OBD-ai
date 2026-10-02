@@ -1,18 +1,23 @@
 package com.example.obdaiscanner
 
+import android.content.Context
 import android.util.Log
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Кольцевой debug-лог: Logcat + слушатели UI.
+ * Кольцевой debug-лог: Logcat + слушатели UI + файл (переживает рестарт процесса).
  */
 object DebugLog {
 
     private const val TAG = "ObdAiScanner"
-    private const val MAX = 400
+    private const val MAX = 500
+    private const val PERSIST_FILE = "debug_ring.log"
+    private const val PERSIST_EVERY = 8
 
     @Volatile
     var enabled: Boolean = true
@@ -20,6 +25,25 @@ object DebugLog {
     private val lines = ArrayDeque<String>(MAX)
     private val listeners = CopyOnWriteArrayList<(String) -> Unit>()
     private val timeFmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+    private var persistDir: File? = null
+    private val writesSinceFlush = AtomicInteger(0)
+
+    fun initPersistence(context: Context) {
+        persistDir = context.applicationContext.filesDir
+        try {
+            val f = File(persistDir, PERSIST_FILE)
+            if (f.exists()) {
+                val restored = f.readText(Charsets.UTF_8).lines().filter { it.isNotBlank() }.takeLast(MAX)
+                synchronized(lines) {
+                    lines.clear()
+                    restored.forEach { lines.addLast(it) }
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    fun timestamp(): String = timeFmt.format(Date())
 
     fun addListener(listener: (String) -> Unit) {
         listeners.add(listener)
@@ -31,17 +55,31 @@ object DebugLog {
 
     fun clear() {
         synchronized(lines) { lines.clear() }
+        persistNow()
         listeners.forEach { it("— debug cleared —\n") }
     }
 
     fun snapshot(): String = synchronized(lines) { lines.joinToString("\n") }
 
+    fun persistNow() {
+        val dir = persistDir ?: return
+        try {
+            File(dir, PERSIST_FILE).writeText(snapshot(), Charsets.UTF_8)
+            writesSinceFlush.set(0)
+        } catch (_: Exception) {
+        }
+    }
+
     fun d(msg: String) = write("D", msg)
     fun i(msg: String) = write("I", msg)
     fun w(msg: String) = write("W", msg)
     fun e(msg: String, t: Throwable? = null) {
-        write("E", if (t != null) "$msg | ${t.message}" else msg)
-        if (t != null) Log.e(TAG, msg, t)
+        write("E", if (t != null) "$msg | ${t.javaClass.simpleName}: ${t.message}" else msg)
+        if (t != null) {
+            Log.e(TAG, msg, t)
+            t.stackTrace.take(12).forEach { write("E", "  at $it") }
+        }
+        persistNow()
     }
 
     fun tx(cmd: String) = d("TX >> $cmd")
@@ -60,6 +98,14 @@ object DebugLog {
             if (lines.size >= MAX) lines.removeFirst()
             lines.addLast(line)
         }
-        listeners.forEach { it(line) }
+        listeners.forEach {
+            try {
+                it(line)
+            } catch (_: Exception) {
+            }
+        }
+        if (writesSinceFlush.incrementAndGet() >= PERSIST_EVERY) {
+            persistNow()
+        }
     }
 }

@@ -33,7 +33,21 @@ class DebugLogActivity : AppCompatActivity() {
         DebugLog.enabled = true
 
         val snap = DebugLog.snapshot()
-        txt.text = if (snap.isBlank()) "Лог пуст — подключитесь и выполните команды." else snap
+        val crashHint = try {
+            val f = java.io.File(filesDir, ObdApp.CRASH_FILE)
+            if (f.exists() && f.length() > 0) {
+                "\n\n——— последний crash (${f.length()} байт) ———\n" +
+                    f.readText(Charsets.UTF_8).takeLast(4_000)
+            } else ""
+        } catch (_: Exception) {
+            ""
+        }
+        txt.text = when {
+            snap.isBlank() && crashHint.isBlank() ->
+                "Лог пуст — подключитесь и выполните команды.\nПосле вылета смотрите файл crash_last.txt (подгружается сюда)."
+            snap.isBlank() -> "Лог в памяти пуст (процесс перезапускался).$crashHint"
+            else -> snap + crashHint
+        }
 
         findViewById<Button>(R.id.btnDebugClear).setOnClickListener {
             DebugLog.clear()

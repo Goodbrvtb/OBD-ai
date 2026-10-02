@@ -62,10 +62,16 @@ object ObdSession {
         }
     }
 
+    /** Потокобезопасная копия текущих показаний (без CME при опросе). */
+    fun sensorSnapshot(): Map<String, Double> = synchronized(historyLock) {
+        LinkedHashMap(sensorData)
+    }
+
     fun clearSensorHistory() {
         synchronized(historyLock) {
             history.clear()
             units.clear()
+            // sensorData не чистим — последние значения остаются для AI
         }
     }
 

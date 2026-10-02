@@ -28,7 +28,7 @@ class AiAnalyzer(context: Context) {
         val base = localModel.format(result)
         return if (pack.options.includeWorkLog && pack.workLog.isNotBlank()) {
             base + "\n\n— Лог работы (${pack.workLogLabel}) —\n" +
-                AiContextPrep.truncateLog(pack.workLog, 1_500)
+                AiContextPrep.truncateLog(pack.workLog, 400)
         } else base
     }
 
@@ -64,7 +64,7 @@ class AiAnalyzer(context: Context) {
             val spec = OnDeviceModelCatalog.MODELS.firstOrNull { it.id == cfg.model }
             if (spec != null) onDeviceStore.setSelectedId(spec.id)
         }
-        return onDeviceLlm.analyzeObd(pack, localSummary(pack))
+        return onDeviceLlm.analyzeObd(pack.shrinkForOnDevice(), localSummary(pack))
     }
 
     data class RemoteConfig(
@@ -121,7 +121,7 @@ class AiAnalyzer(context: Context) {
         val cfg = loadRemoteConfig()
         if (!isRemoteEnabled()) throw IllegalStateException("Облачный API не настроен (провайдер/ключ)")
 
-        val prompt = AiPromptBuilder.buildFromPack(pack, localSummary(pack), compact = false)
+        val prompt = AiPromptBuilder.buildFromPack(pack.shrinkForCloud(), localSummary(pack), compact = false)
         val promptKey = prompt.system + "\n" + prompt.user
         val queue = modelFallbackQueue(cfg)
         if (queue.isEmpty()) throw IllegalStateException("Нет моделей для перебора")

@@ -59,7 +59,7 @@ object AiPromptBuilder {
         localSummary = localSummary,
         compact = compact,
         workLog = if (pack.options.includeWorkLog) {
-            truncateForPrompt(pack.workLog, if (compact) 2_500 else 6_000)
+            truncateForPrompt(pack.workLog, if (compact) 900 else 5_000)
         } else "",
         workLogLabel = pack.workLogLabel,
         includeDtcs = pack.options.includeDtcs,
@@ -107,7 +107,7 @@ object AiPromptBuilder {
 
         if (includeSensors) {
             val stats = ObdSession.sensorStats()
-            val limit = if (compact) 18 else 40
+            val limit = if (compact) 14 else 40
             append("\nДатчики")
             append(if (stats.isNotEmpty()) " (сейчас | min…max | среднее | тренд за окно записи):\n" else ":\n")
             if (sensors.isEmpty()) {

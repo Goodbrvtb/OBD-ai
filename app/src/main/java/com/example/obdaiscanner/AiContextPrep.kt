@@ -32,7 +32,8 @@ object AiContextPrep {
         val workLog: String,
         val workLogLabel: String,
         val preparedAtMs: Long,
-        val notes: List<String>
+        val notes: List<String>,
+        val workLogSessionId: String? = null
     ) {
         fun summary(): String {
             val df = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
@@ -68,6 +69,35 @@ object AiContextPrep {
                 }
             }.trim()
         }
+
+        /**
+         * Ужать пакет перед локальной нейросетью: большой контекст (3 источника)
+         * часто роняет MediaPipe/llama native → процесс убивается, debug в памяти пуст.
+         */
+        fun shrinkForOnDevice(): Pack {
+            val logMax = when {
+                options.includeDtcs && options.includeSensors && options.includeWorkLog -> 700
+                options.includeWorkLog && options.includeSensors -> 1_000
+                options.includeWorkLog -> 1_500
+                else -> 2_000
+            }
+            val sensorLimit = when {
+                options.includeWorkLog && options.includeDtcs -> 14
+                options.includeWorkLog -> 18
+                else -> 24
+            }
+            return copy(
+                sensors = if (sensors.size <= sensorLimit) sensors
+                else sensors.entries.take(sensorLimit).associate { it.key to it.value },
+                workLog = truncateLog(workLog, logMax)
+            )
+        }
+
+        fun shrinkForCloud(): Pack = copy(
+            workLog = truncateLog(workLog, 5_000),
+            sensors = if (sensors.size <= 40) sensors
+            else sensors.entries.take(40).associate { it.key to it.value }
+        )
     }
 
     /**
@@ -81,28 +111,37 @@ object AiContextPrep {
             pendingDtcs = ObdSession.lastPendingDtcs,
             milOn = ObdSession.milOn,
             milCount = ObdSession.milCount,
-            sensors = ObdSession.sensorData.toMap(),
+            sensors = ObdSession.sensorSnapshot(),
             workLog = "",
             workLogLabel = "",
             preparedAtMs = System.currentTimeMillis(),
-            notes = listOf("Контекст не готовили — взяты текущие данные сессии")
+            notes = listOf("Контекст не готовили — взяты текущие данные сессии"),
+            workLogSessionId = null
         )
         val logText: String
         val logLabel: String
+        val logId: String?
         if (options.includeWorkLog) {
-            if (prepared != null && prepared.options.includeWorkLog && prepared.workLog.isNotBlank() &&
-                (workLogSession == null || prepared.workLogLabel.contains(workLogSession.id))
-            ) {
-                logText = prepared.workLog
+            val sameSession = prepared != null &&
+                prepared.options.includeWorkLog &&
+                prepared.workLog.isNotBlank() &&
+                (workLogSession == null ||
+                    prepared.workLogSessionId == workLogSession.id ||
+                    prepared.workLogLabel == workLogSession.label())
+            if (sameSession) {
+                logText = prepared!!.workLog
                 logLabel = prepared.workLogLabel
+                logId = prepared.workLogSessionId
             } else {
-                val (t, l) = loadWorkLog(workLogSession)
-                logText = t
-                logLabel = l
+                val loaded = loadWorkLog(workLogSession)
+                logText = loaded.first
+                logLabel = loaded.second
+                logId = loaded.third
             }
         } else {
             logText = ""
             logLabel = ""
+            logId = null
         }
         return Pack(
             options = options,
@@ -121,12 +160,13 @@ object AiContextPrep {
             sensors = if (options.includeSensors) {
                 if (prepared != null && prepared.options.includeSensors && prepared.sensors.isNotEmpty()) {
                     prepared.sensors
-                } else ObdSession.sensorData.toMap()
+                } else ObdSession.sensorSnapshot()
             } else emptyMap(),
             workLog = logText,
             workLogLabel = logLabel,
             preparedAtMs = prepared?.preparedAtMs ?: System.currentTimeMillis(),
-            notes = base.notes
+            notes = base.notes,
+            workLogSessionId = logId
         )
     }
 
@@ -196,11 +236,11 @@ object AiContextPrep {
                     WorkLog.append("AI-контекст датчики: найдено ${found.size}")
                     notes += "Датчики отсканированы с адаптера (${found.size})"
                 } catch (e: Exception) {
-                    sensors = ObdSession.sensorData.toMap()
+                    sensors = ObdSession.sensorSnapshot()
                     notes += "Скан датчиков не удался (${e.message}) — кэш сессии (${sensors.size})"
                 }
             } else {
-                sensors = ObdSession.sensorData.toMap()
+                sensors = ObdSession.sensorSnapshot()
                 notes += if (sensors.isEmpty()) {
                     "Нет подключения и показаний — подключитесь или откройте «Датчики»"
                 } else {
@@ -209,11 +249,13 @@ object AiContextPrep {
             }
         }
 
+        var workLogSessionId: String? = null
         if (options.includeWorkLog) {
-            val (text, label) = loadWorkLog(workLogSession)
-            workLog = text
-            workLogLabel = label
-            notes += if (text.isBlank()) "Лог работы пуст ($label)" else "Лог работы: $label"
+            val loaded = loadWorkLog(workLogSession)
+            workLog = loaded.first
+            workLogLabel = loaded.second
+            workLogSessionId = loaded.third
+            notes += if (workLog.isBlank()) "Лог работы пуст ($workLogLabel)" else "Лог работы: $workLogLabel"
         }
 
         return Pack(
@@ -226,23 +268,24 @@ object AiContextPrep {
             workLog = workLog,
             workLogLabel = workLogLabel,
             preparedAtMs = System.currentTimeMillis(),
-            notes = notes
+            notes = notes,
+            workLogSessionId = workLogSessionId
         )
     }
 
-    fun loadWorkLog(prefer: WorkLog.SessionInfo?): Pair<String, String> {
+    /** text, label, sessionId */
+    fun loadWorkLog(prefer: WorkLog.SessionInfo?): Triple<String, String, String?> {
         val sessions = WorkLog.listSessions()
         val info = prefer ?: sessions.firstOrNull()
-            ?: return "" to "нет сессий"
+            ?: return Triple("", "нет сессий", null)
         val raw = WorkLog.loadSessionText(info)
-        val capped = truncateLog(raw)
-        return capped to info.label()
+        val capped = truncateLog(raw, 6_000)
+        return Triple(capped, info.label(), info.id)
     }
 
-    fun truncateLog(raw: String, maxChars: Int = 8_000): String {
+    fun truncateLog(raw: String, maxChars: Int = 6_000): String {
         val t = raw.trim()
         if (t.length <= maxChars) return t
-        // берём хвост — обычно там свежие события
         return "…(начало лога обрезано)…\n" + t.takeLast(maxChars)
     }
 }

@@ -307,9 +307,12 @@ class AiActivity : BaseScreenActivity() {
         }
         thread(name = "ai-ctx") {
             try {
+                DebugLog.i("AI-ctx start ${opts.label()} connected=${obd != null}")
+                DebugLog.persistNow()
                 val pack = AiContextPrep.prepare(obd, opts, session)
                 ObdSession.aiPreparedContext = pack
                 WorkLog.append("AI-контекст подготовлен: ${opts.label()}")
+                DebugLog.i("AI-ctx OK sensors=${pack.sensors.size} log=${pack.workLog.length}")
                 runOnUiSafe {
                     preparing = false
                     btnPrepare.text = "Подготовить контекст"
@@ -320,14 +323,17 @@ class AiActivity : BaseScreenActivity() {
                         "\n\nМожно запускать AI-анализ."
                     toast("Контекст готов")
                 }
-            } catch (e: Exception) {
-                DebugLog.e("ai-ctx", e)
+            } catch (t: Throwable) {
+                DebugLog.e("ai-ctx", t as? Exception ?: Exception(t))
+                DebugLog.persistNow()
                 runOnUiSafe {
                     preparing = false
                     btnPrepare.text = "Подготовить контекст"
                     setAnalyzingUi(false)
-                    showError("Не удалось подготовить контекст:\n${e.message}")
+                    showError("Не удалось подготовить контекст:\n${t.javaClass.simpleName}: ${t.message}")
                 }
+            } finally {
+                DebugLog.persistNow()
             }
         }
     }
@@ -428,124 +434,155 @@ class AiActivity : BaseScreenActivity() {
         val workLogSession = selectedWorkLogSession()
 
         thread(name = "ai-run") {
-            val pack = AiContextPrep.sliceForAnalysis(
-                options = opts,
-                prepared = ObdSession.aiPreparedContext,
-                workLogSession = workLogSession
-            )
-            if (myRun != runId) return@thread
-            ui {
-                showProgress(15, "1/3 · Локальные правила · ${opts.label()}")
-            }
-            val local = try {
-                ai.analyzeLocal(pack)
-            } catch (e: Exception) {
-                DebugLog.e("ai-local", e)
+            try {
+                DebugLog.i("AI-run start opts=${opts.label()} prepared=${ObdSession.aiPreparedContext != null}")
+                DebugLog.persistNow()
+                val pack = AiContextPrep.sliceForAnalysis(
+                    options = opts,
+                    prepared = ObdSession.aiPreparedContext,
+                    workLogSession = workLogSession
+                )
+                DebugLog.i(
+                    "AI-run pack dtc=${pack.dtcs.size} sensors=${pack.sensors.size} " +
+                        "logChars=${pack.workLog.length}"
+                )
+                DebugLog.persistNow()
+                if (myRun != runId) return@thread
                 ui {
-                    showError("Ошибка локальных правил:\n${e.message}")
-                    txtResult.text = "Анализ прерван."
+                    showProgress(15, "1/3 · Локальные правила · ${opts.label()}")
                 }
-                return@thread
-            }
-            if (myRun != runId) return@thread
-            WorkLog.append("AI локальный анализ выполнен (${opts.label()})")
-            val cfg = ai.loadRemoteConfig()
+                val local = try {
+                    ai.analyzeLocal(pack)
+                } catch (e: Exception) {
+                    DebugLog.e("ai-local", e)
+                    ui {
+                        showError("Ошибка локальных правил:\n${e.message}")
+                        txtResult.text = "Анализ прерван."
+                    }
+                    return@thread
+                }
+                if (myRun != runId) return@thread
+                WorkLog.append("AI локальный анализ выполнен (${opts.label()})")
+                val cfg = ai.loadRemoteConfig()
+                DebugLog.i("AI-run provider=${cfg.provider.id} model=${cfg.model}")
 
-            when {
-                cfg.provider.id == "local_only" -> {
-                    ObdSession.lastAiReport = local
-                    ui {
-                        txtResult.text = local
-                        finishProgressOk("Готово · только правила OBD · ${opts.label()}")
-                    }
-                }
-                cfg.provider.id == "ondevice_llm" -> {
-                    if (!store.isDownloaded()) {
-                        val out = local + "\n\n— Локальная нейросеть не скачана."
-                        ObdSession.lastAiReport = out
+                when {
+                    cfg.provider.id == "local_only" -> {
+                        ObdSession.lastAiReport = local
                         ui {
-                            txtResult.text = out
-                            showError(
-                                "Модель не скачана.\n" +
-                                    "Настройки → HF-токен → выбрать модель → Скачать."
-                            )
+                            txtResult.text = local
+                            finishProgressOk("Готово · только правила OBD · ${opts.label()}")
                         }
-                        return@thread
                     }
-                    ui {
-                        txtResult.text = local + "\n\nОжидание ответа нейросети…"
-                        showProgress(40, "2/3 · On-device: ${ai.onDeviceEngine().modelLabel()}\nМожет занять 1–5 мин")
-                        startProgressTicker("2/3 · Генерация on-device (${ai.onDeviceEngine().modelLabel()})")
-                    }
-                    try {
-                        val text = ai.analyzeOnDevice(pack)
-                        if (myRun != runId) {
-                            WorkLog.append("AI on-device: результат отменённого запуска отброшен")
+                    cfg.provider.id == "ondevice_llm" -> {
+                        if (!store.isDownloaded()) {
+                            val out = local + "\n\n— Локальная нейросеть не скачана."
+                            ObdSession.lastAiReport = out
+                            ui {
+                                txtResult.text = out
+                                showError(
+                                    "Модель не скачана.\n" +
+                                        "Настройки → HF-токен → выбрать модель → Скачать."
+                                )
+                            }
                             return@thread
                         }
-                        val out = local + "\n\n=== On-device: ${ai.onDeviceEngine().modelLabel()} ===\n" + text
-                        ObdSession.lastAiReport = out
-                        WorkLog.append("AI on-device OK")
                         ui {
-                            txtResult.text = out
-                            finishProgressOk("Готово · on-device ${ai.onDeviceEngine().modelLabel()}")
+                            // не копируем огромный local+log в TextView до ответа — меньше риск OOM
+                            txtResult.text = "Локальные правила готовы.\nОжидание ответа нейросети…"
+                            showProgress(40, "2/3 · On-device: ${ai.onDeviceEngine().modelLabel()}\nКонтекст ужат для телефона")
+                            startProgressTicker("2/3 · Генерация on-device (${ai.onDeviceEngine().modelLabel()})")
                         }
-                    } catch (t: Throwable) {
-                        if (myRun != runId) return@thread
-                        DebugLog.e("ondevice-ai", t as? Exception ?: Exception(t))
-                        val msg = t.message ?: t.javaClass.simpleName
-                        val out = local + "\n\n❌ On-device LLM: $msg"
+                        DebugLog.i("AI-run on-device begin ${ai.onDeviceEngine().modelLabel()}")
+                        DebugLog.persistNow()
+                        try {
+                            val text = ai.analyzeOnDevice(pack)
+                            if (myRun != runId) {
+                                WorkLog.append("AI on-device: результат отменённого запуска отброшен")
+                                return@thread
+                            }
+                            val out = local + "\n\n=== On-device: ${ai.onDeviceEngine().modelLabel()} ===\n" + text
+                            ObdSession.lastAiReport = out
+                            WorkLog.append("AI on-device OK")
+                            DebugLog.i("AI-run on-device OK")
+                            ui {
+                                txtResult.text = out
+                                finishProgressOk("Готово · on-device ${ai.onDeviceEngine().modelLabel()}")
+                            }
+                        } catch (t: Throwable) {
+                            if (myRun != runId) return@thread
+                            DebugLog.e("ondevice-ai", t as? Exception ?: Exception(t))
+                            val msg = t.message ?: t.javaClass.simpleName
+                            val out = local + "\n\n❌ On-device LLM: $msg"
+                            ObdSession.lastAiReport = out
+                            WorkLog.append("AI on-device ошибка: $msg")
+                            ui {
+                                txtResult.text = out
+                                showError(
+                                    "Ошибка локальной нейросети:\n$msg\n\n" +
+                                        "При 3 источниках контекст большой — попробуйте без лога, " +
+                                        "модель легче (270M / 1B) или облако."
+                                )
+                            }
+                        }
+                    }
+                    !ai.isRemoteEnabled() -> {
+                        val out = local + "\n\n— Облако не настроено (нет API-ключа)."
                         ObdSession.lastAiReport = out
-                        WorkLog.append("AI on-device ошибка: $msg")
                         ui {
                             txtResult.text = out
                             showError(
-                                "Ошибка локальной нейросети:\n$msg\n\n" +
-                                    "Попробуйте модель легче (270M / 1B INT4) или облако в списке выше."
+                                "Для «${cfg.provider.title}» нужен API-ключ.\n" +
+                                    "Откройте Настройки и сохраните ключ, либо выберите локальную модель / правила."
                             )
                         }
                     }
-                }
-                !ai.isRemoteEnabled() -> {
-                    val out = local + "\n\n— Облако не настроено (нет API-ключа)."
-                    ObdSession.lastAiReport = out
-                    ui {
-                        txtResult.text = out
-                        showError(
-                            "Для «${cfg.provider.title}» нужен API-ключ.\n" +
-                                "Откройте Настройки и сохраните ключ, либо выберите локальную модель / правила."
-                        )
-                    }
-                }
-                else -> {
-                    ui {
-                        txtResult.text = local + "\n\nЗапрос в облако…"
-                        showProgress(55, "2/3 · Облако: ${cfg.provider.title} / ${cfg.model.ifBlank { "…" }}")
-                        startProgressTicker("2/3 · Ожидание ответа ${cfg.provider.title}")
-                    }
-                    try {
-                        val remote = ai.analyzeRemote(pack, isCancelled = { myRun != runId })
-                        if (myRun != runId) return@thread
-                        val out = local + "\n\n=== ${cfg.provider.title} / ${remote.modelUsed} ===\n" + remote.text
-                        ObdSession.lastAiReport = out
-                        WorkLog.append("AI облако OK: ${remote.modelUsed}")
+                    else -> {
                         ui {
-                            txtResult.text = out
-                            finishProgressOk("Готово · ${cfg.provider.title} / ${remote.modelUsed}")
+                            txtResult.text = "Локальные правила готовы.\nЗапрос в облако…"
+                            showProgress(55, "2/3 · Облако: ${cfg.provider.title} / ${cfg.model.ifBlank { "…" }}")
+                            startProgressTicker("2/3 · Ожидание ответа ${cfg.provider.title}")
                         }
-                    } catch (e: AiAnalyzer.AiCancelledException) {
-                        return@thread
-                    } catch (e: Exception) {
-                        if (myRun != runId) return@thread
-                        val out = local + "\n\n❌ Облако: ${e.message}"
-                        ObdSession.lastAiReport = out
-                        WorkLog.append("AI облако ошибка: ${e.message}")
-                        ui {
-                            txtResult.text = out
-                            showError("Ошибка облачного анализа:\n${e.message}")
+                        try {
+                            val remote = ai.analyzeRemote(pack, isCancelled = { myRun != runId })
+                            if (myRun != runId) return@thread
+                            val out = local + "\n\n=== ${cfg.provider.title} / ${remote.modelUsed} ===\n" + remote.text
+                            ObdSession.lastAiReport = out
+                            WorkLog.append("AI облако OK: ${remote.modelUsed}")
+                            ui {
+                                txtResult.text = out
+                                finishProgressOk("Готово · ${cfg.provider.title} / ${remote.modelUsed}")
+                            }
+                        } catch (e: AiAnalyzer.AiCancelledException) {
+                            return@thread
+                        } catch (e: Exception) {
+                            if (myRun != runId) return@thread
+                            val out = local + "\n\n❌ Облако: ${e.message}"
+                            ObdSession.lastAiReport = out
+                            WorkLog.append("AI облако ошибка: ${e.message}")
+                            DebugLog.e("ai-remote", e)
+                            ui {
+                                txtResult.text = out
+                                showError("Ошибка облачного анализа:\n${e.message}")
+                            }
                         }
                     }
                 }
+            } catch (t: Throwable) {
+                DebugLog.e("AI-run FATAL", t as? Exception ?: Exception(t))
+                DebugLog.persistNow()
+                WorkLog.append("AI FATAL: ${t.message}")
+                if (myRun != runId) return@thread
+                ui {
+                    showError(
+                        "Сбой AI-анализа (процесс мог бы упасть):\n" +
+                            "${t.javaClass.simpleName}: ${t.message}\n\n" +
+                            "Попробуйте без «Лог работы» или облачный пресет."
+                    )
+                    txtResult.text = "Анализ прерван из‑за сбоя."
+                }
+            } finally {
+                DebugLog.persistNow()
             }
         }
     }
