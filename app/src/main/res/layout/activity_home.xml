@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#000000">
+    android:background="@color/obd_bg">
 
     <TextView
         android:layout_width="match_parent"
@@ -11,53 +11,84 @@
         android:gravity="center_vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:text="OBD AI Scanner"
-        android:textColor="#FFFFFF"
+        android:text="@string/app_name"
+        android:textColor="@color/obd_on_surface"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:background="#2A2A2A"/>
+        android:background="@color/obd_surface_elevated"/>
 
-    <GridLayout
-        android:id="@+id/gridMenu"
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:columnCount="3"
-        android:alignmentMode="alignBounds"
-        android:useDefaultMargins="true"
-        android:padding="12dp"/>
+        android:fillViewport="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:background="#111111">
-
-        <TextView
-            android:id="@+id/txtElmStatus"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#CCCCCC"
-            android:textSize="14sp"
-            android:text="Подключение к ELM: —"/>
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/txtEcuStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="#CCCCCC"
-            android:textSize="14sp"
-            android:layout_marginTop="4dp"
-            android:text="Подключение к ЭБУ: —"/>
+            <LinearLayout
+                android:id="@+id/layoutStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="@color/obd_surface">
 
-        <Button
-            android:id="@+id/btnDisconnect"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#C62828"
-            android:textColor="#FFFFFF"
-            android:text="Отключить"/>
-    </LinearLayout>
+                <TextView
+                    android:id="@+id/txtElmStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/obd_muted"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:text="@string/home_elm_disconnected"/>
+
+                <TextView
+                    android:id="@+id/txtEcuStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/obd_muted"
+                    android:textSize="14sp"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_ecu_line"/>
+
+                <TextView
+                    android:id="@+id/txtVinStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/obd_muted"
+                    android:textSize="13sp"
+                    android:layout_marginTop="2dp"
+                    android:visibility="gone"/>
+
+                <TextView
+                    android:id="@+id/txtProfileStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/obd_muted"
+                    android:textSize="13sp"
+                    android:layout_marginTop="2dp"
+                    android:visibility="gone"/>
+
+                <Button
+                    android:id="@+id/btnDisconnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:backgroundTint="@color/obd_btn_danger"
+                    android:textColor="@android:color/white"
+                    android:text="@string/btn_disconnect"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layoutMenuSections"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp"/>
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

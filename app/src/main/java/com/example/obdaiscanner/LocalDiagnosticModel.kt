@@ -122,6 +122,20 @@ class LocalDiagnosticModel(context: Context) {
         }
     }
 
+    /** Короткий заголовок для списка DTC. */
+    fun dtcTitle(codeRaw: String): String {
+        val code = codeRaw.uppercase().trim()
+        return dtcs[code]?.title ?: getStringFallback(code)
+    }
+
+    fun dtcSeverity(codeRaw: String): Int {
+        val code = codeRaw.uppercase().trim()
+        return dtcs[code]?.severity ?: 0
+    }
+
+    private fun getStringFallback(code: String): String =
+        "код отсутствует в локальной базе"
+
     fun infer(dtcCodes: List<String>, sensors: Map<String, Double>): Result {
         val scores = mutableMapOf<String, Double>()
         val evidence = mutableMapOf<String, MutableList<String>>()

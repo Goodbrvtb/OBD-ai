@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obd_bg">#FF0D0D0D</color>
+    <color name="obd_surface">#FF1A1A1A</color>
+    <color name="obd_surface_elevated">#FF2A2A2A</color>
+    <color name="obd_on_surface">#FFEEEEEE</color>
+    <color name="obd_muted">#FF9E9E9E</color>
+    <color name="obd_accent">#FF42A5F5</color>
+    <color name="obd_accent_dim">#FF90CAF9</color>
+    <color name="obd_ok">#FF66BB6A</color>
+    <color name="obd_warn">#FFFFB74D</color>
+    <color name="obd_error">#FFEF5350</color>
+    <color name="obd_btn_primary">#FF1565C0</color>
+    <color name="obd_btn_secondary">#FF00695C</color>
+    <color name="obd_btn_neutral">#FF455A64</color>
+    <color name="obd_btn_danger">#FFC62828</color>
+    <color name="obd_sensor_value">#FFC8E6C9</color>
+    <color name="obd_dtc_code">#FFFFE082</color>
+    <color name="obd_row_divider">#FF333333</color>
+    <color name="obd_section_chip">#FF37474F</color>
+    <color name="obd_section_chip_on">#FF1565C0</color>
+</resources>

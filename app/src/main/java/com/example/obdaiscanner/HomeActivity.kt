@@ -3,19 +3,24 @@ package com.example.obdaiscanner
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.GridLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 
-/** Главное меню — отдельные экраны функций. */
+/** Главное меню — connection-first IA. */
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var txtElm: TextView
     private lateinit var txtEcu: TextView
+    private lateinit var txtVin: TextView
+    private lateinit var txtProfile: TextView
 
-    private data class Tile(val title: String, val iconRes: Int, val action: () -> Unit)
+    private data class Tile(val titleRes: Int, val iconRes: Int, val action: () -> Unit)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,48 +29,90 @@ class HomeActivity : AppCompatActivity() {
 
         txtElm = findViewById(R.id.txtElmStatus)
         txtEcu = findViewById(R.id.txtEcuStatus)
+        txtVin = findViewById(R.id.txtVinStatus)
+        txtProfile = findViewById(R.id.txtProfileStatus)
         ObdSession.ensureManager()
         WorkLog.init(this)
         DebugLog.enabled = true
 
-        val grid = findViewById<GridLayout>(R.id.gridMenu)
-        val tiles = listOf(
-            Tile("Подключение", android.R.drawable.ic_menu_share) {
-                startActivity(Intent(this, ConnectActivity::class.java))
-            },
-            Tile("Демо", android.R.drawable.ic_menu_slideshow) {
-                startActivity(Intent(this, ConnectActivity::class.java).putExtra(ConnectActivity.EXTRA_DEMO, true))
-            },
-            Tile("Все датчики", android.R.drawable.ic_menu_agenda) {
-                startActivity(Intent(this, SensorsActivity::class.java))
-            },
-            Tile("График", android.R.drawable.ic_menu_gallery) {
-                startActivity(Intent(this, ChartActivity::class.java))
-            },
-            Tile("Ошибки (DTC)", android.R.drawable.ic_menu_info_details) {
-                startActivity(Intent(this, DtcActivity::class.java))
-            },
-            Tile("AI / диагностика", android.R.drawable.ic_menu_edit) {
-                startActivity(Intent(this, AiActivity::class.java))
-            },
-            Tile("Лог работы", android.R.drawable.ic_menu_sort_by_size) {
-                startActivity(Intent(this, WorkLogActivity::class.java))
-            },
-            Tile("Debug-лог", android.R.drawable.ic_menu_recent_history) {
-                startActivity(Intent(this, DebugLogActivity::class.java))
-            },
-            Tile("Настройки", android.R.drawable.ic_menu_preferences) {
-                startActivity(Intent(this, SettingsActivity::class.java))
-            },
-            Tile("О приложении", android.R.drawable.ic_menu_help) {
-                AppGuide.showAboutDialog(this)
-            }
+        val host = findViewById<LinearLayout>(R.id.layoutMenuSections)
+        addSection(
+            host,
+            R.string.home_section_connect,
+            listOf(
+                Tile(R.string.home_connect, android.R.drawable.ic_menu_share) {
+                    startActivity(Intent(this, ConnectActivity::class.java))
+                },
+                Tile(R.string.home_demo, android.R.drawable.ic_menu_slideshow) {
+                    startActivity(
+                        Intent(this, ConnectActivity::class.java)
+                            .putExtra(ConnectActivity.EXTRA_DEMO, true)
+                    )
+                }
+            )
+        )
+        addSection(
+            host,
+            R.string.home_section_diagnose,
+            listOf(
+                Tile(R.string.home_sensors, android.R.drawable.ic_menu_agenda) {
+                    startActivity(Intent(this, SensorsActivity::class.java))
+                },
+                Tile(R.string.home_chart, android.R.drawable.ic_menu_gallery) {
+                    startActivity(Intent(this, ChartActivity::class.java))
+                },
+                Tile(R.string.home_dtc, android.R.drawable.ic_menu_info_details) {
+                    startActivity(Intent(this, DtcActivity::class.java))
+                },
+                Tile(R.string.home_ai, android.R.drawable.ic_menu_edit) {
+                    startActivity(Intent(this, AiActivity::class.java))
+                }
+            )
+        )
+        addSection(
+            host,
+            R.string.home_section_logs,
+            listOf(
+                Tile(R.string.home_work_log, android.R.drawable.ic_menu_sort_by_size) {
+                    startActivity(Intent(this, WorkLogActivity::class.java))
+                },
+                Tile(R.string.home_debug_log, android.R.drawable.ic_menu_recent_history) {
+                    startActivity(Intent(this, DebugLogActivity::class.java))
+                }
+            )
+        )
+        addSection(
+            host,
+            R.string.home_section_more,
+            listOf(
+                Tile(R.string.home_settings, android.R.drawable.ic_menu_preferences) {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                },
+                Tile(R.string.home_about, android.R.drawable.ic_menu_help) {
+                    AppGuide.showAboutDialog(this)
+                }
+            )
         )
 
+        findViewById<android.widget.Button>(R.id.btnDisconnect).setOnClickListener {
+            ObdSession.disconnect()
+            refreshStatus()
+            Toast.makeText(this, R.string.toast_disconnected, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun addSection(host: LinearLayout, titleRes: Int, tiles: List<Tile>) {
+        val title = layoutInflater.inflate(R.layout.item_home_section, host, false) as TextView
+        title.setText(titleRes)
+        host.addView(title)
+
+        val grid = layoutInflater.inflate(R.layout.item_home_grid, host, false) as GridLayout
         tiles.forEach { tile ->
+            val label = getString(tile.titleRes)
             val cell = layoutInflater.inflate(R.layout.item_home_tile, grid, false)
             cell.findViewById<ImageView>(R.id.imgIcon).setImageResource(tile.iconRes)
-            cell.findViewById<TextView>(R.id.txtLabel).text = tile.title
+            cell.findViewById<TextView>(R.id.txtLabel).text = label
+            cell.contentDescription = getString(R.string.cd_home_tile, label)
             cell.setOnClickListener { tile.action() }
             val lp = GridLayout.LayoutParams().apply {
                 width = 0
@@ -75,12 +122,7 @@ class HomeActivity : AppCompatActivity() {
             }
             grid.addView(cell, lp)
         }
-
-        findViewById<android.widget.Button>(R.id.btnDisconnect).setOnClickListener {
-            ObdSession.disconnect()
-            refreshStatus()
-            Toast.makeText(this, "Отключено", Toast.LENGTH_SHORT).show()
-        }
+        host.addView(grid)
     }
 
     override fun onResume() {
@@ -90,10 +132,39 @@ class HomeActivity : AppCompatActivity() {
 
     private fun refreshStatus() {
         val elmOk = ObdSession.elmConnected
-        val color = if (elmOk) 0xFF4CAF50.toInt() else 0xFFFF5252.toInt()
-        txtElm.text = "Подключение к ELM: ${if (elmOk) "Подключено (${ObdSession.connLabel})" else "Нет"}"
-        txtElm.setTextColor(color)
-        txtEcu.text = "Подключение к ЭБУ: ${if (elmOk) ObdSession.ecuLabel else "Нет"}"
-        txtEcu.setTextColor(color)
+        val ok = ContextCompat.getColor(this, R.color.obd_ok)
+        val err = ContextCompat.getColor(this, R.color.obd_error)
+        val warn = ContextCompat.getColor(this, R.color.obd_warn)
+        val muted = ContextCompat.getColor(this, R.color.obd_muted)
+
+        if (elmOk) {
+            txtElm.text = getString(R.string.home_elm_connected, ObdSession.connLabel)
+            txtElm.setTextColor(ok)
+            txtEcu.text = getString(R.string.home_ecu_line, ObdSession.ecuLabel)
+            txtEcu.setTextColor(if (ObdSession.ecuLabel == "—") warn else ok)
+        } else {
+            txtElm.setText(R.string.home_elm_disconnected)
+            txtElm.setTextColor(err)
+            txtEcu.text = getString(R.string.home_ecu_line, "—")
+            txtEcu.setTextColor(muted)
+        }
+
+        val vin = ObdSession.vin
+        if (!vin.isNullOrBlank()) {
+            txtVin.visibility = View.VISIBLE
+            txtVin.text = getString(R.string.home_vin_line, vin)
+            txtVin.setTextColor(ok)
+        } else {
+            txtVin.visibility = View.GONE
+        }
+
+        val profile = ObdSession.profileLabel
+        if (elmOk && profile.isNotBlank() && profile != "—") {
+            txtProfile.visibility = View.VISIBLE
+            txtProfile.text = getString(R.string.home_profile_line, profile)
+            txtProfile.setTextColor(muted)
+        } else {
+            txtProfile.visibility = View.GONE
+        }
     }
 }

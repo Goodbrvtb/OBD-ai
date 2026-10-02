@@ -4,15 +4,17 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center_horizontal"
-    android:padding="10dp"
+    android:padding="12dp"
+    android:minHeight="88dp"
     android:background="?android:attr/selectableItemBackground">
 
     <ImageView
         android:id="@+id/imgIcon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:scaleType="centerInside"
-        android:tint="#42A5F5"/>
+        android:tint="@color/obd_accent"
+        android:importantForAccessibility="no"/>
 
     <TextView
         android:id="@+id/txtLabel"
@@ -20,7 +22,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:layout_marginTop="6dp"
-        android:textColor="#FFFFFF"
-        android:textSize="12sp"
+        android:textColor="@color/obd_on_surface"
+        android:textSize="13sp"
         android:maxLines="2"/>
 </LinearLayout>

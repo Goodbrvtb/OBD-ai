@@ -1,26 +1,39 @@
 package com.example.obdaiscanner
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import kotlin.concurrent.thread
 
 class SensorsActivity : BaseScreenActivity() {
 
-    private lateinit var txtSensors: TextView
+    private lateinit var listSensors: RecyclerView
+    private lateinit var txtEmpty: TextView
+    private lateinit var txtHeader: TextView
     private lateinit var txtPollHint: TextView
     private var activePids: List<PidDef> = emptyList()
     private val latest = linkedMapOf<String, Double>()
+    private val adapter = SensorAdapter { openChart(it) }
     @Volatile private var pollGeneration = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupScreen("Все датчики", R.layout.content_sensors)
-        txtSensors = findViewById(R.id.txtSensors)
+        setupScreen(getString(R.string.screen_sensors), R.layout.content_sensors)
+        listSensors = findViewById(R.id.listSensors)
+        txtEmpty = findViewById(R.id.txtSensorsEmpty)
+        txtHeader = findViewById(R.id.txtSensorsHeader)
         txtPollHint = findViewById(R.id.txtPollHint)
+        listSensors.layoutManager = LinearLayoutManager(this)
+        listSensors.adapter = adapter
         applyFont()
 
         findViewById<Button>(R.id.btnScanAll).setOnClickListener { scanAll() }
@@ -42,6 +55,8 @@ class SensorsActivity : BaseScreenActivity() {
         } else if (ObdSession.sensorData.isNotEmpty()) {
             latest.putAll(ObdSession.sensorData)
             renderLatest("Кэш")
+        } else {
+            showEmpty(true)
         }
         refreshHint()
     }
@@ -58,7 +73,9 @@ class SensorsActivity : BaseScreenActivity() {
     }
 
     private fun applyFont() {
-        AppPrefs.applyContentText(txtSensors, this)
+        val sp = AppPrefs.fontSp(this)
+        adapter.fontSp = sp
+        adapter.notifyDataSetChanged()
         refreshHint()
     }
 
@@ -69,7 +86,7 @@ class SensorsActivity : BaseScreenActivity() {
             else -> "обычный"
         }
         val sp = AppPrefs.fontSp(this).toInt()
-        txtPollHint.text = "Шрифт ${sp}sp · опрос: $speed · график — отдельное меню"
+        txtPollHint.text = "Шрифт ${sp}sp · опрос: $speed · тап → график"
     }
 
     private fun stopPoll(message: String?) {
@@ -81,10 +98,16 @@ class SensorsActivity : BaseScreenActivity() {
         }
     }
 
+    private fun openChart(def: PidDef) {
+        ObdSession.lastFoundSensors = activePids.map { ObdManager.SensorReading(it, latest[it.name] ?: 0.0) }
+        startActivity(Intent(this, ChartActivity::class.java))
+    }
+
     private fun scanAll() {
         val obd = requireObdOrToast() ?: return
         stopPoll(null)
-        txtSensors.text = "Сканирование..."
+        txtHeader.text = "Сканирование…"
+        showEmpty(false)
         thread {
             try {
                 val found = obd.scanFoundSensors()
@@ -98,43 +121,54 @@ class SensorsActivity : BaseScreenActivity() {
                 }
                 activePids = found.map { it.def }
                 WorkLog.append("Скан датчиков: найдено ${found.size}")
-                found.forEach {
-                    WorkLog.append("  ${it.def.name}=${"%.2f".format(it.value)} ${it.def.unit}")
-                }
                 runOnUi { renderLatest("Найдено") }
             } catch (e: Exception) {
                 DebugLog.e("scanAll", e)
-                runOnUi { txtSensors.text = "Ошибка: ${e.message}" }
+                runOnUi {
+                    txtHeader.text = "Ошибка: ${e.message}"
+                    showEmpty(true)
+                }
             }
         }
+    }
+
+    private fun showEmpty(empty: Boolean) {
+        txtEmpty.visibility = if (empty) View.VISIBLE else View.GONE
+        listSensors.visibility = if (empty) View.GONE else View.VISIBLE
     }
 
     private fun renderLatest(header: String) {
         val pids = activePids
         val snap = synchronized(latest) { LinkedHashMap(latest) }
-        txtSensors.text = buildString {
-            append("$header · ${ObdSession.ecuLabel}")
+        txtHeader.text = buildString {
+            append(header).append(" · ").append(ObdSession.ecuLabel)
             if (ObdSession.isPolling(PollOwner.Sensors)) append(" · LIVE")
-            append("\n\n")
-            if (snap.isEmpty()) {
-                append("Нет данных — нажмите «Скан»")
-                return@buildString
-            }
-            val order = if (pids.isNotEmpty()) pids.map { it.name } else snap.keys.toList()
-            order.forEach { name ->
-                val v = snap[name] ?: return@forEach
-                val unit = pids.firstOrNull { it.name == name }?.unit
-                    ?: ObdSession.lastFoundSensors.firstOrNull { it.def.name == name }?.def?.unit
-                    ?: ""
-                append("• $name: ${formatValue(name, v)}")
-                if (unit.isNotBlank()) append(" $unit")
-                append("\n")
-            }
-            snap.keys.filter { it !in order }.forEach { name ->
-                val v = snap[name] ?: return@forEach
-                append("• $name: ${formatValue(name, v)}\n")
+        }
+        if (snap.isEmpty()) {
+            adapter.submit(emptyList())
+            showEmpty(true)
+            return
+        }
+        showEmpty(false)
+        val order = if (pids.isNotEmpty()) {
+            pids
+        } else {
+            snap.keys.map { name ->
+                ObdSession.lastFoundSensors.firstOrNull { it.def.name == name }?.def
+                    ?: PidDef(command = "", name = name, unit = "", bytes = 1, decode = PidDef.Decode.RAW)
             }
         }
+        val rows = order.mapNotNull { def ->
+            val v = snap[def.name] ?: return@mapNotNull null
+            SensorRow(def, formatValue(def.name, v), def.unit)
+        } + snap.keys.filter { name -> order.none { it.name == name } }.map { name ->
+            SensorRow(
+                PidDef(command = "", name = name, unit = "", bytes = 1, decode = PidDef.Decode.RAW),
+                formatValue(name, snap[name] ?: 0.0),
+                ""
+            )
+        }
+        adapter.submit(rows)
     }
 
     private fun formatValue(name: String, v: Double): String {
@@ -224,9 +258,7 @@ class SensorsActivity : BaseScreenActivity() {
                             ObdSession.putSensor(def.name, v, def.unit)
                         }
                     }
-                    if (gotAny) {
-                        failStreak = 0
-                    } else {
+                    if (gotAny) failStreak = 0 else {
                         failStreak++
                         if (failStreak >= 3) {
                             if (!reconnectTried && obd.trySoftReconnect()) {
@@ -249,20 +281,13 @@ class SensorsActivity : BaseScreenActivity() {
                     val now = SystemClock.uptimeMillis()
                     if (now - lastUi >= 120) {
                         lastUi = now
-                        runOnUi {
-                            if (gen == pollGeneration) renderLatest("Опрос")
-                        }
+                        runOnUi { if (gen == pollGeneration) renderLatest("Опрос") }
                     }
                     if (pause > 0) Thread.sleep(pause)
                 } catch (e: Exception) {
                     DebugLog.e("poll", e)
                     WorkLog.append("Ошибка опроса: ${e.message}")
                     failStreak++
-                    runOnUi {
-                        if (gen == pollGeneration) {
-                            txtSensors.text = "Ошибка: ${e.message}\n\n" + (txtSensors.text ?: "")
-                        }
-                    }
                     if (failStreak >= 3) {
                         if (!reconnectTried && obd.trySoftReconnect()) {
                             reconnectTried = true
@@ -285,5 +310,44 @@ class SensorsActivity : BaseScreenActivity() {
     private fun runOnUi(block: () -> Unit) {
         if (Looper.myLooper() == Looper.getMainLooper()) block()
         else Handler(Looper.getMainLooper()).post(block)
+    }
+
+    data class SensorRow(val def: PidDef, val valueText: String, val unit: String)
+
+    private class SensorAdapter(
+        private val onClick: (PidDef) -> Unit
+    ) : RecyclerView.Adapter<SensorAdapter.VH>() {
+        private var items: List<SensorRow> = emptyList()
+        var fontSp: Float = 14f
+
+        fun submit(rows: List<SensorRow>) {
+            items = rows
+            notifyDataSetChanged()
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+            val v = LayoutInflater.from(parent.context).inflate(R.layout.item_sensor_row, parent, false)
+            return VH(v)
+        }
+
+        override fun getItemCount(): Int = items.size
+
+        override fun onBindViewHolder(holder: VH, position: Int) {
+            val row = items[position]
+            holder.name.textSize = fontSp
+            holder.value.textSize = fontSp + 2f
+            holder.name.text = row.def.name
+            holder.cmd.text = row.def.command
+            holder.value.text = if (row.unit.isNotBlank()) "${row.valueText} ${row.unit}" else row.valueText
+            holder.itemView.setOnClickListener {
+                if (row.def.command.isNotBlank()) onClick(row.def)
+            }
+        }
+
+        class VH(v: View) : RecyclerView.ViewHolder(v) {
+            val name: TextView = v.findViewById(R.id.txtSensorName)
+            val cmd: TextView = v.findViewById(R.id.txtSensorCmd)
+            val value: TextView = v.findViewById(R.id.txtSensorValue)
+        }
     }
 }

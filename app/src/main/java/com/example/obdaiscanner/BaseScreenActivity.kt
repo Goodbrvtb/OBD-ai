@@ -15,7 +15,10 @@ abstract class BaseScreenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_screen_host)
         supportActionBar?.hide()
         findViewById<TextView>(R.id.txtScreenTitle).text = title
-        findViewById<Button>(R.id.btnScreenHome).setOnClickListener { goHome() }
+        findViewById<Button>(R.id.btnScreenHome).apply {
+            contentDescription = getString(R.string.cd_home_menu)
+            setOnClickListener { goHome() }
+        }
         val host = findViewById<FrameLayout>(R.id.screenContent)
         return LayoutInflater.from(this).inflate(contentLayoutRes, host, true)
     }

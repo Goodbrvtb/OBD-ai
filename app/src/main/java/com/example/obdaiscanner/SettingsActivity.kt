@@ -39,10 +39,27 @@ class SettingsActivity : BaseScreenActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupScreen("Настройки", R.layout.content_settings)
+        setupScreen(getString(R.string.screen_settings), R.layout.content_settings)
 
         ai = AiAnalyzer(this)
         store = ai.onDeviceStore()
+
+        val sectionGeneral = findViewById<View>(R.id.sectionGeneral)
+        val sectionAi = findViewById<View>(R.id.sectionAi)
+        val sectionModel = findViewById<View>(R.id.sectionModel)
+        val rgTabs = findViewById<RadioGroup>(R.id.rgSettingsTabs)
+        fun selectTab(checkedId: Int) {
+            sectionGeneral.visibility = if (checkedId == R.id.tabGeneral) View.VISIBLE else View.GONE
+            sectionAi.visibility = if (checkedId == R.id.tabAi) View.VISIBLE else View.GONE
+            sectionModel.visibility = if (checkedId == R.id.tabModel) View.VISIBLE else View.GONE
+            listOf(R.id.tabGeneral, R.id.tabAi, R.id.tabModel).forEach { id ->
+                findViewById<RadioButton>(id).setBackgroundResource(
+                    if (id == checkedId) R.color.obd_section_chip_on else R.color.obd_section_chip
+                )
+            }
+        }
+        rgTabs.setOnCheckedChangeListener { _, checkedId -> selectTab(checkedId) }
+        selectTab(R.id.tabGeneral)
 
         val chkDebug = findViewById<CheckBox>(R.id.chkDebugEnabled)
         val editMac = findViewById<EditText>(R.id.editSettingsMac)
