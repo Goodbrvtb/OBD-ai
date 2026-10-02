@@ -88,8 +88,8 @@ class ChartActivity : BaseScreenActivity() {
     }
 
     private fun stopPoll() {
-        ObdSession.polling = false
         pollGen++
+        ObdSession.releasePoll(PollOwner.Chart)
     }
 
     private fun startPoll() {
@@ -99,32 +99,78 @@ class ChartActivity : BaseScreenActivity() {
             return
         }
         stopPoll()
+        ObdSession.claimPoll(PollOwner.Chart)
         val gen = ++pollGen
-        ObdSession.polling = true
         WorkLog.append("График: быстрый опрос ${def.name} (${def.command})")
         val timeout = AppPrefs.pollTimeoutMs(this).coerceAtMost(450L)
         thread(name = "obd-chart") {
-            while (ObdSession.polling && ObdSession.elmConnected && gen == pollGen) {
+            var failStreak = 0
+            var reconnectTried = false
+            while (ObdSession.isPolling(PollOwner.Chart) && ObdSession.elmConnected && gen == pollGen) {
                 try {
+                    if (!obd.isConnected) {
+                        if (!reconnectTried && obd.trySoftReconnect()) {
+                            reconnectTried = true
+                            failStreak = 0
+                            WorkLog.append("График: soft-reconnect OK")
+                            continue
+                        }
+                        ObdSession.markLinkLost("Связь потеряна на экране графика")
+                        runOnUi {
+                            if (gen == pollGen) {
+                                toast("Связь потеряна")
+                                txtValue.text = "Связь потеряна"
+                            }
+                        }
+                        return@thread
+                    }
                     val v = obd.readPid(def, timeoutMs = timeout)
                     if (v != null) {
+                        failStreak = 0
                         ObdSession.putSensor(def.name, v, def.unit)
                         runOnUi {
                             if (gen != pollGen) return@runOnUi
                             chart.add(v)
                             txtValue.text = format(def, v)
                         }
+                    } else {
+                        failStreak++
+                        if (failStreak >= 5) {
+                            if (!reconnectTried && obd.trySoftReconnect()) {
+                                reconnectTried = true
+                                failStreak = 0
+                            } else {
+                                ObdSession.markLinkLost("Адаптер не отвечает (график)")
+                                runOnUi {
+                                    if (gen == pollGen) {
+                                        toast("Связь потеряна")
+                                        txtValue.text = "Связь потеряна"
+                                    }
+                                }
+                                return@thread
+                            }
+                        }
                     }
                     Thread.sleep(AppPrefs.pollPauseMs(this@ChartActivity))
                 } catch (e: Exception) {
                     DebugLog.e("chart-poll", e)
+                    failStreak++
                     runOnUi {
                         if (gen == pollGen) txtValue.text = "Ошибка: ${e.message}"
+                    }
+                    if (failStreak >= 5) {
+                        if (!reconnectTried && obd.trySoftReconnect()) {
+                            reconnectTried = true
+                            failStreak = 0
+                        } else {
+                            ObdSession.markLinkLost("Ошибка графика: ${e.message}")
+                            return@thread
+                        }
                     }
                     Thread.sleep(200)
                 }
             }
-            if (gen == pollGen) ObdSession.polling = false
+            if (gen == pollGen) ObdSession.releasePoll(PollOwner.Chart)
         }
     }
 
@@ -133,8 +179,7 @@ class ChartActivity : BaseScreenActivity() {
             "010C", "010D", "0105", "010F", "0146", "015C" -> "%.0f".format(v)
             else -> "%.2f".format(v)
         }
-        val u = def.unit
-        return if (u.isBlank()) "${def.name}: $num" else "${def.name}: $num $u"
+        return if (def.unit.isNotBlank()) "$num ${def.unit}" else num
     }
 
     private fun runOnUi(block: () -> Unit) {

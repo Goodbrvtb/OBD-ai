@@ -73,8 +73,8 @@ class SensorsActivity : BaseScreenActivity() {
     }
 
     private fun stopPoll(message: String?) {
-        ObdSession.polling = false
         pollGeneration++
+        ObdSession.releasePoll(PollOwner.Sensors)
         if (message != null) {
             WorkLog.append(message)
             toast("Стоп")
@@ -89,10 +89,12 @@ class SensorsActivity : BaseScreenActivity() {
             try {
                 val found = obd.scanFoundSensors()
                 ObdSession.lastFoundSensors = found
-                latest.clear()
-                found.forEach {
-                    latest[it.def.name] = it.value
-                    ObdSession.putSensor(it.def.name, it.value, it.def.unit)
+                synchronized(latest) {
+                    latest.clear()
+                    found.forEach {
+                        latest[it.def.name] = it.value
+                        ObdSession.putSensor(it.def.name, it.value, it.def.unit)
+                    }
                 }
                 activePids = found.map { it.def }
                 WorkLog.append("Скан датчиков: найдено ${found.size}")
@@ -109,17 +111,18 @@ class SensorsActivity : BaseScreenActivity() {
 
     private fun renderLatest(header: String) {
         val pids = activePids
+        val snap = synchronized(latest) { LinkedHashMap(latest) }
         txtSensors.text = buildString {
             append("$header · ${ObdSession.ecuLabel}")
-            if (ObdSession.polling) append(" · LIVE")
+            if (ObdSession.isPolling(PollOwner.Sensors)) append(" · LIVE")
             append("\n\n")
-            if (latest.isEmpty()) {
+            if (snap.isEmpty()) {
                 append("Нет данных — нажмите «Скан»")
                 return@buildString
             }
-            val order = if (pids.isNotEmpty()) pids.map { it.name } else latest.keys.toList()
+            val order = if (pids.isNotEmpty()) pids.map { it.name } else snap.keys.toList()
             order.forEach { name ->
-                val v = latest[name] ?: return@forEach
+                val v = snap[name] ?: return@forEach
                 val unit = pids.firstOrNull { it.name == name }?.unit
                     ?: ObdSession.lastFoundSensors.firstOrNull { it.def.name == name }?.def?.unit
                     ?: ""
@@ -127,8 +130,8 @@ class SensorsActivity : BaseScreenActivity() {
                 if (unit.isNotBlank()) append(" $unit")
                 append("\n")
             }
-            latest.keys.filter { it !in order }.forEach { name ->
-                val v = latest[name] ?: return@forEach
+            snap.keys.filter { it !in order }.forEach { name ->
+                val v = snap[name] ?: return@forEach
                 append("• $name: ${formatValue(name, v)}\n")
             }
         }
@@ -146,7 +149,7 @@ class SensorsActivity : BaseScreenActivity() {
 
     private fun startPoll() {
         val obd = requireObdOrToast() ?: return
-        if (ObdSession.polling) {
+        if (ObdSession.isPolling(PollOwner.Sensors)) {
             toast("Уже идёт опрос")
             return
         }
@@ -176,8 +179,8 @@ class SensorsActivity : BaseScreenActivity() {
         val fast = if (cmdFilter == null) all else all.filter { it.command in cmdFilter }.ifEmpty { all }
         val slow = if (cmdFilter == null) emptyList() else all.filter { it !in fast }
 
+        ObdSession.claimPoll(PollOwner.Sensors)
         val gen = ++pollGeneration
-        ObdSession.polling = true
         val timeout = AppPrefs.pollTimeoutMs(this)
         val pause = AppPrefs.pollPauseMs(this)
         WorkLog.append("Старт опроса (${fast.size}+${slow.size} PID, timeout=${timeout}ms)")
@@ -186,19 +189,60 @@ class SensorsActivity : BaseScreenActivity() {
         thread(name = "obd-poll") {
             var cycle = 0
             var lastUi = 0L
-            while (ObdSession.polling && ObdSession.elmConnected && gen == pollGeneration) {
+            var failStreak = 0
+            var reconnectTried = false
+            while (ObdSession.isPolling(PollOwner.Sensors) && ObdSession.elmConnected && gen == pollGeneration) {
                 try {
+                    if (!obd.isConnected) {
+                        if (!reconnectTried && obd.trySoftReconnect()) {
+                            reconnectTried = true
+                            failStreak = 0
+                            WorkLog.append("Опрос: soft-reconnect OK")
+                            continue
+                        }
+                        ObdSession.markLinkLost("Связь потеряна во время опроса датчиков")
+                        runOnUi {
+                            if (gen == pollGeneration) {
+                                toast("Связь потеряна")
+                                renderLatest("Связь потеряна")
+                            }
+                        }
+                        return@thread
+                    }
                     val batch = when {
                         slow.isEmpty() -> fast
                         cycle % 4 == 0 -> fast + slow
                         else -> fast
                     }
+                    var gotAny = false
                     batch.forEach { def ->
-                        if (!ObdSession.polling || gen != pollGeneration) return@thread
+                        if (!ObdSession.isPolling(PollOwner.Sensors) || gen != pollGeneration) return@thread
                         val v = obd.readPid(def, timeoutMs = timeout) ?: return@forEach
+                        gotAny = true
                         synchronized(latest) {
                             latest[def.name] = v
                             ObdSession.putSensor(def.name, v, def.unit)
+                        }
+                    }
+                    if (gotAny) {
+                        failStreak = 0
+                    } else {
+                        failStreak++
+                        if (failStreak >= 3) {
+                            if (!reconnectTried && obd.trySoftReconnect()) {
+                                reconnectTried = true
+                                failStreak = 0
+                                WorkLog.append("Опрос: soft-reconnect после пустых ответов")
+                            } else {
+                                ObdSession.markLinkLost("Адаптер не отвечает (опрос датчиков)")
+                                runOnUi {
+                                    if (gen == pollGeneration) {
+                                        toast("Связь потеряна")
+                                        renderLatest("Связь потеряна")
+                                    }
+                                }
+                                return@thread
+                            }
                         }
                     }
                     cycle++
@@ -213,16 +257,26 @@ class SensorsActivity : BaseScreenActivity() {
                 } catch (e: Exception) {
                     DebugLog.e("poll", e)
                     WorkLog.append("Ошибка опроса: ${e.message}")
+                    failStreak++
                     runOnUi {
                         if (gen == pollGeneration) {
                             txtSensors.text = "Ошибка: ${e.message}\n\n" + (txtSensors.text ?: "")
+                        }
+                    }
+                    if (failStreak >= 3) {
+                        if (!reconnectTried && obd.trySoftReconnect()) {
+                            reconnectTried = true
+                            failStreak = 0
+                        } else {
+                            ObdSession.markLinkLost("Ошибка опроса: ${e.message}")
+                            return@thread
                         }
                     }
                     Thread.sleep(200)
                 }
             }
             if (gen == pollGeneration) {
-                ObdSession.polling = false
+                ObdSession.releasePoll(PollOwner.Sensors)
                 runOnUi { renderLatest("Стоп") }
             }
         }

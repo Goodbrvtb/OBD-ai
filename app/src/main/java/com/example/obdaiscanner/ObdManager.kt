@@ -1,6 +1,7 @@
 package com.example.obdaiscanner
 
 import android.content.Context
+import com.example.obdaiscanner.transport.DemoTransport
 import com.example.obdaiscanner.transport.ObdTransport
 
 /**
@@ -23,6 +24,11 @@ class ObdManager(var transport: ObdTransport) {
     var activeProfile: EcuProfile? = null
         private set
 
+    /** Зафиксированный протокол после ATSP0 (ATDPN), для soft-reconnect. */
+    @Volatile
+    var lockedProtocol: String? = null
+        private set
+
     /** Объединённый список PID текущего блока + профиля. */
     fun effectivePids(): List<PidDef> {
         val byCmd = linkedMapOf<String, PidDef>()
@@ -35,25 +41,32 @@ class ObdManager(var transport: ObdTransport) {
     fun connect() {
         DebugLog.i("OBD connect via ${transport.javaClass.simpleName}")
         transport.connect()
-        // в демо ATZ мгновенный — короткая пауза; на железе ждём сброс
-        val demo = transport is com.example.obdaiscanner.transport.DemoTransport
+        val demo = transport is DemoTransport
         sendCommand("ATZ", timeoutMs = if (demo) 800 else 3000)
         Thread.sleep(if (demo) 200 else 1500)
-        // ATWS/ATD — мягкий сброс настроек на части клонов (как у специализированных сканеров)
         sendCommand("ATWS", timeoutMs = if (demo) 400 else 2000)
         sendCommand("ATD")
         sendCommand("ATE0")
         sendCommand("ATL0")
         sendCommand("ATS0")
-        // ATH0 — без CAN-заголовков: стабильнее парсинг PID в реальном времени
         sendCommand("ATH0")
-        // длинные кадры (VIN / multi-frame Mode 22)
         sendCommand("ATAL")
         sendCommand("ATSP0")
-        // не ждать вечно на неподдерживаемых PID
-        sendCommand("ATST32") // ~200 ms (ST = xx * 4 ms), клоны могут ответить ?
+        lockProtocolFromAdapter()
+        sendCommand("ATST32")
         selectModule(currentModule)
-        DebugLog.i("OBD init done, module=${currentModule.id}")
+        activeProfile?.let { applyProfileHeaders(it) }
+        DebugLog.i("OBD init done, module=${currentModule.id} proto=${lockedProtocol ?: "?"}")
+    }
+
+    private fun lockProtocolFromAdapter() {
+        val raw = sendCommand("ATDPN", timeoutMs = 800)
+        lockedProtocol = ObdParsers.parseProtocolNumber(raw)
+        if (lockedProtocol != null) {
+            DebugLog.i("Protocol locked: ATSP${lockedProtocol}")
+        } else {
+            DebugLog.d("ATDPN: $raw (не зафиксирован)")
+        }
     }
 
     fun clearProfile() {
@@ -65,6 +78,21 @@ class ObdManager(var transport: ObdTransport) {
         activeProfile = profile
         profilePids = profile?.pids.orEmpty()
         DebugLog.i("ECU profile=${profile?.id ?: "none"} pids=${profilePids.size}")
+        if (profile != null && transport.isConnected) {
+            applyProfileHeaders(profile)
+        }
+    }
+
+    /** ATSH/ATCRA из JSON-профиля (OEM Mode 22), если заданы. */
+    fun applyProfileHeaders(profile: EcuProfile) {
+        if (!transport.isConnected) return
+        if (profile.requestHeader.isBlank()) return
+        sendCommand("ATAR")
+        sendCommand("ATSH${profile.requestHeader}")
+        if (!profile.responseFilter.isNullOrBlank()) {
+            sendCommand("ATCRA${profile.responseFilter}")
+        }
+        DebugLog.i("Profile headers ATSH=${profile.requestHeader} CRA=${profile.responseFilter}")
     }
 
     data class EcuDetectResult(
@@ -115,7 +143,6 @@ class ObdManager(var transport: ObdTransport) {
                 notes += "Профиль: не выбран"
             }
 
-            // если у профиля свои detectCommands — подтвердим хотя бы один
             if (profile != null && profile.detectCommands.isNotEmpty()) {
                 val any = profile.detectCommands.any { cmd ->
                     val hex = sendCommand(cmd, timeoutMs = 1200).replace(" ", "").uppercase()
@@ -130,15 +157,56 @@ class ObdManager(var transport: ObdTransport) {
             return EcuDetectResult(vin, profile, udsOk, notes)
         } finally {
             selectModule(prev)
+            // после restore модуля снова выставить headers профиля (OEM Mode 22)
+            activeProfile?.let { applyProfileHeaders(it) }
         }
     }
 
     fun disconnect() = transport.disconnect()
 
+    /**
+     * Одна попытка soft-reconnect (не для Demo).
+     * @return true если транспорт снова жив и init прошёл.
+     */
+    @Synchronized
+    fun trySoftReconnect(): Boolean {
+        if (transport is DemoTransport) return false
+        DebugLog.w("OBD soft-reconnect…")
+        return try {
+            try {
+                transport.disconnect()
+            } catch (_: Exception) {
+            }
+            transport.connect()
+            sendCommand("ATE0", timeoutMs = 1500)
+            sendCommand("ATL0")
+            sendCommand("ATS0")
+            sendCommand("ATH0")
+            sendCommand("ATAL")
+            val proto = lockedProtocol
+            if (!proto.isNullOrBlank()) {
+                sendCommand("ATSP$proto")
+            } else {
+                sendCommand("ATSP0")
+                lockProtocolFromAdapter()
+            }
+            sendCommand("ATST32")
+            selectModule(currentModule)
+            activeProfile?.let { applyProfileHeaders(it) }
+            val ok = transport.isConnected
+            DebugLog.i("OBD soft-reconnect ${if (ok) "OK" else "FAIL"}")
+            ok
+        } catch (e: Exception) {
+            DebugLog.e("softReconnect", e)
+            false
+        }
+    }
+
     @JvmName("setTransportCustom")
     fun setTransport(t: ObdTransport) {
         if (transport.isConnected) transport.disconnect()
         transport = t
+        lockedProtocol = null
     }
 
     /**
@@ -149,16 +217,29 @@ class ObdManager(var transport: ObdTransport) {
         currentModule = module
         if (!transport.isConnected) return "not connected"
         val log = StringBuilder()
-        // сброс фильтра приёмника
         sendCommand("ATAR").also { log.append("ATAR: $it; ") }
         if (module.requestHeader.isNotBlank()) {
             sendCommand("ATSH${module.requestHeader}").also { log.append("ATSH: $it; ") }
         }
         if (!module.responseFilter.isNullOrBlank()) {
-            // фильтр по адресу ответа (ELM327 v1.3+)
             sendCommand("ATCRA${module.responseFilter}").also { log.append("ATCRA: $it") }
         }
         return log.toString().trim()
+    }
+
+    /** Сброс хвоста предыдущего ответа перед новой командой. */
+    private fun drainRx(maxMs: Long = 80) {
+        if (!transport.isConnected) return
+        val buf = ByteArray(256)
+        val deadline = System.currentTimeMillis() + maxMs
+        var total = 0
+        while (System.currentTimeMillis() < deadline) {
+            val n = transport.read(buf, 25)
+            if (n < 0) break
+            if (n == 0) break
+            total += n
+        }
+        if (total > 0) DebugLog.d("drainRx: discarded $total bytes")
     }
 
     /** Отправка команды, возврат очищенного ответа. ELM327 требует \\r в конце. */
@@ -171,29 +252,41 @@ class ObdManager(var transport: ObdTransport) {
         val trimmed = cmd.trim()
         DebugLog.tx(trimmed)
         val t0 = System.currentTimeMillis()
-        // сброс «хвоста» предыдущего ответа, если транспорт буферизует
-        transport.write((trimmed + "\r").toByteArray(Charsets.US_ASCII))
+        drainRx()
+        try {
+            transport.write((trimmed + "\r").toByteArray(Charsets.US_ASCII))
+        } catch (e: Exception) {
+            DebugLog.e("sendCommand write", e)
+            return "ERROR"
+        }
         val sb = StringBuilder()
         val buf = ByteArray(256)
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             val slice = (deadline - System.currentTimeMillis()).coerceIn(50, 400)
-            val n = transport.read(buf, slice)
+            val n = try {
+                transport.read(buf, slice)
+            } catch (e: Exception) {
+                DebugLog.e("sendCommand read", e)
+                -1
+            }
             if (n > 0) {
                 sb.append(String(buf, 0, n, Charsets.US_ASCII))
                 if (sb.contains(">")) break
-                // быстрый отказ без ожидания полного таймаута
                 val up = sb.toString().uppercase()
                 if (up.contains("NO DATA") || up.contains("UNABLETOCONNECT") ||
                     up.contains("STOPPED") || up.contains("CAN ERROR") ||
                     up.contains("BUS INIT") && up.contains("ERROR")
                 ) {
-                    // дождаться '>' если уже близко, иначе выходим
                     if (up.contains(">") || System.currentTimeMillis() + 120 >= deadline) break
                 }
             } else if (n < 0) break
         }
         val raw = sb.toString()
+        if (raw.isBlank() && !transport.isConnected) {
+            DebugLog.w("sendCommand($trimmed): empty + link down")
+            return "ERROR"
+        }
         val cleaned = sanitizeResponse(raw, trimmed)
         DebugLog.rx(cleaned.ifBlank { "(empty raw=${raw.take(80)})" })
         DebugLog.d("cmd ${trimmed}: ${System.currentTimeMillis() - t0} ms")
@@ -210,7 +303,6 @@ class ObdManager(var transport: ObdTransport) {
             .replace("\n", "")
             .replace("\t", "")
             .replace(" ", "")
-        // убрать эхо команды, если адаптер его вернул
         if (s.startsWith(cmd, ignoreCase = true)) {
             s = s.substring(cmd.length)
         } else {
@@ -219,46 +311,57 @@ class ObdManager(var transport: ObdTransport) {
         return s.trim()
     }
 
-    fun decodeDtc(twoBytes: Int): String {
-        val b1 = (twoBytes shr 8) and 0xFF
-        val b2 = twoBytes and 0xFF
-        val system = when (b1 shr 6) { 0 -> 'P'; 1 -> 'C'; 2 -> 'B'; else -> 'U' }
-        val d2 = "0123456789ABCDEF"[(b1 shr 4) and 0x0F]
-        val d3 = "0123456789ABCDEF"[b1 and 0x0F]
-        val d4 = "0123456789ABCDEF"[(b2 shr 4) and 0x0F]
-        val d5 = "0123456789ABCDEF"[b2 and 0x0F]
-        return "$system$d2$d3$d4$d5"
-    }
+    fun decodeDtc(twoBytes: Int): String = ObdParsers.decodeDtc(twoBytes)
+
+    private fun isBroadcastModule(): Boolean =
+        currentModule.requestHeader.equals("7DF", ignoreCase = true) ||
+            currentModule.id.equals("broadcast", ignoreCase = true)
 
     fun readDtcs(): List<String> {
-        val hex = sendCommand("03").replace(" ", "")
-        if (hex.contains("NODATA") || hex.contains("ERROR")) return emptyList()
-        val idx = hex.indexOf("43")
-        if (idx < 0) return emptyList()
-        val codes = mutableListOf<String>()
-        var i = idx + 2
-        while (i + 4 <= hex.length) {
-            val two = hex.substring(i, i + 4).toIntOrNull(16) ?: break
-            if (two == 0) break
-            codes.add(decodeDtc(two))
-            i += 4
+        if (isBroadcastModule()) {
+            DebugLog.w("readDtcs: skip on broadcast 7DF — временно ATSH7E0")
+            val prev = currentModule
+            return try {
+                sendCommand("ATAR")
+                sendCommand("ATSH7E0")
+                ObdParsers.parseDtcPayload(sendCommand("03"), "43")
+            } finally {
+                selectModule(prev)
+                activeProfile?.let { applyProfileHeaders(it) }
+            }
         }
-        return codes
+        return ObdParsers.parseDtcPayload(sendCommand("03"), "43")
     }
 
     fun readPendingDtcs(): List<String> {
-        val hex = sendCommand("07").replace(" ", "")
-        val idx = hex.indexOf("47")
-        if (idx < 0) return emptyList()
-        val codes = mutableListOf<String>()
-        var i = idx + 2
-        while (i + 4 <= hex.length) {
-            val two = hex.substring(i, i + 4).toIntOrNull(16) ?: break
-            if (two == 0) break
-            codes.add(decodeDtc(two))
-            i += 4
+        if (isBroadcastModule()) {
+            val prev = currentModule
+            return try {
+                sendCommand("ATAR")
+                sendCommand("ATSH7E0")
+                ObdParsers.parseDtcPayload(sendCommand("07"), "47")
+            } finally {
+                selectModule(prev)
+                activeProfile?.let { applyProfileHeaders(it) }
+            }
         }
-        return codes
+        return ObdParsers.parseDtcPayload(sendCommand("07"), "47")
+    }
+
+    /** Permanent DTC (Mode 0A), если ЭБУ отвечает. */
+    fun readPermanentDtcs(): List<String> {
+        if (isBroadcastModule()) {
+            val prev = currentModule
+            return try {
+                sendCommand("ATAR")
+                sendCommand("ATSH7E0")
+                ObdParsers.parseDtcPayload(sendCommand("0A"), "4A")
+            } finally {
+                selectModule(prev)
+                activeProfile?.let { applyProfileHeaders(it) }
+            }
+        }
+        return ObdParsers.parseDtcPayload(sendCommand("0A"), "4A")
     }
 
     fun clearDtcs(): String = sendCommand("04")
@@ -273,28 +376,11 @@ class ObdManager(var transport: ObdTransport) {
 
     /** VIN (Mode 09 PID 02), если ЭБУ отвечает. */
     fun readVin(): String? {
-        val hex = sendCommand("0902").replace(" ", "").uppercase()
-        if (hex.contains("NODATA") || hex.contains("ERROR")) return null
-        val idx = hex.indexOf("4902")
-        if (idx < 0) return null
-        val data = hex.substring(idx + 4).replace(Regex("[^0-9A-F]"), "")
-        // пропускаем счётчики кадров, собираем ASCII
-        val sb = StringBuilder()
-        var i = 0
-        while (i + 1 < data.length) {
-            val b = data.substring(i, i + 2).toIntOrNull(16) ?: break
-            i += 2
-            if (b in 32..126) sb.append(b.toChar())
-        }
-        val vin = sb.toString().filter { it.isLetterOrDigit() }
-        return vin.takeIf { it.length >= 8 }
+        val raw = sendCommand("0902", timeoutMs = 3000)
+        return ObdParsers.parseVinPayload(raw)
     }
 
     companion object {
-        /**
-         * Обратная совместимость для UI/AI: имя датчика из каталога двигателя.
-         * Triple(name, unit, formula a,b) — для старых вызовов.
-         */
         val PIDS: LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>> =
             LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>>().apply {
                 VehicleCatalog.ENGINE_PIDS.forEach { pid ->
@@ -318,7 +404,6 @@ class ObdManager(var transport: ObdTransport) {
                 "41" + def.command.substring(2).uppercase()
             }
             PidDef.Decode.MODE22 -> {
-                // 22XXXX → 62XXXX
                 if (!def.command.startsWith("22")) return null
                 "62" + def.command.substring(2).uppercase()
             }
@@ -334,7 +419,6 @@ class ObdManager(var transport: ObdTransport) {
         var i = start
         while (i + 2 <= hex.length && bytes.size < need) {
             val pair = hex.substring(i, i + 2)
-            // отсечь хвост вроде "STOPPED" / мусор после полезных байт
             val v = pair.toIntOrNull(16) ?: break
             bytes.add(v)
             i += 2
@@ -364,7 +448,6 @@ class ObdManager(var transport: ObdTransport) {
         DebugLog.i("scanFoundSensors module=${currentModule.id}")
         val candidates = linkedSetOf<PidDef>()
 
-        // 1) Mode 01 support bitmaps
         val supportedIds = mutableSetOf<Int>()
         var base = 0x00
         while (base <= 0x80) {
@@ -388,14 +471,9 @@ class ObdManager(var transport: ObdTransport) {
                     }
                 }
             }
-            // следующий блок PID есть, если bit для PID (base+0x20) установлен в последнем байте
-            // по SAE: PID 20/40/60/80 в соответствующей группе
-            val nextPid = base + 0x20
-            if (nextPid !in supportedIds && base != 0) break
-            // для 0100 наличие PID 20 = продолжение
             val contBit = when (base) {
-                0x00 -> (b3 and 0x01) != 0 // PID 20
-                0x20 -> (b3 and 0x01) != 0 // PID 40
+                0x00 -> (b3 and 0x01) != 0
+                0x20 -> (b3 and 0x01) != 0
                 0x40 -> (b3 and 0x01) != 0
                 0x60 -> (b3 and 0x01) != 0
                 else -> false
@@ -411,7 +489,6 @@ class ObdManager(var transport: ObdTransport) {
                 val id = def.command.substring(2).toIntOrNull(16) ?: return@forEach
                 if (id in supportedIds) candidates.add(def)
             }
-            // плюс PID текущего модуля Mode01, если в маске
             currentModule.pids.forEach { def ->
                 if (!def.command.startsWith("01") || def.command.length != 4) return@forEach
                 val id = def.command.substring(2).toIntOrNull(16) ?: return@forEach
@@ -419,7 +496,6 @@ class ObdManager(var transport: ObdTransport) {
             }
         }
 
-        // 2) Всегда пробуем PID текущего блока + JSON-профиля (Mode 22)
         effectivePids().forEach { candidates.add(it) }
 
         val found = mutableListOf<SensorReading>()

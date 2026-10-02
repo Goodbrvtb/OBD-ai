@@ -36,18 +36,26 @@ class WifiTransport(
     }
 
     override fun write(data: ByteArray) {
-        output!!.write(data)
-        output!!.flush()
+        val out = output ?: throw java.io.IOException("Wi-Fi не подключён")
+        out.write(data)
+        out.flush()
     }
 
     override fun read(buffer: ByteArray, timeoutMs: Long): Int {
         val inp = input ?: return -1
+        val s = socket
+        if (s == null || s.isClosed || !s.isConnected) return -1
         val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            if (inp.available() > 0) {
-                return inp.read(buffer, 0, minOf(buffer.size, inp.available()))
+        try {
+            while (System.currentTimeMillis() < deadline) {
+                if (inp.available() > 0) {
+                    val n = inp.read(buffer, 0, minOf(buffer.size, inp.available()))
+                    return if (n < 0) -1 else n
+                }
+                Thread.sleep(10)
             }
-            Thread.sleep(10)
+        } catch (_: java.io.IOException) {
+            return -1
         }
         return 0
     }

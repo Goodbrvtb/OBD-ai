@@ -36,12 +36,20 @@ class DtcActivity : BaseScreenActivity() {
                 val (mil, count) = obd.readMilStatus()
                 val stored = obd.readDtcs()
                 val pending = obd.readPendingDtcs()
+                val permanent = try {
+                    obd.readPermanentDtcs()
+                } catch (_: Exception) {
+                    emptyList()
+                }
                 ObdSession.milOn = mil
                 ObdSession.milCount = count
                 ObdSession.lastDtcs = stored
                 ObdSession.lastPendingDtcs = pending
-                WorkLog.append("DTC: MIL=${if (mil) "ON" else "OFF"} count=$count stored=$stored pending=$pending")
-                runOnUi { render(stored, pending, mil, count) }
+                WorkLog.append(
+                    "DTC: MIL=${if (mil) "ON" else "OFF"} count=$count " +
+                        "stored=$stored pending=$pending permanent=$permanent"
+                )
+                runOnUi { render(stored, pending, mil, count, permanent) }
             } catch (e: Exception) {
                 DebugLog.e("readDtc", e)
                 runOnUi { txtDtc.text = "Ошибка: ${e.message}" }
@@ -69,7 +77,13 @@ class DtcActivity : BaseScreenActivity() {
         }
     }
 
-    private fun render(stored: List<String>, pending: List<String>, mil: Boolean, count: Int) {
+    private fun render(
+        stored: List<String>,
+        pending: List<String>,
+        mil: Boolean,
+        count: Int,
+        permanent: List<String> = emptyList()
+    ) {
         txtMil.text = "Check Engine (MIL): ${if (mil) "ГОРИТ" else "не горит"} · по ECU: $count"
         txtDtc.text = buildString {
             append("Блок: ${ObdSession.ecuLabel}\n\n")
@@ -84,6 +98,13 @@ class DtcActivity : BaseScreenActivity() {
             if (pending.isNotEmpty()) {
                 append("=== Ожидающие (${pending.size}) ===\n\n")
                 pending.forEach { code ->
+                    append(model.describeDtc(code))
+                    append("\n\n")
+                }
+            }
+            if (permanent.isNotEmpty()) {
+                append("=== Постоянные / Mode 0A (${permanent.size}) ===\n\n")
+                permanent.forEach { code ->
                     append(model.describeDtc(code))
                     append("\n\n")
                 }

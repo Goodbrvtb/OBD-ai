@@ -2,6 +2,13 @@ package com.example.obdaiscanner
 
 import com.example.obdaiscanner.transport.BtClassicTransport
 
+/** Кто сейчас владеет опросом адаптера. */
+enum class PollOwner {
+    None,
+    Sensors,
+    Chart
+}
+
 /** Общее состояние приложения между экранами меню. */
 object ObdSession {
     @Volatile
@@ -24,7 +31,39 @@ object ObdSession {
     var profileLabel: String = "—"
 
     @Volatile
-    var polling: Boolean = false
+    var pollOwner: PollOwner = PollOwner.None
+        private set
+
+    /** Совместимость: идёт ли любой опрос. */
+    val polling: Boolean get() = pollOwner != PollOwner.None
+
+    private val pollLock = Any()
+
+    /**
+     * Забрать опрос. Если занят другим владельцем — останавливает его (garage UX).
+     * @return true если claim успешен.
+     */
+    fun claimPoll(owner: PollOwner): Boolean {
+        if (owner == PollOwner.None) return false
+        synchronized(pollLock) {
+            pollOwner = owner
+            return true
+        }
+    }
+
+    fun releasePoll(owner: PollOwner) {
+        synchronized(pollLock) {
+            if (pollOwner == owner) pollOwner = PollOwner.None
+        }
+    }
+
+    fun isPolling(owner: PollOwner): Boolean = pollOwner == owner
+
+    fun stopAllPolling() {
+        synchronized(pollLock) {
+            pollOwner = PollOwner.None
+        }
+    }
 
     val sensorData: MutableMap<String, Double> = linkedMapOf()
 
@@ -71,7 +110,6 @@ object ObdSession {
         synchronized(historyLock) {
             history.clear()
             units.clear()
-            // sensorData не чистим — последние значения остаются для AI
         }
     }
 
@@ -157,8 +195,25 @@ object ObdSession {
         }
     }
 
+    /**
+     * Связь оборвалась mid-session: стоп опроса, флаг ELM, лог.
+     * Сокет закрываем best-effort; сессию WorkLog не завершаем полностью —
+     * пользователь может переподключиться с Connect.
+     */
+    fun markLinkLost(reason: String = "Связь с адаптером потеряна") {
+        stopAllPolling()
+        elmConnected = false
+        connLabel = "Связь потеряна"
+        DebugLog.w("ObdSession: $reason")
+        WorkLog.append(reason)
+        try {
+            manager?.disconnect()
+        } catch (_: Exception) {
+        }
+    }
+
     fun disconnect() {
-        polling = false
+        stopAllPolling()
         try {
             manager?.clearProfile()
             manager?.disconnect()

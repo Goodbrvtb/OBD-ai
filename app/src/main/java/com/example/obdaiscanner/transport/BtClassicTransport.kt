@@ -71,18 +71,31 @@ class BtClassicTransport(private val mac: String) : ObdTransport {
     }
 
     override fun write(data: ByteArray) {
-        socket!!.outputStream.write(data)
-        socket!!.outputStream.flush()
+        val s = socket ?: throw IOException("BT Classic не подключён")
+        s.outputStream.write(data)
+        s.outputStream.flush()
     }
 
     override fun read(buffer: ByteArray, timeoutMs: Long): Int {
-        val inp = socket!!.inputStream
+        val s = socket ?: return -1
+        val inp = try {
+            s.inputStream
+        } catch (_: Exception) {
+            return -1
+        }
         val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            if (inp.available() > 0) {
-                return inp.read(buffer, 0, minOf(buffer.size, inp.available()))
+        try {
+            while (System.currentTimeMillis() < deadline) {
+                if (!s.isConnected) return -1
+                if (inp.available() > 0) {
+                    val n = inp.read(buffer, 0, minOf(buffer.size, inp.available()))
+                    return if (n < 0) -1 else n
+                }
+                Thread.sleep(10)
             }
-            Thread.sleep(10)
+        } catch (e: IOException) {
+            DebugLog.w("BT Classic read: ${e.message}")
+            return -1
         }
         return 0
     }
