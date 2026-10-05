@@ -291,42 +291,51 @@ class AiActivity : BaseScreenActivity() {
         btnPrepare.text = "Сбор…"
         btnRun.isEnabled = false
         clearError()
-        showProgress(10, "Подготовка контекста: ${opts.label()}…")
         val session = selectedWorkLogSession()
+        // Снимок до любых append: пока опрос пишет лог, не перечитываем его и не ждём файл.
+        val logBusy = ObdSession.polling
+        val frozenLog = if (opts.includeWorkLog) AiContextPrep.loadWorkLog(session) else null
         val obd = try {
             ObdSession.requireConnected()
         } catch (_: Exception) {
             null
         }
+        showProgress(
+            10,
+            if (logBusy) {
+                "Лог пишется — контекст на момент нажатия, затем проверка…"
+            } else {
+                "Подготовка контекста: ${opts.label()}…"
+            }
+        )
         thread(name = "ai-ctx") {
             try {
-                DebugLog.i("AI-ctx start ${opts.label()} connected=${obd != null}")
-                DebugLog.persistNow()
-                val pack = AiContextPrep.prepare(obd, opts, session)
+                DebugLog.i("AI-ctx start ${opts.label()} connected=${obd != null} logBusy=$logBusy")
+                val pack = AiContextPrep.prepare(
+                    obd = obd,
+                    options = opts,
+                    workLogSession = session,
+                    frozenWorkLog = frozenLog,
+                    useSessionCache = logBusy
+                )
                 ObdSession.aiPreparedContext = pack
                 WorkLog.append("AI-контекст подготовлен: ${opts.label()}")
                 DebugLog.i("AI-ctx OK sensors=${pack.sensors.size} log=${pack.workLog.length}")
                 runOnUiSafe {
                     preparing = false
                     btnPrepare.text = "Подготовить контекст"
-                    setAnalyzingUi(false)
-                    layoutProgress.visibility = View.GONE
                     refreshContextUi()
-                    txtResult.text = "Контекст готов.\n\n" + pack.summary() +
-                        "\n\nМожно запускать AI-анализ."
-                    toast("Контекст готов")
+                    txtResult.text = "Контекст снят и отправлен на проверку.\n\n" + pack.summary()
+                    runAi()
                 }
             } catch (t: Throwable) {
                 DebugLog.e("ai-ctx", t as? Exception ?: Exception(t))
-                DebugLog.persistNow()
                 runOnUiSafe {
                     preparing = false
                     btnPrepare.text = "Подготовить контекст"
                     setAnalyzingUi(false)
                     showError("Не удалось подготовить контекст:\n${t.javaClass.simpleName}: ${t.message}")
                 }
-            } finally {
-                DebugLog.persistNow()
             }
         }
     }

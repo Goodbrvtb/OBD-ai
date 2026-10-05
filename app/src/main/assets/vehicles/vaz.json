@@ -1,0 +1,81 @@
+{
+  "id": "vaz",
+  "title": "ВАЗ / Lada",
+  "description": "Granta, Vesta, XRAY, Largus. Bosch ME17/M86 и аналоги, ABS Bosch, SRS.",
+  "vinPrefixes": ["XTA", "X960", "X9L", "X9F", "XTT", "Z8T"],
+  "ecuProfileId": "vaz_bosch",
+  "modules": [
+    {
+      "id": "ecm",
+      "title": "Двигатель (ECM)",
+      "description": "Bosch ME17.9.7 / M86 / Ителма. Mode 01/03.",
+      "requestHeader": "7E0",
+      "responseFilter": "7E8",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "broadcast",
+      "title": "Broadcast 7DF",
+      "description": "Функциональный опрос.",
+      "requestHeader": "7DF",
+      "responseFilter": "",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "tcm",
+      "title": "АМТ / АКПП",
+      "description": "Робот АМТ или АКПП (Vesta). 7E1.",
+      "requestHeader": "7E1",
+      "responseFilter": "7E9",
+      "pidSet": "tcm",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "abs",
+      "title": "ABS / ESP",
+      "description": "Bosch ABS — обычно 760 на Vesta/Granta FL.",
+      "requestHeader": "760",
+      "responseFilter": "768",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "abs_alt",
+      "title": "ABS (альт. 7B0)",
+      "description": "Запасной адрес на части комплектаций.",
+      "requestHeader": "7B0",
+      "responseFilter": "7B8",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "srs",
+      "title": "Подушки (SRS)",
+      "description": "Airbag 780. Через ELM часто только напряжение.",
+      "requestHeader": "780",
+      "responseFilter": "788",
+      "pidSet": "srs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "bcm",
+      "title": "Кузов / ЦБКЭ",
+      "description": "Блок комфорта / электроники кузова.",
+      "requestHeader": "726",
+      "responseFilter": "72E",
+      "pidSet": "bcm",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "cluster",
+      "title": "Приборка",
+      "description": "Комбинация приборов / шлюз 720.",
+      "requestHeader": "720",
+      "responseFilter": "728",
+      "pidSet": "gateway",
+      "supportsMode03Dtc": false
+    }
+  ]
+}

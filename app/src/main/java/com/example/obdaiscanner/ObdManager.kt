@@ -29,6 +29,14 @@ class ObdManager(var transport: ObdTransport) {
     var lockedProtocol: String? = null
         private set
 
+    /**
+     * ATCRA из профиля разрешён только после подтверждённого UDS.
+     * На клонах ELM327 v1.5 слепой ATCRA7E8 даёт NODATA и зависания (см. Mode 0A в логе).
+     */
+    @Volatile
+    var profileCanFilter: Boolean = false
+        private set
+
     /** Объединённый список PID текущего блока + профиля. */
     fun effectivePids(): List<PidDef> {
         val byCmd = linkedMapOf<String, PidDef>()
@@ -72,27 +80,49 @@ class ObdManager(var transport: ObdTransport) {
     fun clearProfile() {
         activeProfile = null
         profilePids = emptyList()
+        profileCanFilter = false
     }
 
-    fun applyProfile(profile: EcuProfile?) {
+    /**
+     * @param enableCanFilter true только если UDS/Mode22 реально ответил — иначе без ATCRA.
+     */
+    fun applyProfile(profile: EcuProfile?, enableCanFilter: Boolean = false) {
         activeProfile = profile
         profilePids = profile?.pids.orEmpty()
-        DebugLog.i("ECU profile=${profile?.id ?: "none"} pids=${profilePids.size}")
+        profileCanFilter = enableCanFilter && !profile?.responseFilter.isNullOrBlank()
+        DebugLog.i(
+            "ECU profile=${profile?.id ?: "none"} pids=${profilePids.size} " +
+                "canFilter=$profileCanFilter"
+        )
         if (profile != null && transport.isConnected) {
             applyProfileHeaders(profile)
         }
     }
 
-    /** ATSH/ATCRA из JSON-профиля (OEM Mode 22), если заданы. */
+    /**
+     * ATSH профиля — только если не затираем другой блок / broadcast.
+     * ATCRA — только при [profileCanFilter].
+     */
     fun applyProfileHeaders(profile: EcuProfile) {
         if (!transport.isConnected) return
         if (profile.requestHeader.isBlank()) return
+        if (isBroadcastModule()) {
+            DebugLog.d("Skip profile headers: broadcast module")
+            return
+        }
+        val modH = currentModule.requestHeader
+        if (modH.isNotBlank() && !modH.equals(profile.requestHeader, ignoreCase = true)) {
+            DebugLog.d("Skip profile headers: module ATSH=$modH ≠ ${profile.requestHeader}")
+            return
+        }
         sendCommand("ATAR")
         sendCommand("ATSH${profile.requestHeader}")
-        if (!profile.responseFilter.isNullOrBlank()) {
+        if (profileCanFilter && !profile.responseFilter.isNullOrBlank()) {
             sendCommand("ATCRA${profile.responseFilter}")
+            DebugLog.i("Profile headers ATSH=${profile.requestHeader} CRA=${profile.responseFilter}")
+        } else {
+            DebugLog.i("Profile headers ATSH=${profile.requestHeader} (без ATCRA)")
         }
-        DebugLog.i("Profile headers ATSH=${profile.requestHeader} CRA=${profile.responseFilter}")
     }
 
     data class EcuDetectResult(
@@ -105,8 +135,13 @@ class ObdManager(var transport: ObdTransport) {
     /**
      * Автоопределение: VIN (0902) → WMI-профиль; плюс проба UDS 22F187/22F190.
      * @param preferHeader временно ATSH для детекта (обычно 7E0)
+     * @param preferredProfileId профиль выбранного концерна (если VIN не сматчился)
      */
-    fun detectEcu(context: Context, preferHeader: String = "7E0"): EcuDetectResult {
+    fun detectEcu(
+        context: Context,
+        preferHeader: String = "7E0",
+        preferredProfileId: String? = null
+    ): EcuDetectResult {
         val notes = mutableListOf<String>()
         val prev = currentModule
         try {
@@ -133,13 +168,43 @@ class ObdManager(var transport: ObdTransport) {
             }
             if (!udsOk) notes += "UDS Mode 22 identity: нет ответа (клон/протокол)"
 
+            // PSA OEM-проба: 22F080/22F0FE на 7DF, без ATCRA.
+            // Не включает profileCanFilter — это не стандартный UDS + фильтр 7E8.
+            var psaOemOk = false
+            val wantPsaProbe = preferredProfileId?.contains("psa", ignoreCase = true) == true ||
+                vin?.uppercase()?.let { it.startsWith("VF3") || it.startsWith("VF7") || it.startsWith("VR3") || it.startsWith("VR7") } == true
+            if (wantPsaProbe) {
+                sendCommand("ATAR")
+                sendCommand("ATSH7DF")
+                for (cmd in listOf("22F080", "22F0FE")) {
+                    val hex = sendCommand(cmd, timeoutMs = 1500).replace(" ", "").uppercase()
+                    val expect = "62" + cmd.substring(2)
+                    if (hex.contains(expect) && !hex.contains("NODATA") && !hex.contains("ERROR") &&
+                        !hex.contains("7F22")
+                    ) {
+                        psaOemOk = true
+                        notes += "PSA OEM OK: $cmd (7DF)"
+                        break
+                    }
+                }
+                if (!psaOemOk) notes += "PSA OEM 22F080/FE: нет ответа"
+            }
+
             var profile = EcuProfiles.matchByVin(context, vin)
+            if (profile == null && !preferredProfileId.isNullOrBlank()) {
+                profile = EcuProfiles.byId(context, preferredProfileId)
+                if (profile != null) notes += "Профиль по марке: ${profile.title}"
+            }
+            if (profile == null && psaOemOk) {
+                profile = EcuProfiles.byId(context, "psa_diesel")
+                if (profile != null) notes += "Профиль PSA по OEM 22F080/FE"
+            }
             if (profile == null && udsOk) {
                 profile = EcuProfiles.byId(context, "generic_uds")
                 notes += "Профиль: generic_uds (по Mode 22)"
-            } else if (profile != null) {
+            } else if (profile != null && notes.none { it.startsWith("Профиль") }) {
                 notes += "Профиль по VIN: ${profile.title}"
-            } else {
+            } else if (profile == null) {
                 notes += "Профиль: не выбран"
             }
 
@@ -153,11 +218,15 @@ class ObdManager(var transport: ObdTransport) {
                 else notes += "detectCommands: слабо (PID профиля всё равно доступны для пробы)"
             }
 
-            applyProfile(profile)
+            // PID профиля берём всегда; ATCRA — только при живом UDS (клон + слепой CRA = обрыв)
+            if (profile != null && !udsOk) {
+                notes += "ATCRA отключён: UDS не подтверждён (безопасно для клона)"
+            }
+            applyProfile(profile, enableCanFilter = udsOk)
             return EcuDetectResult(vin, profile, udsOk, notes)
         } finally {
             selectModule(prev)
-            // после restore модуля снова выставить headers профиля (OEM Mode 22)
+            // не затираем ATSH модуля профилем, если блок другой / broadcast
             activeProfile?.let { applyProfileHeaders(it) }
         }
     }
@@ -177,6 +246,8 @@ class ObdManager(var transport: ObdTransport) {
                 transport.disconnect()
             } catch (_: Exception) {
             }
+            // Classic SPP часто не открывается сразу после close()
+            Thread.sleep(800)
             transport.connect()
             sendCommand("ATE0", timeoutMs = 1500)
             sendCommand("ATL0")
@@ -184,7 +255,7 @@ class ObdManager(var transport: ObdTransport) {
             sendCommand("ATH0")
             sendCommand("ATAL")
             val proto = lockedProtocol
-            if (!proto.isNullOrBlank()) {
+            if (!proto.isNullOrBlank() && proto != "0") {
                 sendCommand("ATSP$proto")
             } else {
                 sendCommand("ATSP0")
@@ -217,14 +288,25 @@ class ObdManager(var transport: ObdTransport) {
         currentModule = module
         if (!transport.isConnected) return "not connected"
         val log = StringBuilder()
+        // ATAR сбрасывает ATCRA — важно при уходе с профиля/ECM на broadcast
         sendCommand("ATAR").also { log.append("ATAR: $it; ") }
         if (module.requestHeader.isNotBlank()) {
             sendCommand("ATSH${module.requestHeader}").also { log.append("ATSH: $it; ") }
         }
         if (!module.responseFilter.isNullOrBlank()) {
             sendCommand("ATCRA${module.responseFilter}").also { log.append("ATCRA: $it") }
+        } else {
+            log.append("CRA: cleared")
         }
         return log.toString().trim()
+    }
+
+    /** Разбудить клон после зависания (нет «>»). */
+    private fun recoverElmPrompt() {
+        try {
+            sendCommand("AT", timeoutMs = 600)
+        } catch (_: Exception) {
+        }
     }
 
     /** Сброс хвоста предыдущего ответа перед новой командой. */
@@ -303,10 +385,10 @@ class ObdManager(var transport: ObdTransport) {
             .replace("\n", "")
             .replace("\t", "")
             .replace(" ", "")
+        // Снимаем только echo-префикс (ATE1). Глобальный replace коротких Mode-команд
+        // ("03"/"07"/"0A") ломает hex DTC: count/байты кодов совпадают с cmd.
         if (s.startsWith(cmd, ignoreCase = true)) {
             s = s.substring(cmd.length)
-        } else {
-            s = s.replace(cmd, "", ignoreCase = true)
         }
         return s.trim()
     }
@@ -317,54 +399,68 @@ class ObdManager(var transport: ObdTransport) {
         currentModule.requestHeader.equals("7DF", ignoreCase = true) ||
             currentModule.id.equals("broadcast", ignoreCase = true)
 
-    fun readDtcs(): List<String> {
-        if (isBroadcastModule()) {
-            DebugLog.w("readDtcs: skip on broadcast 7DF — временно ATSH7E0")
-            val prev = currentModule
-            return try {
-                sendCommand("ATAR")
-                sendCommand("ATSH7E0")
-                ObdParsers.parseDtcPayload(sendCommand("03"), "43")
-            } finally {
-                selectModule(prev)
-                activeProfile?.let { applyProfileHeaders(it) }
-            }
+    /**
+     * Для broadcast временно уходим на физический 7E0 без ATCRA профиля,
+     * затем восстанавливаем модуль (ATAR очищает фильтр).
+     */
+    private fun <T> withPhysicalEcmForDtc(block: () -> T): T {
+        if (!isBroadcastModule()) return block()
+        DebugLog.w("DTC: broadcast 7DF → временно ATSH7E0 (без ATCRA)")
+        val prev = currentModule
+        return try {
+            sendCommand("ATAR")
+            sendCommand("ATSH7E0")
+            block()
+        } finally {
+            selectModule(prev)
+            activeProfile?.let { applyProfileHeaders(it) }
         }
-        return ObdParsers.parseDtcPayload(sendCommand("03"), "43")
     }
 
-    fun readPendingDtcs(): List<String> {
-        if (isBroadcastModule()) {
-            val prev = currentModule
-            return try {
-                sendCommand("ATAR")
-                sendCommand("ATSH7E0")
-                ObdParsers.parseDtcPayload(sendCommand("07"), "47")
-            } finally {
-                selectModule(prev)
-                activeProfile?.let { applyProfileHeaders(it) }
-            }
-        }
-        return ObdParsers.parseDtcPayload(sendCommand("07"), "47")
+    fun readDtcs(): List<String> = withPhysicalEcmForDtc {
+        ObdParsers.parseDtcPayload(sendCommand("03", timeoutMs = 2000), "43")
     }
 
-    /** Permanent DTC (Mode 0A), если ЭБУ отвечает. */
-    fun readPermanentDtcs(): List<String> {
-        if (isBroadcastModule()) {
-            val prev = currentModule
-            return try {
-                sendCommand("ATAR")
-                sendCommand("ATSH7E0")
-                ObdParsers.parseDtcPayload(sendCommand("0A"), "4A")
-            } finally {
-                selectModule(prev)
-                activeProfile?.let { applyProfileHeaders(it) }
-            }
+    fun readPendingDtcs(): List<String> = withPhysicalEcmForDtc {
+        ObdParsers.parseDtcPayload(sendCommand("07", timeoutMs = 2000), "47")
+    }
+
+    /**
+     * Permanent DTC (Mode 0A). Короткий таймаут + AT-recover:
+     * на клонах v1.5 0A часто зависает без «>» (в логе ~52 с тишины).
+     */
+    fun readPermanentDtcs(): List<String> = withPhysicalEcmForDtc {
+        val raw = sendCommand("0A", timeoutMs = 1200)
+        val up = raw.uppercase()
+        if (raw.isBlank() || up.contains("ERROR") || (!up.contains("4A") && !up.contains("NODATA") && !up.contains("?"))) {
+            DebugLog.w("Mode 0A: слабый ответ «$raw» — recover ELM")
+            recoverElmPrompt()
         }
-        return ObdParsers.parseDtcPayload(sendCommand("0A"), "4A")
+        ObdParsers.parseDtcPayload(raw, "4A")
     }
 
     fun clearDtcs(): String = sendCommand("04")
+
+    data class PsaClearResult(
+        val mode04: String,
+        val uds: String,
+        val accepted: Boolean
+    )
+
+    /**
+     * Сброс DTC на шине PSA: OBD Mode 04 и UDS ClearDiagnosticInformation (14FFFFFF).
+     * accepted — ЭБУ подтвердил хотя бы одну команду (44 или 54).
+     */
+    fun clearPsaDtcs(): PsaClearResult {
+        preparePsaOemBus()
+        val mode04 = clearDtcs()
+        val uds = sendCommand("14FFFFFF", timeoutMs = 2000)
+        val up04 = mode04.uppercase().replace(" ", "")
+        val up14 = uds.uppercase().replace(" ", "")
+        val accepted = (up04.contains("44") && !up04.contains("NODATA")) ||
+            (up14.contains("54") && !up14.contains("NODATA"))
+        return PsaClearResult(mode04, uds, accepted)
+    }
 
     fun readMilStatus(): Pair<Boolean, Int> {
         val hex = sendCommand("0101").replace(" ", "")
@@ -380,6 +476,311 @@ class ObdManager(var transport: ObdTransport) {
         return ObdParsers.parseVinPayload(raw)
     }
 
+    data class ServiceResult(
+        val ok: Boolean,
+        val title: String,
+        val report: String,
+        val raw: String = ""
+    )
+
+    /** Выполнить сервисную процедуру на текущем блоке. */
+    fun runService(proc: ServiceProcedure): ServiceResult {
+        DebugLog.i("Service ${proc.id} on ${currentModule.id}")
+        return try {
+            when (proc.action) {
+                ServiceAction.FREEZE_FRAME -> runFreezeFrame(proc)
+                ServiceAction.READINESS -> runReadiness(proc)
+                ServiceAction.MODE06 -> runMode06(proc)
+                ServiceAction.PERMANENT_DTC -> runPermanent(proc)
+                ServiceAction.VEHICLE_INFO -> runVehicleInfo(proc)
+                ServiceAction.MODE08_EVAP -> runMode08(proc, "0801")
+                ServiceAction.ACT_EVAP_PURGE -> runMode08(proc, "0802")
+                ServiceAction.ACTUATOR -> runActuator(proc)
+                ServiceAction.RESET_THROTTLE_ADAPT -> runOemReset(
+                    proc,
+                    listOf("14FFFFFF", "3101F001", "3101F000", "2EF00100")
+                )
+                ServiceAction.RESET_FUEL_TRIM -> runOemReset(
+                    proc,
+                    listOf("14FFFFFF", "3101F010", "3101F011")
+                )
+                ServiceAction.RESET_MISFIRE_LEARN -> runOemReset(
+                    proc,
+                    listOf("3101F020", "3101F021", "14FFFFFF")
+                )
+                ServiceAction.RESET_ECU_LEARNING -> runOemReset(
+                    proc,
+                    listOf("14FFFFFF", "04", "3101FF00")
+                )
+                ServiceAction.RESET_TCM_ADAPT -> runOemReset(
+                    proc,
+                    listOf("14FFFFFF", "3101A001", "3101A000")
+                )
+                ServiceAction.ABS_SERVICE_INFO -> {
+                    val ping = sendCommand("0142", timeoutMs = 1200)
+                    ServiceResult(
+                        ok = true,
+                        title = proc.title,
+                        report = buildString {
+                            appendLine("Связь с блоком: ATSH ${currentModule.requestHeader}")
+                            appendLine(
+                                if (ping.contains("4142", true) || ping.contains("62", true)) {
+                                    "Ответ на пробу напряжения: есть"
+                                } else {
+                                    "Проба PID: $ping"
+                                }
+                            )
+                            appendLine()
+                            appendLine("Вакуумизация/заполнение контура АБС и запись")
+                            appendLine("размерности шин на ВАЗ обычно требуют OpenDiag")
+                            appendLine("или дилерский сканер (не стандартный Mode 01-09).")
+                            if (proc.warning.isNotBlank()) appendLine().appendLine("⚠ ${proc.warning}")
+                        }.trim(),
+                        raw = ping
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            DebugLog.e("runService ${proc.id}", e)
+            ServiceResult(false, proc.title, "Ошибка: ${e.message}")
+        }
+    }
+
+    private fun runFreezeFrame(proc: ServiceProcedure): ServiceResult {
+        val dtcRaw = sendCommand("0202", timeoutMs = 2000)
+        val freezePids = listOf(
+            "020C" to "RPM",
+            "020D" to "Скорость",
+            "0205" to "ОЖ °C",
+            "020B" to "MAP",
+            "0211" to "Дроссель %",
+            "0104" to "Нагрузка %" // fallback if 02xx empty — skip, keep 02 only
+        ).filter { it.first.startsWith("02") }
+        val values = mutableListOf<Pair<String, String>>()
+        freezePids.forEach { (cmd, name) ->
+            val def = when (cmd) {
+                "020C" -> PidDef(cmd, name, "RPM", 2, PidDef.Decode.MODE01) {
+                    (it.getOrElse(0) { 0 } * 256 + it.getOrElse(1) { 0 }) / 4.0
+                }
+                "020D" -> PidDef(cmd, name, "км/ч", 1, PidDef.Decode.MODE01) {
+                    it.getOrElse(0) { 0 }.toDouble()
+                }
+                "0205" -> PidDef(cmd, name, "°C", 1, PidDef.Decode.MODE01) {
+                    it.getOrElse(0) { 0 } - 40.0
+                }
+                "020B" -> PidDef(cmd, name, "кПа", 1, PidDef.Decode.MODE01) {
+                    it.getOrElse(0) { 0 }.toDouble()
+                }
+                "0211" -> PidDef(cmd, name, "%", 1, PidDef.Decode.MODE01) {
+                    it.getOrElse(0) { 0 } * 100.0 / 255.0
+                }
+                else -> return@forEach
+            }
+            // Mode 02 ответы: 42xx вместо 41xx
+            val hex = sendCommand(cmd, timeoutMs = 1200).replace(" ", "").uppercase()
+            val expect = "42" + cmd.substring(2).uppercase()
+            val idx = hex.indexOf(expect)
+            if (idx < 0 || hex.contains("NODATA")) return@forEach
+            val start = idx + expect.length
+            val need = def.bytes
+            if (start + need * 2 > hex.length) return@forEach
+            val bytes = (0 until need).map {
+                hex.substring(start + it * 2, start + it * 2 + 2).toIntOrNull(16) ?: return@forEach
+            }
+            val v = def.formula(bytes) ?: return@forEach
+            values += name to "${"%.1f".format(v)} ${def.unit}".trim()
+        }
+        val report = ObdParsers.parseFreezeFrame(dtcRaw, values)
+        val ok = !dtcRaw.uppercase().contains("NODATA") || values.isNotEmpty()
+        return ServiceResult(ok, proc.title, report, dtcRaw)
+    }
+
+    private fun runReadiness(proc: ServiceProcedure): ServiceResult {
+        val raw = sendCommand("0101", timeoutMs = 2000)
+        val r = ObdParsers.parseReadiness(raw)
+        return if (r == null) {
+            ServiceResult(false, proc.title, "Нет ответа 0101\n$raw", raw)
+        } else {
+            ServiceResult(true, proc.title, r.lines.joinToString("\n"), raw)
+        }
+    }
+
+    private fun runMode06(proc: ServiceProcedure): ServiceResult {
+        // Запрос «все поддерживаемые» — на CAN часто 0600 или просто 06
+        val raw = sendCommand("06", timeoutMs = 3500)
+        val alt = if (raw.uppercase().contains("NODATA")) sendCommand("0600", timeoutMs = 2500) else raw
+        val report = ObdParsers.summarizeMode06(alt)
+        val ok = !alt.uppercase().contains("NODATA")
+        return ServiceResult(ok, proc.title, report + warnSuffix(proc), alt)
+    }
+
+    private fun runPermanent(proc: ServiceProcedure): ServiceResult {
+        val codes = readPermanentDtcs()
+        val report = if (codes.isEmpty()) {
+            "Permanent DTC: нет (или ЭБУ не поддерживает Mode 0A)"
+        } else {
+            "Permanent DTC (${codes.size}):\n" + codes.joinToString("\n") { "• $it" }
+        }
+        return ServiceResult(true, proc.title, report)
+    }
+
+    private fun runVehicleInfo(proc: ServiceProcedure): ServiceResult {
+        val cal = sendCommand("0904", timeoutMs = 2500)
+        val cvn = sendCommand("0906", timeoutMs = 2500)
+        val vin = try { readVin() } catch (_: Exception) { null }
+        val report = buildString {
+            appendLine("VIN: ${vin ?: "—"}")
+            appendLine("CALID (0904): ${summarizeAsciiOrHex(cal, "4904")}")
+            appendLine("CVN (0906): ${summarizeAsciiOrHex(cvn, "4906")}")
+        }.trim()
+        val ok = !cal.uppercase().contains("NODATA") || vin != null
+        return ServiceResult(ok, proc.title, report, "$cal | $cvn")
+    }
+
+    private fun summarizeAsciiOrHex(raw: String, marker: String): String {
+        val hex = raw.replace(" ", "").uppercase()
+        if (hex.contains("NODATA") || hex.contains("ERROR")) return "нет данных"
+        val idx = hex.indexOf(marker.uppercase())
+        val data = if (idx >= 0) hex.substring(idx + marker.length) else hex
+        val ascii = buildString {
+            var i = 0
+            while (i + 1 < data.length) {
+                val b = data.substring(i, i + 2).toIntOrNull(16) ?: break
+                i += 2
+                if (b in 32..126) append(b.toChar())
+            }
+        }.trim()
+        return ascii.ifBlank { data.take(48) }
+    }
+
+    /**
+     * Короткий тест исполнительного механизма.
+     * Сессия 10 03 (если нет — 10 C0), первая принятая команда включения,
+     * пауза, затем стоп и возврат в 10 01 даже при отказе ЭБУ.
+     */
+    private fun runActuator(proc: ServiceProcedure): ServiceResult {
+        val lines = mutableListOf<String>()
+        var started: String? = null
+        try {
+            val ext = sendSafe("1003", 1500)
+            lines += trace("1003", ext)
+            if (!sessionAccepted(ext)) {
+                lines += trace("10C0", sendSafe("10C0", 1500))
+            }
+            for (cmd in proc.startCommands) {
+                val raw = sendSafe(cmd, 2000)
+                lines += trace(cmd, raw)
+                if (actuatorAccepted(cmd, raw)) {
+                    started = cmd
+                    break
+                }
+            }
+            if (started != null && proc.holdMs > 0) {
+                lines += "Удержание ${proc.holdMs} мс"
+                try {
+                    Thread.sleep(proc.holdMs)
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                }
+            }
+        } finally {
+            for (cmd in proc.stopCommands) {
+                lines += trace("стоп $cmd", sendSafe(cmd, 1500))
+            }
+            lines += trace("1001", sendSafe("1001", 1200))
+        }
+        val report = buildString {
+            if (started != null) {
+                appendLine("ЭБУ принял включение ($started). Слушайте щелчок или смотрите механизм.")
+            } else {
+                appendLine("ЭБУ не подтвердил включение (NO DATA или 7F). Механизм не удерживался.")
+            }
+            appendLine()
+            lines.forEach { appendLine(it) }
+            append(warnSuffix(proc))
+        }.trim()
+        return ServiceResult(started != null, proc.title, report, lines.joinToString(" | "))
+    }
+
+    private fun sendSafe(cmd: String, timeoutMs: Long): String =
+        try {
+            sendCommand(cmd, timeoutMs = timeoutMs)
+        } catch (e: Exception) {
+            "ERROR ${e.message}"
+        }
+
+    private fun trace(cmd: String, raw: String): String =
+        "$cmd → ${raw.replace("\n", " ").take(80).ifBlank { "(пусто)" }}"
+
+    private fun sessionAccepted(raw: String): Boolean {
+        val up = raw.uppercase().replace(" ", "")
+        return up.contains("50") && !up.contains("7F") && !up.contains("NODATA") && !up.contains("ERROR")
+    }
+
+    /** Положительный ответ: 48 (Mode 08), 6F (2F), 71 (31). Отказ 7F не считается включением. */
+    private fun actuatorAccepted(cmd: String, raw: String): Boolean {
+        val up = raw.uppercase().replace(" ", "")
+        if (up.isBlank() || up.contains("NODATA") || up.contains("ERROR") || up.contains("7F")) return false
+        val marker = when {
+            cmd.startsWith("08") -> "48"
+            cmd.startsWith("2F") -> "6F"
+            cmd.startsWith("31") -> "71"
+            cmd.startsWith("30") -> "70"
+            else -> return false
+        }
+        return up.contains(marker)
+    }
+
+    private fun runMode08(proc: ServiceProcedure, cmd: String): ServiceResult {
+        val raw = sendCommand(cmd, timeoutMs = 3000)
+        val up = raw.uppercase()
+        val ok = up.contains("48") && !up.contains("NODATA") && !up.contains("ERROR")
+        val report = buildString {
+            appendLine(if (ok) "Команда принята ($cmd)" else "ЭБУ не подтвердил ($cmd)")
+            appendLine("Ответ: ${raw.take(120)}")
+            append(warnSuffix(proc))
+        }.trim()
+        return ServiceResult(ok, proc.title, report, raw)
+    }
+
+    /**
+     * OEM/UDS best-effort: пробуем несколько команд, собираем ответы.
+     * На серийном ELM часто NO DATA — честно пишем в отчёт.
+     */
+    private fun runOemReset(proc: ServiceProcedure, commands: List<String>): ServiceResult {
+        val lines = mutableListOf<String>()
+        var anyOk = false
+        commands.forEach { cmd ->
+            val raw = sendCommand(cmd, timeoutMs = 2000)
+            val up = raw.uppercase().replace(" ", "")
+            val positive = when {
+                cmd.startsWith("14") -> up.contains("54")
+                cmd.startsWith("31") -> up.contains("71") || up.contains("7F31")
+                cmd.startsWith("2E") -> up.contains("6E") || up.contains("7F2E")
+                cmd == "04" -> up.contains("44")
+                else -> !up.contains("NODATA") && !up.contains("ERROR") && raw.isNotBlank()
+            }
+            if (positive && !up.contains("NODATA")) anyOk = true
+            lines += "$cmd → ${raw.take(80).ifBlank { "(пусто)" }}"
+        }
+        val report = buildString {
+            appendLine(if (anyOk) "Есть положительный ответ ЭБУ" else "ЭБУ не подтвердил OEM-команды")
+            appendLine("(типично для клона ELM / закрытого протокола ВАЗ)")
+            appendLine()
+            lines.forEach { appendLine(it) }
+            append(warnSuffix(proc))
+            if (proc.confirmText.isNotBlank()) {
+                appendLine()
+                appendLine("Дальше вручную:")
+                appendLine(proc.confirmText.substringAfter("?\n", "").ifBlank { proc.description })
+            }
+        }.trim()
+        return ServiceResult(anyOk, proc.title, report, lines.joinToString(" | "))
+    }
+
+    private fun warnSuffix(proc: ServiceProcedure): String =
+        if (proc.warning.isBlank()) "" else "\n\n⚠ ${proc.warning}"
+
     companion object {
         val PIDS: LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>> =
             LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>>().apply {
@@ -391,40 +792,98 @@ class ObdManager(var transport: ObdTransport) {
             }
     }
 
-    /** Чтение PID по определению (Mode 01 / Mode 22). */
+    /** Чтение PID по определению (Mode 01 / Mode 22 / Mode 21 slice). */
     fun readPid(def: PidDef, timeoutMs: Long = 1200): Double? {
         val hex = sendCommand(def.command, timeoutMs = timeoutMs).replace(" ", "").uppercase()
+        return decodePidHex(def, hex)
+    }
+
+    /**
+     * Пакетное чтение: одна TX на уникальную команду (важно для PSA 21CB8001 —
+     * много датчиков из одного кадра).
+     */
+    fun readPidsGrouped(defs: List<PidDef>, timeoutMs: Long = 2000): List<SensorReading> {
+        val byCmd = linkedMapOf<String, MutableList<PidDef>>()
+        defs.forEach { byCmd.getOrPut(it.command.uppercase()) { mutableListOf() }.add(it) }
+        val out = mutableListOf<SensorReading>()
+        byCmd.forEach { (cmd, group) ->
+            val hex = sendCommand(cmd, timeoutMs = timeoutMs).replace(" ", "").uppercase()
+            group.forEach { def ->
+                val v = decodePidHex(def, hex) ?: return@forEach
+                out += SensorReading(def, v)
+            }
+        }
+        return out
+    }
+
+    /** Подготовка шины под PSA OEM: ATH0 + ATAR + ATSH7DF, без ATCRA. */
+    fun preparePsaOemBus(): String {
+        val log = StringBuilder()
+        // ATH0 — индексы OEM считаются от начала кадра 61CB… без CAN/PCI
+        sendCommand("ATH0").also { log.append("ATH0:$it; ") }
+        sendCommand("ATAR").also { log.append("ATAR:$it; ") }
+        sendCommand("ATSH7DF").also { log.append("ATSH7DF:$it") }
+        DebugLog.i("PSA OEM bus: ATH0 + ATSH7DF (без ATCRA)")
+        return log.toString()
+    }
+
+    private fun decodePidHex(def: PidDef, hexRaw: String): Double? {
+        val hex = hexRaw.replace(" ", "").uppercase()
         if (hex.contains("NODATA") || hex.contains("UNABLETOCONNECT") ||
             hex.contains("STOPPED") || hex.contains("ERROR") || hex.contains("?")
         ) return null
 
-        val expect = when (def.decode) {
-            PidDef.Decode.MODE01 -> {
-                if (def.command.length < 4) return null
-                "41" + def.command.substring(2).uppercase()
+        when (def.decode) {
+            PidDef.Decode.MODE21 -> {
+                // 21xx → 61xx… / 22xxxx → 62xxxx…; индексы OEM от начала положительного ответа
+                val digits = hex.filter { it in '0'..'9' || it in 'A'..'F' }
+                val marker = PsaOemCatalog.positiveMarker(def.command)
+                val base = if (marker.isNotEmpty()) {
+                    digits.indexOf(marker).let { if (it >= 0) it else 0 }
+                } else 0
+                val frame = digits.substring(base)
+                if (def.hexEnd <= def.hexStart || def.hexEnd > frame.length) return null
+                val slice = frame.substring(def.hexStart, def.hexEnd)
+                val raw = slice.toIntOrNull(16) ?: return null
+                val bytes = mutableListOf<Int>()
+                var i = 0
+                while (i + 2 <= slice.length) {
+                    bytes += slice.substring(i, i + 2).toIntOrNull(16) ?: break
+                    i += 2
+                }
+                if (bytes.isEmpty()) bytes += raw and 0xFF
+                return def.formula(bytes) ?: (raw * def.scale + def.offset)
             }
-            PidDef.Decode.MODE22 -> {
-                if (!def.command.startsWith("22")) return null
-                "62" + def.command.substring(2).uppercase()
+            else -> {
+                val expect = when (def.decode) {
+                    PidDef.Decode.MODE01 -> {
+                        if (def.command.length < 4) return null
+                        "41" + def.command.substring(2).uppercase()
+                    }
+                    PidDef.Decode.MODE22 -> {
+                        if (!def.command.startsWith("22")) return null
+                        "62" + def.command.substring(2).uppercase()
+                    }
+                    PidDef.Decode.RAW -> ""
+                    PidDef.Decode.MODE21 -> "" // unreachable
+                }
+                val idx = if (expect.isEmpty()) 0 else hex.indexOf(expect)
+                if (idx < 0) return null
+                val start = idx + expect.length
+                val need = def.bytes.coerceAtLeast(1)
+                if (start + need * 2 > hex.length) return null
+                val bytes = mutableListOf<Int>()
+                var i = start
+                while (i + 2 <= hex.length && bytes.size < need) {
+                    val pair = hex.substring(i, i + 2)
+                    val v = pair.toIntOrNull(16) ?: break
+                    bytes.add(v)
+                    i += 2
+                }
+                if (bytes.size < need) return null
+                return def.formula(bytes)
             }
-            PidDef.Decode.RAW -> ""
         }
-
-        val idx = if (expect.isEmpty()) 0 else hex.indexOf(expect)
-        if (idx < 0) return null
-        val start = idx + expect.length
-        val need = def.bytes.coerceAtLeast(1)
-        if (start + need * 2 > hex.length) return null
-        val bytes = mutableListOf<Int>()
-        var i = start
-        while (i + 2 <= hex.length && bytes.size < need) {
-            val pair = hex.substring(i, i + 2)
-            val v = pair.toIntOrNull(16) ?: break
-            bytes.add(v)
-            i += 2
-        }
-        if (bytes.size < need) return null
-        return def.formula(bytes)
     }
 
     /** Старый API: по строке команды Mode 01. */
@@ -496,7 +955,19 @@ class ObdManager(var transport: ObdTransport) {
             }
         }
 
-        effectivePids().forEach { candidates.add(it) }
+        effectivePids().forEach { def ->
+            // identity Mode 22 (F187/F190/…) не гоняем в сканe — на клонах дают лавину NODATA
+            val cmd = def.command.uppercase()
+            if (def.decode == PidDef.Decode.MODE22 && cmd.startsWith("22F1")) {
+                DebugLog.d("scan skip identity $cmd")
+                return@forEach
+            }
+            if (def.decode == PidDef.Decode.MODE22 && !profileCanFilter) {
+                DebugLog.d("scan skip Mode22 $cmd (UDS/CRA не подтверждён)")
+                return@forEach
+            }
+            candidates.add(def)
+        }
 
         val found = mutableListOf<SensorReading>()
         candidates.forEach { def ->

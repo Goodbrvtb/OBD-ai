@@ -1,0 +1,1261 @@
+FAP OEM PID dump (decrypted)
+Key AU=DFBFCA05C18324A1 IV=0 DES/CBC + nested algo
+
+=== at.Q decrypted ===
+Q[0] NI6PbgzdJOk= => 21CA
+Q[1] mzxfLZ2ESdg= => 21CB
+Q[2] iGk78gBf/P0= => 21CD
+Q[3] sG6ja+CI6pQ= => 21FE
+Q[4] UQQwha9RVSg= => 21C8
+Q[5] 73aD6qAwcHI= => 21C3
+Q[6] bl2PrPeg9ac= => 21C5
+Q[7] 68XhE8khSOk= => 21C9
+Q[8] 5OLJt+bEdxc= => 21CC
+Q[9] hnJqUypMfxI= => 219B
+Q[10] nubn5bVG2fk= => 21C6
+Q[11] ypuTF9IYT9C63dPjFcWAbA== => 17FF00
+Q[12] +VdNSgbXBq8= => 21C4
+Q[13] xMUbQCreOgY= => 21C7
+Q[14] mOqFVFa9wyU= => 2199
+Q[15] +2O0VErqhTI= => 219A
+Q[16] 8HzRshabyJU= => 21C0
+Q[17] K0+dVeuO63g= => 21FF
+Q[18] vo7f6a2nt7YIzmo5pes+kw== => 21D100
+Q[19] 4vcGiiljf3A= => 21D1
+Q[20] dHalrTNZHdg= => 21C1
+Q[21] mnjVkHInbNw= => 21C2
+Q[22] DYtXjUxg/iU= => R21C0
+Q[23] 533xKlCBJM8= => R21C1
+Q[24] NUORbYog14iOrsvv+rwpGg== => R222401
+Q[25] sEZQ94blhfgm1BzbtUrcJA== => R222300
+Q[26] ppQ6P7smiP3jbq4mP/hdVA== => R190209
+Q[27] ileDNyoMRz6dfjXLst1GnQ== => R22D400
+Q[28] 7Kkb0NV+ENQ7gPiYw2WgFQ== => R22D415
+Q[29] 1AiSthNPkVuJ+F0oApftLg== => R22D445
+Q[30] w/bFSP2xDs10F+9w9yRzKQ== => R22D446
+Q[31] ZehygHi+2zbVMHp/24Vrfw== => R22D447
+Q[32] qeb/pCQJbOZ/dd9Ap/1DSg== => R22D563
+Q[33] mbbYzVcg7N3lz3hk57SuVQ== => R22D42A
+Q[34] 02D6W06qdw8L0evFgbZYJQ== => R22D41F
+Q[35] l/rVMBo5JQKF8MKTP6+hoQ== => R22D545
+Q[36] 3WVlWCh9ZovF5ANm/utj9w== => R22D546
+Q[37] n/b+pvxxXJmqvailmCNsuA== => R22D547
+Q[38] ncf7I0w+SYwGriSHTdf3qQ== => R22D548
+Q[39] t6ntXpecrfvcT5m5lqk9fw== => R22D549
+Q[40] 1iE09uk2WZ+Ao3cT+/Crpg== => R22D465
+Q[41] F38ap48odp9VpJKpVG2nmw== => R22D488
+Q[42] xjfyX0JwN9tAoSZbveo8jA== => R22D48D
+Q[43] CX0Gmqt3yenGpMA1+udaRQ== => R22D47E
+Q[44] NdCnXsFhZfyPQMEDpdcNZQ== => R22D47B
+Q[45] 2HVGOV/StQDuhec3TOmsvQ== => R22D4EA
+Q[46] tDMDVTr7C6DA3ra0NGmgsQ== => R22D460
+Q[47] e9hPLx/uFbhqFctZCr7ixw== => R22D459
+Q[48] lfdFx9F5tmsL9HlLDVNDbQ== => R22D510
+Q[49] qcJXFMeL8Cf6KKZcOaNiIQ== => R22D509
+Q[50] lsmKjoVWbtJvQ0GbChjhEg== => R22D414
+Q[51] 7ci86SrLX89CTJTdW361VA== => R22D54E
+Q[52] Se1JCo5hOuc3ecEAFdWNtg== => R22D47F
+Q[53] lwxcaWI9nzgOa8Nq7HadnQ== => R22D521
+Q[54] HlfCGDOJWJbPmaggUTSg2g== => R22D526
+Q[55] lwxcaWI9nzgS9rRkykaaAw== => R22D527
+Q[56] Kdez/SNAhaP3R3vIwz/qYg== => R22D52F
+Q[57] NuJ82TMEHkJ1gPwwEMnV7A== => R22D57F
+Q[58] 4TEZHjd4dVRWKWUT9zzc4g== => R22D55A
+Q[59] aimvyCPKVFKGc3WrnAP/+g== => R22D57E
+Q[60] 1PWaTg+7aBhINiZgVcdEUA== => R22D519
+Q[61] cKEfaIHYAn0DrkwWgL6c1w== => R22D525
+Q[62] fgd+q5UodQ8xKkh7pMQymQ== => R22D531
+Q[63] Ok4ka9Qqf7pAJ3iTzqW03w== => R22D530
+Q[64] hEhrSIho/LuEbrLRe/bstw== => R22D520
+Q[65] BFYuINMV7alXvq7E28qUBw== => R22D52E
+Q[66] lvYHUi8jGVho6NqYIWM0kw== => R22D711
+Q[67] Rjugb6sFdsLhzmFwtDU0uA== => R22D4A5
+Q[68] HJcPtnGi9cox9cwAzfbzag== => R22D714
+Q[69] 9qMa7p+at/bjyT5iPL+WWQ== => R22D78A
+Q[70] c7iDDcf6uWgA8CITwq0yTg== => R22D429
+Q[71] KVsftW1FGyZ4vuneAP3JIA== => R22D47D
+Q[72] fB9+/KdlUxHcon+r2Uy3SQ== => R22D51F
+Q[73] LCQZN9MzqqFf57NfSPdasg== => R22D523
+Q[74] XZSTUkx92rQNTLaIdicnpw== => R22D402
+Q[75] I9CdyZ81qMvdPoXbNM0CqQ== => R22D4E7
+Q[76] UCjpLj4sgrpXlfsUj+fOCA== => R22D466
+Q[77] sZ4M7iP59ETZNVlzKon50Q== => R22D463
+Q[78] i4cm3kK7xFKV4Q1uPyDdEQ== => R22D56E
+Q[79] A9U87RO1oelLB7kUh8NZ0A== => R22D409
+Q[80] e+w8mXPK/n3pIKO7ttqJxQ== => R22D421
+Q[81] La0yPJotejPl9oELS30r8g== => R22D42D
+Q[82] I1hyyv+HRMtNFStzW1Plwg== => R22D42E
+Q[83] Jylho+SXOHi1oP+qRPjwZA== => R22D496
+Q[84] 9FRE/TRXJZL10UZZPkKZFQ== => R22D467
+Q[85] 1DSKNRQwPj17VRHVZc8r4A== => R22D721
+Q[86] YcYwrV5fsS/CYlpK8vmLPQ== => R22D720
+Q[87] S2IMjmD8J5kmGr1SpZlu0g== => R22D722
+Q[88] eJ7R0yjkCzTyGmwWL/wF6w== => R190226
+Q[89] 5KHmWYatmK8= => R21C3
+Q[90] MV8CTiYwIwQ= => R21C8
+Q[91] HUajovYg9RM= => R21C4
+Q[92] Ob5jB1E8lDw= => R21C5
+Q[93] is0+Xn8lyuk= => R21C6
+Q[94] FYKQU26I9go= => R21C7
+Q[95] VrQEMhJJadCgyCEN7VhLtg== => R22D4EF
+Q[96] OsXMnGaNs3xxovEfo4+fnA== => R22D56C
+Q[97] 1rU4VamUgyF5M1TdKY03FQ== => R22D529
+Q[98] uK7twFKIPeH5Woxj3pC8xA== => R22D404
+Q[99] 9IbG2S+jmoZC/nNgcB5+lg== => R22D4D5
+Q[100] 0h0QBRW0O2+HyfyFmZZXJQ== => R22D4AB
+Q[101] 1t9uBcoQ3OegZHUrB6EVDw== => R22D4D3
+Q[102] SFFKG1lYujrnWmitnz9WSg== => R22D4A6
+Q[103] CjjKh2lBneS3eP1YNln32w== => R22D4CB
+Q[104] WO9t2dYuVMAQSe3JP5olMA== => R22D4CC
+Q[105] JjbAfTHAaSKSUZ109sZH3g== => R22D4CD
+Q[106] bkk+3NYqiQCqC941UdwmVg== => R22D4CE
+Q[107] LNpWkFCucGLZPH9K9v6UhQ== => R22D618
+Q[108] 5rhPF5lf0DPy5TgXLVzF9Q== => R22D40A
+Q[109] TKn9HF6TOXt9ZXXZObH2TQ== => R22D60A
+Q[110] yArhKr0RjOP/n8QCWbfpIQ== => R22D60B
+Q[111] iIek5X1WgkUi7GM9gzoDzw== => R22D60C
+Q[112] Rw+zjI3p8DMdJGS0pm/f6w== => R22D60D
+Q[113] me0PycIBKMWU8IgQ8OTL4g== => R22D604
+Q[114] R3Xlqtti/5IZi2+hQ4gtXA== => R22D605
+Q[115] oUIpsiIU9LY2bTeUk92utg== => R22D606
+Q[116] gqNRQQR9QTSIi5eJE2hfcQ== => R22D607
+Q[117] yffQO3HE2Gyrt41nH8yxvw== => R22D411
+Q[118] KHU4SGr1aGEmgJKlZf+/hA== => R22D48E
+Q[119] MU5FSGtO9n9BNiJdxZKghg== => R22D4D9
+Q[120] NKxLyHmDJbfdqXPudBdkdQ== => R22D489
+Q[121] dXB7Tg47HaKpUs12QFK0AA== => R22D4DA
+Q[122] 9EG17gGmy0CXnPEdeQaIYw== => R22D612
+Q[123] ylYhOpCWGtdbfH5vdwKxjg== => R22D611
+Q[124] zVeo8fcbA72c9DJJeemC9A== => R22D61D
+Q[125] rfE5OQ9DaT5oYQRrTUGP9w== => R22D61B
+Q[126] l7Ci0DvD3ctbcYZDZRaipA== => R22D619
+Q[127] BN0zKgsMIhhdmhcneuTBhg== => R22D603
+Q[128] bqxm4cCpXBWwfpsf8vF+Jw== => R22D602
+Q[129] 5FsrDjxKkOdHSyg+fWQahQ== => R22D61C
+Q[130] 8SkbMLA/B+OoTefvJwP3Tg== => R22D648
+Q[131] KyawqzZFOk4hHRjtGRl9WA== => R22D649
+
+=== PID rows (1087) ===
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=62..48 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21C9       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=Turbopress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21C9       name=AccelPedalPos          unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=double/progress | Accelerator pedal
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=100 off=0 ui=integer/text | Deposits in FAP
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=27 cmd=21CB       name=FAPlife                unit=km       bits=74..60 scale=5.0 max=100000 off=0 ui=integer/text | FAP distance travelled
+at       type=1 cmd=21CA       name=AirFlowInstr           unit=mg/imp   bits=78..61 scale=5.0 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=82..64 scale=5.0 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=115 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=70 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=70 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21C9       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CA       name=EGRbypassInstr         unit=%        bits=54..42 scale=5.0 max=70 off=0 ui=integer/icontext | EGR bypass pos. need
+at       type=1 cmd=21CA       name=EGRbypassPos           unit=%        bits=56..43 scale=5.0 max=70 off=0 ui=integer/icontext | EGR bypass pos.
+at       type=1 cmd=21CA       name=TurboOCR               unit=%        bits=74..57 scale=5.0 max=70 off=0 ui=integer/icontext | Turbo open cycle ratio
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=1600 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=1 cmd=21C9       name=Inj1Time               unit=ms       bits=70..55 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.1 injection time
+at       type=1 cmd=21C9       name=Inj2Time               unit=ms       bits=82..64 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.2 injection time
+at       type=1 cmd=21C9       name=Inj3Time               unit=ms       bits=74..58 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.3 injection time
+at       type=1 cmd=21C9       name=Inj4Time               unit=ms       bits=78..61 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.4 injection time
+at       type=1 cmd=21CB       name=O2mixture              unit=         bits=14..13 scale=0.005 max=36 off=0 ui=double/icontext | Mixture calculated by O2 sensor
+at       type=1 cmd=21CB       name=O2heating              unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/icontext | Heating of the O2 sensor
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/icontext | Injected flow
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=61..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=1 cmd=21C9       name=INJ                    unit=         bits=69..52 scale=5.0 max=1 off=0 ui=integer/indicator | InjCorr
+at       type=1 cmd=21CC       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C9       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=Turbopress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21C9       name=AccelPedalPos          unit=%        bits=12..10 scale=1.95 max=100 off=0 ui=double/progress | Accelerator pedal
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=100 off=0 ui=integer/text | Deposits in FAP
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=27 cmd=21CB       name=FAPlife                unit=km       bits=74..60 scale=5.0 max=100000 off=0 ui=integer/text | FAP distance travelled
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=1600 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=50..39 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C9       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=115 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=70 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=70 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21CA       name=AirFlowInstr           unit=mg/imp   bits=78..61 scale=5.0 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=82..64 scale=5.0 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=1 cmd=21C9       name=Inj1Time               unit=ms       bits=58..45 scale=5.0 max=100 off=0 ui=integer/icontext | Cyl.1 injection time
+at       type=1 cmd=21C9       name=Inj2Time               unit=ms       bits=64..49 scale=5.0 max=100 off=0 ui=integer/icontext | Cyl.2 injection time
+at       type=1 cmd=21C9       name=Inj3Time               unit=ms       bits=60..46 scale=5.0 max=100 off=0 ui=integer/icontext | Cyl.3 injection time
+at       type=1 cmd=21C9       name=Inj4Time               unit=ms       bits=62..48 scale=5.0 max=100 off=0 ui=integer/icontext | Cyl.4 injection time
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/icontext | Injected flow
+at       type=2 cmd=21CD       name=OilTemp                unit=℃        bits=30..24 scale=5.0 max=300 off=-50 ui=integer/temp | Oil temperature
+at       type=1 cmd=21CD       name=OIL                    unit=         bits=28..22 scale=5.0 max=1 off=0 ui=integer/indicator | Oil
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=61..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=1 cmd=21C9       name=INJ                    unit=         bits=56..43 scale=5.0 max=1 off=0 ui=integer/indicator | InjCorr
+at       type=1 cmd=21CC       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=50..39 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CC       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=115 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=70 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=70 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=84..66 scale=5.0 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=6 cmd=21CA       name=ExternalTemp           unit=℃        bits=70..54 scale=5.0 max=40 off=-50 ui=integer/temp | External temperature
+at       type=1 cmd=21C9       name=Inj.1FlowCorr          unit=mg/imp   bits=38..30 scale=5.0 max=5 off=-50 ui=integer/icontext | Injector1 flow correction
+at       type=1 cmd=21C9       name=Inj.2FlowCorr          unit=mg/imp   bits=40..31 scale=5.0 max=5 off=-50 ui=integer/icontext | Injector2 flow correction
+at       type=1 cmd=21C9       name=Inj.3FlowCorr          unit=mg/imp   bits=42..33 scale=5.0 max=5 off=-50 ui=integer/icontext | Injector3 flow correction
+at       type=1 cmd=21C9       name=Inj.4FlowCorr          unit=mg/imp   bits=44..34 scale=5.0 max=5 off=-50 ui=integer/icontext | Injector4 flow correction
+at       type=1 cmd=21CB       name=O2mixture              unit=         bits=14..13 scale=0.005 max=36 off=0 ui=double/icontext | Mixture calculated by O2 sensor
+at       type=1 cmd=21CB       name=O2heating              unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/icontext | Heating of the O2 sensor
+at       type=1 cmd=21C9       name=Revs                   unit=rpm      bits=6..7 scale=0.625 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=Turbopress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=1100 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=100 off=0 ui=integer/text | Deposits in FAP
+at       type=27 cmd=21CB       name=FAP life               unit=km       bits=74..60 scale=5.0 max=100000 off=0 ui=integer/text | FAP distance travelled
+at       type=1 cmd=21CC       name=AccelPedalPos          unit=%        bits=22..18 scale=5.0 max=100 off=0 ui=integer/progress | Accelerator pedal
+at       type=1 cmd=21CD       name=OIL                    unit=         bits=29..22 scale=5.0 max=1 off=0 ui=integer/indicator | Oil
+at       type=1 cmd=21CC       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=61..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=2 cmd=21CD       name=OilTemp                unit=℃        bits=30..24 scale=5.0 max=200 off=-50 ui=integer/temp | Oil temperature
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..6 scale=160.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C0       name=TurboInstr             unit=mbar     bits=20..16 scale=106.5 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=5 cmd=21C6       name=Coolant                unit=℃        bits=14..12 scale=5.0 max=110 off=-40 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=8..7 scale=0.565 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.961 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21C3       name=AirCPress              unit=bar      bits=50..39 scale=0.608 max=15 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C6       name=FuelTemp               unit=℃        bits=18..15 scale=5.0 max=60 off=-40 ui=integer/temp | Fuel temperature
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=42..33 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=47..36 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21C6       name=AirFlowSensor          unit=℃        bits=16..13 scale=5.0 max=60 off=-40 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21C0       name=AirManifold            unit=℃        bits=22..18 scale=5.0 max=60 off=-40 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21CA       name=FAPpressure            unit=mbar     bits=18..15 scale=106.55 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CA       name=FAPtemp                unit=℃        bits=16..13 scale=20.08 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21C6       name=AccelPedalPos          unit=%        bits=22..18 scale=1.961 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21C8       name=InjFlow                unit=mg/imp   bits=12..10 scale=5.14 max=100 off=0 ui=double/text | Injected flow
+at       type=1 cmd=21C8       name=Inj.1FlowCorr          unit=%        bits=30..24 scale=3.9 max=130 off=0 ui=double/icontext | Injector1 flow correction
+at       type=1 cmd=21C8       name=Inj.2FlowCorr          unit=%        bits=28..22 scale=3.9 max=130 off=0 ui=double/icontext | Injector2 flow correction
+at       type=1 cmd=21C8       name=PreInjAdv              unit=°        bits=18..15 scale=7.06 max=50 off=-120 ui=double/text | Pre-injection advance
+at       type=1 cmd=21C8       name=MainInjAdv             unit=°        bits=20..16 scale=7.06 max=50 off=-120 ui=double/text | Main injection advance
+at       type=1 cmd=21CC       name=FuelPress              unit=bar      bits=16..13 scale=39.2 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21CC       name=FuelPressInstr         unit=bar      bits=14..12 scale=39.2 max=1600 off=0 ui=integer/icontext | Fuel pressure instruction
+at       type=1 cmd=21CC       name=AirFlow                unit=mg/imp   bits=20..16 scale=27.25 max=300 off=0 ui=integer/text | Measured air flow
+at       type=1 cmd=21C8       name=EGRthrottleValve       unit=%        bits=44..34 scale=2.0 max=100 off=0 ui=integer/temp | EGR throttle valve open
+at       type=1 cmd=21C3       name=EGRposInstr            unit=%        bits=36..28 scale=1.96 max=70 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21C3       name=EGRpos                 unit=%        bits=38..30 scale=3.92 max=70 off=-100 ui=integer/icontext | EGR position
+at       type=1 cmd=21C3       name=TurboValve             unit=%        bits=62..48 scale=3.92 max=100 off=-100 ui=integer/temp | Turbo valve open
+at       type=1 cmd=21C3       name=TurboValveInstr        unit=%        bits=60..46 scale=1.96 max=100 off=0 ui=integer/temp | Turbo valve instruction
+at       type=10 cmd=21C6       name=AtmosphPress           unit=mbar     bits=20..16 scale=106.5 max=1200 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21FF       name=BR                     unit=         bits=29..22 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=28 cmd=21CA       name=FAPAdditiveTotal       unit=g        bits=22..18 scale=20.08 max=120 off=0 ui=integer/text | Total FAP additive
+at       type=28 cmd=21D1       name=FAPAdditiveInjected    unit=g        bits=126..99 scale=0.005 max=120 off=0 ui=integer/text | Total FAP additive injected
+at       type=10 cmd=21CA       name=LastRegen              unit=km       bits=42..33 scale=128.5 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=2 cmd=21CA       name=FAPsoot                unit=%        bits=74..57 scale=3.9065 max=100 off=0 ui=double/text | FAP soot
+at       type=29 cmd=21CA       name=FAPcinder              unit=%        bits=10..9 scale=1.961 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=1 cmd=21CA       name=REGEN                  unit=         bits=13..10 scale=5.0 max=3 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21CA       name=EQUIP                  unit=         bits=25..19 scale=5.0 max=1 off=0 ui=integer/indicator | EQUIP
+at       type=30 cmd=21CA       name=FAPlifeLeft            unit=km       bits=80..63 scale=22.8885 max=200000 off=0 ui=integer/text | FAP life left
+at       type=10 cmd=21CA       name=Avg5regen              unit=km       bits=84..64 scale=98.05 max=700 off=0 ui=integer/text | Last 5 regenerations average
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C4       name=Revs                   unit=rpm      bits=6..6 scale=160.65 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C0       name=TurboInstr             unit=mbar     bits=12..10 scale=58.8235 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21C0       name=TurboPress             unit=mbar     bits=14..12 scale=58.8235 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CA       name=FAPtemp                unit=℃        bits=10..9 scale=17.647 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21CA       name=FAPpressure            unit=mbar     bits=12..10 scale=19.608 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=5 cmd=21C5       name=Coolant                unit=℃        bits=8..7 scale=5.0 max=110 off=-40 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21C5       name=Battery                unit=V        bits=22..18 scale=0.502 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21C5       name=AirCPress              unit=bar      bits=20..16 scale=0.625 max=15 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=12..10 scale=1.961 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=25..19 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=5 cmd=21C8       name=FuelTemp               unit=℃        bits=28..22 scale=5.0 max=60 off=-40 ui=integer/temp | Fuel temperature
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=8..7 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=2 cmd=21CA       name=FAPsoot                unit=%        bits=6..6 scale=1.961 max=100 off=0 ui=double/text | FAP soot
+at       type=10 cmd=21CA       name=LastRegen              unit=km       bits=30..24 scale=128.5 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=1 cmd=21C7       name=AirFlow                unit=mg/imp   bits=8..7 scale=29.412 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=1 cmd=21C7       name=AirFlowInstr           unit=mg/imp   bits=6..6 scale=19.608 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=1 cmd=21CA       name=AirFlowKgh             unit=kg/h     bits=22..18 scale=19.608 max=500 off=0 ui=integer/text | Measured air flow
+at       type=29 cmd=21CA       name=FAPdeposits            unit=g        bits=48..37 scale=19.6 max=200 off=0 ui=integer/text | Deposits in FAP
+at       type=28 cmd=21D100     name=FAPAdditiveRemain      unit=mL       bits=16..15 scale=5.0 max=2000 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=1 cmd=21C8       name=FuelPress              unit=bar      bits=12..10 scale=39.2155 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C8       name=FuelPressInstr         unit=bar      bits=10..9 scale=39.2155 max=1600 off=0 ui=integer/icontext | Fuel pressure instruction
+at       type=1 cmd=21C8       name=InjFlow                unit=mg/imp   bits=18..15 scale=1.961 max=100 off=0 ui=double/text | Injected flow
+at       type=1 cmd=21C8       name=Inj.1FlowCorr          unit=mg/imp   bits=20..16 scale=0.2355 max=5 off=-6 ui=double/icontext | Injector1 flow correction
+at       type=1 cmd=21C8       name=Inj.3FlowCorr          unit=mg/imp   bits=22..18 scale=0.2355 max=5 off=-6 ui=double/icontext | Injector3 flow correction
+at       type=1 cmd=21C8       name=Inj.4FlowCorr          unit=mg/imp   bits=24..19 scale=0.2355 max=5 off=-6 ui=double/icontext | Injector4 flow correction
+at       type=2 cmd=21C7       name=AirFlowSensor          unit=℃        bits=10..9 scale=5.0 max=60 off=-40 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21C7       name=AirManifold            unit=℃        bits=12..10 scale=5.0 max=60 off=-40 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C7       name=EGRposInstr            unit=%        bits=38..30 scale=1.96 max=70 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21C7       name=EGRpos                 unit=%        bits=24..19 scale=1.961 max=70 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21C0       name=WastegateValve         unit=%        bits=16..13 scale=1.961 max=90 off=0 ui=integer/icontext | WastegateValve
+at       type=1 cmd=21C7       name=AirMixerInstr          unit=%        bits=16..13 scale=1.96 max=90 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21C7       name=AirMixer               unit=%        bits=18..15 scale=1.961 max=90 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21C0       name=Turbo2ValveInstr       unit=%        bits=36..28 scale=1.961 max=90 off=0 ui=integer/icontext | Turbo2ValveInstr
+at       type=1 cmd=21C0       name=Turbo2Valve            unit=%        bits=20..16 scale=1.961 max=90 off=0 ui=integer/icontext | Turbo2Valve
+at       type=1 cmd=21C0       name=CompressorValve        unit=%        bits=22..18 scale=1.961 max=90 off=0 ui=integer/icontext | CompressorValve
+at       type=1 cmd=21C0       name=TurboRecirculValve     unit=%        bits=24..19 scale=1.961 max=90 off=0 ui=integer/icontext | TurboRecirculValve
+at       type=10 cmd=21C0       name=AtmosphPress           unit=mbar     bits=10..9 scale=58.8235 max=1200 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21C4       name=AccelPedalPos          unit=%        bits=18..15 scale=1.961 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21C4       name=BR                     unit=         bits=11..9 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21C4       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=2 cmd=21CC       name=OilTemp                unit=℃        bits=10..9 scale=5.0 max=200 off=-40 ui=integer/temp | Oil temperature
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C8       name=Revs                   unit=rpm      bits=6..6 scale=160.6275 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C8       name=TurboInstr             unit=mbar     bits=36..28 scale=58.8235 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=FAPtemp                unit=℃        bits=16..13 scale=17.647 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21CA       name=FAPpressure            unit=mbar     bits=18..15 scale=19.608 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=5 cmd=21C5       name=Coolant                unit=℃        bits=12..10 scale=4.9805 max=110 off=-40 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21C7       name=Battery                unit=V        bits=8..7 scale=0.502 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21C4       name=AirCPress              unit=bar      bits=50..39 scale=0.6275 max=15 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.961 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=5 cmd=21C4       name=FuelTemp               unit=℃        bits=48..37 scale=4.9805 max=60 off=-40 ui=integer/temp | Fuel temperature
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=47..36 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=42..33 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=2 cmd=21CA       name=FAPsoot                unit=%        bits=22..18 scale=1.961 max=100 off=0 ui=double/text | FAP soot load
+at       type=10 cmd=21CA       name=Avg5regen              unit=km       bits=36..28 scale=128.405 max=700 off=0 ui=integer/text | Last 5 regenerations average
+at       type=10 cmd=21CA       name=LastRegen              unit=km       bits=38..30 scale=128.405 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=1 cmd=21C7       name=AirFlow                unit=kg/h     bits=22..18 scale=19.608 max=500 off=0 ui=integer/text | Measured air flow
+at       type=29 cmd=21D1       name=FAPdeposits            unit=g        bits=8..12 scale=0.05 max=200 off=0 ui=integer/text | Deposits in FAP
+at       type=28 cmd=21D1       name=FAPAdditiveRemain      unit=mL       bits=16..15 scale=5.0 max=3000 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=1 cmd=21C8       name=FuelPress              unit=bar      bits=8..7 scale=39.2155 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C8       name=FuelPressInstr         unit=bar      bits=38..30 scale=39.2155 max=1600 off=0 ui=integer/icontext | Fuel pressure instruction
+at       type=1 cmd=21C8       name=InjFlow                unit=mg/imp   bits=12..10 scale=1.961 max=100 off=0 ui=double/text | Injected flow
+at       type=10 cmd=21C4       name=AtmosphPress           unit=mbar     bits=30..24 scale=58.8235 max=1200 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21C8       name=Inj.2FlowCorr          unit=mg/imp   bits=28..22 scale=0.2355 max=5 off=-6 ui=double/icontext | Injector2 flow correction
+at       type=1 cmd=21C8       name=Inj.3FlowCorr          unit=mg/imp   bits=30..24 scale=0.2355 max=5 off=-6 ui=double/icontext | Injector3 flow correction
+at       type=1 cmd=21C8       name=PreInjAdv              unit=°        bits=18..15 scale=7.059 max=50 off=-180 ui=double/text | Pre-injection advance
+at       type=1 cmd=21C8       name=MainInjAdv             unit=°        bits=20..16 scale=7.059 max=50 off=-180 ui=double/text | Main injection advance
+at       type=1 cmd=21C8       name=TurboValve             unit=%        bits=40..31 scale=1.961 max=100 off=0 ui=integer/temp | Turbo valve open
+at       type=1 cmd=21C4       name=TurboPosInstr          unit=%        bits=22..18 scale=1.961 max=100 off=0 ui=integer/temp | Turbo pos. instruction
+at       type=1 cmd=21C4       name=TurboPos               unit=%        bits=18..15 scale=1.961 max=100 off=0 ui=integer/temp | Turbo pos. copy
+at       type=2 cmd=21C4       name=AirManifold            unit=℃        bits=24..19 scale=4.9805 max=60 off=-40 ui=integer/temp | Air manifold temperature
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=20..16 scale=4.9805 max=60 off=-40 ui=integer/temp | Air flow sensor
+at       type=1 cmd=21C7       name=EGRposInstr            unit=%        bits=12..10 scale=1.961 max=70 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21C4       name=CL                     unit=         bits=44..34 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21C8       name=AccelPedalPos          unit=%        bits=10..9 scale=1.961 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C1       name=Revs                   unit=rpm      bits=6..7 scale=0.622568 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C5       name=TurboInstr             unit=mbar     bits=12..10 scale=58.82355 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21C5       name=TurboPress             unit=mbar     bits=14..12 scale=58.82355 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21C6       name=FAPpressure            unit=mbar     bits=16..15 scale=0.15259 max=150 off=-1000 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21C6       name=FAPtemp                unit=℃        bits=12..12 scale=0.077821 max=600 off=-20 ui=integer/progress | FAP temperature
+at       type=5 cmd=21C2       name=Coolant                unit=℃        bits=8..7 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=3 cmd=21C2       name=Battery                unit=V        bits=42..33 scale=0.502 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21C2       name=AirCPress              unit=bar      bits=40..31 scale=0.784314 max=15 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C2       name=FanSpeed               unit=%        bits=18..15 scale=1.961 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=1 cmd=21C1       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21C1       name=Gear                   unit=         bits=30..24 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21C6       name=FAPsoot                unit=%        bits=6..6 scale=5.882355 max=100 off=0 ui=double/text | FAP soot load
+at       type=29 cmd=21C6       name=FAPcinder              unit=%        bits=88..67 scale=1.960785 max=100 off=0 ui=integer/text | Cinder count in FAP
+at       type=10 cmd=21C6       name=Avg5regen              unit=km       bits=38..31 scale=5.0 max=700 off=0 ui=integer/text | Last 5 regenerations average
+at       type=10 cmd=21C6       name=LastRegen              unit=km       bits=34..28 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=28 cmd=21C6       name=FAPAdditiveRemain      unit=mL       bits=66..52 scale=0.381476 max=3000 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21C6       name=FAPAdditiveVol         unit=mL       bits=82..64 scale=0.381476 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=30 cmd=21C6       name=FAPlifeLeft            unit=km       bits=98..79 scale=5.0 max=200000 off=0 ui=integer/text | FAP life left
+at       type=1 cmd=21C6       name=AirFlowVol             unit=l/h      bits=22..19 scale=0.228885 max=1000 off=0 ui=integer/icontext | Measured air flow volume
+at       type=1 cmd=21C3       name=FuelPressInstr         unit=bar      bits=10..10 scale=0.190738 max=1600 off=0 ui=integer/icontext | Fuel pressure instruction
+at       type=1 cmd=21C3       name=FuelPress              unit=bar      bits=14..13 scale=0.190738 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C3       name=FuelFlowReg            unit=%        bits=20..16 scale=1.960785 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21C3       name=InjFlow                unit=mg/imp   bits=22..19 scale=0.019455 max=100 off=0 ui=double/icontext | Injected flow
+at       type=1 cmd=21C3       name=Inj.3FlowCorr          unit=ms       bits=28..22 scale=19.60785 max=500 off=-500 ui=integer/icontext | Injector3 flow correction
+at       type=1 cmd=21C3       name=Inj.4FlowCorr          unit=ms       bits=30..24 scale=19.60785 max=500 off=-500 ui=integer/icontext | Injector4 flow correction
+at       type=1 cmd=21C8       name=PreInjAdv              unit=°        bits=38..30 scale=7.0588 max=50 off=-180 ui=integer/text | Pre-injection advance
+at       type=1 cmd=21C8       name=MainInjTime            unit=ms       bits=54..43 scale=1.1444 max=1000 off=0 ui=double/text | Main inj. duration
+at       type=1 cmd=21C4       name=AirFlow                unit=mg/imp   bits=8..7 scale=58.82355 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=1 cmd=21C4       name=AirFlowInstr           unit=mg/imp   bits=6..6 scale=58.82355 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=2 cmd=21C4       name=AirFlowSensor          unit=℃        bits=12..10 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21C4       name=AirManifold            unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C5       name=TurboValve             unit=%        bits=20..16 scale=1.960785 max=100 off=0 ui=integer/temp | Turbo valve open
+at       type=1 cmd=21C5       name=TurboValveInstr        unit=%        bits=16..13 scale=1.960785 max=100 off=0 ui=integer/temp | Turbo valve instruction
+at       type=10 cmd=21C5       name=AtmosphPress           unit=mbar     bits=10..9 scale=58.82355 max=1200 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21C1       name=BR                     unit=         bits=12..10 scale=5.0 max=3 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21C1       name=CL                     unit=         bits=16..13 scale=5.0 max=3 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21C3       name=INJ                    unit=         bits=40..31 scale=5.0 max=1 off=0 ui=integer/indicator | InjCorr
+at       type=1 cmd=21C6       name=REGEN                  unit=         bits=9..7 scale=5.0 max=1 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21C6       name=EQUIP                  unit=         bits=21..16 scale=5.0 max=1 off=0 ui=integer/indicator | EQUIP
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C9       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=TurboPress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=62..48 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21CC       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=400 off=0 ui=integer/text | Deposits in FAP
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/text | Injected flow
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21C9       name=InjCntrlV              unit=V        bits=64..49 scale=5.0 max=250 off=0 ui=integer/text | Injector control voltage
+at       type=1 cmd=21C9       name=INJ                    unit=         bits=68..52 scale=5.0 max=1 off=0 ui=integer/indicator | InjCorr
+at       type=1 cmd=21C9       name=Inj.1FlowCorr          unit=%        bits=38..31 scale=0.01526 max=100 off=-100 ui=double/icontext | Injector1 flow correction
+at       type=1 cmd=21C9       name=Inj.2FlowCorr          unit=%        bits=42..34 scale=0.01526 max=100 off=-100 ui=double/icontext | Injector2 flow correction
+at       type=1 cmd=21C9       name=Inj.3FlowCorr          unit=%        bits=46..37 scale=0.01526 max=100 off=-100 ui=double/icontext | Injector3 flow correction
+at       type=1 cmd=21C9       name=Inj.4FlowCorr          unit=%        bits=50..40 scale=0.01526 max=100 off=-100 ui=double/icontext | Injector4 flow correction
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=84..66 scale=5.0 max=500 off=0 ui=integer/text | Measured air flow
+at       type=1 cmd=21CA       name=TurboValve             unit=%        bits=76..58 scale=5.0 max=100 off=0 ui=integer/temp | Turbo valve open
+at       type=6 cmd=21CA       name=ExternalTemp           unit=℃        bits=70..54 scale=5.0 max=40 off=-50 ui=integer/temp | External temperature
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=90 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=90 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=100 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=100 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=100 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=61..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=27 cmd=21CB       name=FAP life               unit=km       bits=74..60 scale=5.0 max=100000 off=0 ui=integer/text | FAP distance travelled
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=1100 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=1 cmd=21CB       name=O2mixture              unit=         bits=14..13 scale=0.005 max=36 off=0 ui=double/icontext | Mixture calculated by O2 sensor
+at       type=1 cmd=21CB       name=O2heating              unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/icontext | Heating of the O2 sensor
+at       type=1 cmd=21CC       name=OIL                    unit=         bits=52..40 scale=5.0 max=2 off=0 ui=integer/indicator | Oil
+at       type=1 cmd=21CC       name=AccelPedalPos          unit=%        bits=22..18 scale=5.0 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CC       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C1       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=6000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C5       name=TurboInstr             unit=mbar     bits=12..12 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21C5       name=TurboPress             unit=mbar     bits=56..45 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=OilPressInstr          unit=mbar     bits=72..57 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure instruction
+at       type=1 cmd=21CB       name=OilPress               unit=mbar     bits=66..52 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure
+at       type=3 cmd=21C1       name=Battery                unit=V        bits=10..9 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21CA       name=Coolant                unit=℃        bits=16..13 scale=5.0 max=110 off=-48 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CB       name=AirCPress              unit=bar      bits=46..36 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CA       name=Speed                  unit=km/h     bits=18..15 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CA       name=Gear                   unit=         bits=57..43 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=7 cmd=21CA       name=FuelLevel              unit=l        bits=72..55 scale=5.0 max=100 off=0 ui=integer/icontext | Fuel level
+at       type=6 cmd=21C2       name=ExternalTemp           unit=℃        bits=12..10 scale=5.0 max=40 off=-48 ui=integer/temp | External temperature
+at       type=1 cmd=21C2       name=AirFlowInstr           unit=kg/h     bits=104..81 scale=0.5 max=500 off=0 ui=double/text | Air flow instruction
+at       type=1 cmd=21C2       name=AirFlow                unit=kg/h     bits=24..21 scale=0.5 max=500 off=0 ui=double/text | Measured air flow
+at       type=1 cmd=21C2       name=IntakeAirPressInstr    unit=mbar     bits=28..22 scale=50.0 max=2000 off=0 ui=integer/icontext | Intake air pressure instruction
+at       type=1 cmd=21C2       name=IntakeAirPress         unit=mbar     bits=30..24 scale=50.0 max=2000 off=0 ui=integer/icontext | Intake air pressure
+at       type=1 cmd=21C2       name=InCamDephaserInstr     unit=°        bits=44..36 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser instruction
+at       type=1 cmd=21C2       name=InCamDephaser          unit=°        bits=48..39 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser position
+at       type=1 cmd=21C2       name=InCamDephaserValve     unit=%        bits=52..40 scale=5.0 max=120 off=0 ui=integer/text | Inlet camshaft dephaser valve opening
+at       type=2 cmd=21C2       name=AirManifold            unit=℃        bits=134..102 scale=5.0 max=60 off=-48 ui=integer/temp | Air manifold temperature
+at       type=2 cmd=21C2       name=OilTemp                unit=℃        bits=136..103 scale=25.0 max=200 off=-50 ui=integer/temp | Oil temperature
+at       type=1 cmd=21C4       name=TorqIgnAdvInstr        unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/text | Torque ign.adv. instruction
+at       type=1 cmd=21C4       name=TorqIgnAdv             unit=%        bits=16..13 scale=5.0 max=100 off=0 ui=integer/text | Torque obtained by ign.adv.
+at       type=1 cmd=21C4       name=TorqAirFlowInstr       unit=%        bits=14..12 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow instruction
+at       type=1 cmd=21C4       name=TorqAirFlow            unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow
+at       type=1 cmd=21C4       name=TorqLost               unit=%        bits=20..16 scale=5.0 max=100 off=0 ui=integer/text | Torque lost
+at       type=10 cmd=21C5       name=AtmosphPress           unit=mbar     bits=16..13 scale=50.0 max=1200 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21C5       name=TurboWastegate         unit=%        bits=18..15 scale=5.0 max=120 off=0 ui=integer/text | Turbo wastegate valve
+at       type=1 cmd=21C5       name=TurboBlowOff           unit=%        bits=20..16 scale=5.0 max=120 off=0 ui=integer/text | Turbo Blowoff valve
+at       type=1 cmd=21C5       name=FuelPress              unit=bar      bits=54..42 scale=5.0 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C5       name=FuelPressReg           unit=%        bits=30..24 scale=5.0 max=120 off=0 ui=integer/temp | Fuel. press regulator open
+at       type=1 cmd=21CA       name=AccelPedalPos          unit=%        bits=28..24 scale=0.5 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21CA       name=BR                     unit=         bits=46..36 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=3 cmd=21CB       name=AlternatorTemp         unit=℃        bits=40..31 scale=5.0 max=80 off=-40 ui=integer/temp | Alternator temperature
+at       type=1 cmd=21CB       name=AlternatorCurrent      unit=A        bits=42..33 scale=5.0 max=120 off=0 ui=integer/temp | Alternator current
+at       type=1 cmd=21CB       name=AlternatorCharge       unit=%        bits=44..34 scale=5.0 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21CB       name=OilPumpValve           unit=%        bits=76..58 scale=5.0 max=120 off=0 ui=integer/progress | Oil pump valve open
+at       type=6 cmd=21CB       name=ECUtemp                unit=℃        bits=82..63 scale=5.0 max=80 off=-50 ui=integer/temp | ECU temperature
+at       type=1 cmd=21CB       name=KnockSensor            unit=mV       bits=88..69 scale=0.3125 max=100 off=0 ui=double/text | Knock sensor noise measured
+at       type=28 cmd=21CB       name=KnockSensorThr         unit=mV       bits=92..72 scale=0.3125 max=100 off=0 ui=double/text | Knock detection threshold
+at       type=1 cmd=21C0       name=Inj.1Time              unit=ms       bits=14..13 scale=0.05 max=50 off=0 ui=double/icontext | Injector1 inj.time
+at       type=1 cmd=21C0       name=Inj.2Time              unit=ms       bits=18..16 scale=0.05 max=50 off=0 ui=double/icontext | Injector2 inj.time
+at       type=1 cmd=21C0       name=Inj.3Time              unit=ms       bits=22..19 scale=0.05 max=50 off=0 ui=double/icontext | Injector3 inj.time
+at       type=1 cmd=21C1       name=Cyl.1Adv               unit=°        bits=20..16 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance
+at       type=1 cmd=21C1       name=Cyl.2Adv               unit=°        bits=22..18 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance
+at       type=1 cmd=21C1       name=Cyl.3Adv               unit=°        bits=24..19 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance
+at       type=1 cmd=21C1       name=Cyl.1AdvCorr           unit=°        bits=38..30 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance correction
+at       type=1 cmd=21C1       name=Cyl.2AdvCorr           unit=°        bits=36..28 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance correction
+at       type=1 cmd=21C0       name=UpO2Volt               unit=mV       bits=54..43 scale=24.0 max=1100 off=0 ui=integer/icontext | Upstream O2 voltage
+at       type=1 cmd=21C0       name=DownO2Volt             unit=mV       bits=70..55 scale=24.0 max=1100 off=0 ui=integer/icontext | Downstream O2 voltage
+at       type=1 cmd=21C0       name=UpO2Heat               unit=%        bits=78..61 scale=0.5 max=120 off=0 ui=integer/icontext | Upstream O2 sensor heating
+at       type=1 cmd=21C0       name=DownO2Heat             unit=%        bits=86..67 scale=0.5 max=120 off=0 ui=integer/icontext | Downstream O2 sensor heating
+at       type=1 cmd=21C0       name=UpMixCorr              unit=%        bits=94..73 scale=0.5 max=100 off=-100 ui=double/icontext | Upstream mixture correction
+at       type=1 cmd=21C0       name=DownMixCorr            unit=%        bits=102..79 scale=0.5 max=100 off=-100 ui=double/icontext | Downstream mixture correction
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..6 scale=160.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=8..7 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=1 cmd=21C0       name=InjTime                unit=ms       bits=14..12 scale=1.95 max=1000 off=0 ui=double/text | Inj. duration
+at       type=1 cmd=21C0       name=ThrottleAngle          unit=°        bits=20..16 scale=2.35 max=180 off=0 ui=double/text | Throttle angle position
+at       type=2 cmd=21C0       name=AirManifold            unit=℃        bits=30..24 scale=98.05 max=60 off=0 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C3       name=CanisterValve          unit=%        bits=38..30 scale=1.95 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=2 cmd=21C3       name=OilTemp                unit=℃        bits=48..37 scale=5.0 max=200 off=-40 ui=integer/temp | Oil temperature
+at       type=1 cmd=21C9       name=CamDephaser            unit=°        bits=6..6 scale=2.0 max=100 off=-20 ui=integer/text | Camshaft dephasing angle
+at       type=1 cmd=21C1       name=IgnAdv                 unit=°        bits=14..12 scale=1.75 max=100 off=-30 ui=double/text | Ignition advance
+at       type=1 cmd=21C1       name=Coil1/4                unit=ms       bits=16..13 scale=0.585 max=15 off=0 ui=double/text | Coil 1/4 charging time
+at       type=1 cmd=21C1       name=Coil2/3                unit=ms       bits=18..15 scale=0.585 max=15 off=0 ui=double/text | Coil 2/3 charging time
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.95 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21C3       name=AirCPress              unit=bar      bits=50..39 scale=0.555 max=16 off=1 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21C4       name=EngineLoad             unit=Nm       bits=14..12 scale=10.0 max=400 off=-100 ui=double/text | Engine load
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=47..36 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=42..33 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21C3       name=AccelPedalPos          unit=%        bits=52..40 scale=1.95 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C4       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C4       name=AccelPedalPos          unit=%        bits=20..18 scale=0.5 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21C5       name=AlternatorCharge       unit=%        bits=36..28 scale=5.0 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=5 cmd=21C5       name=Coolant                unit=℃        bits=8..7 scale=5.0 max=110 off=-48 ui=integer/icontext | Coolant temperature
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=39..30 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C0       name=DownO2Volt             unit=mV       bits=28..24 scale=25.0 max=1000 off=0 ui=integer/icontext | Downstream O2 voltage
+at       type=1 cmd=21C0       name=UpMixCorr              unit=%        bits=48..39 scale=0.5 max=100 off=-100 ui=double/icontext | Upstream mixture correction
+at       type=1 cmd=21C0       name=DownMixCorr            unit=%        bits=52..42 scale=0.5 max=100 off=-100 ui=double/icontext | Downstream mixture correction
+at       type=1 cmd=21C0       name=CanisterValve          unit=%        bits=56..43 scale=5.0 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C6       name=AirFlowInstr           unit=kg/h     bits=96..75 scale=0.5 max=500 off=0 ui=double/text | Air flow instruction
+at       type=1 cmd=21C6       name=AirFlow                unit=kg/h     bits=16..15 scale=0.5 max=500 off=0 ui=double/text | Measured air flow
+at       type=1 cmd=21C6       name=InCamDephaserInstr     unit=°        bits=36..30 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser instruction
+at       type=1 cmd=21C6       name=InCamDephaser          unit=°        bits=40..33 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser position
+at       type=1 cmd=21CA       name=ValveMotor             unit=%        bits=6..6 scale=5.0 max=120 off=0 ui=integer/text | Variable valve lift motor
+at       type=1 cmd=21CA       name=ValveLift              unit=mm       bits=12..12 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift
+at       type=1 cmd=21CA       name=ValveLiftInstr         unit=mm       bits=16..15 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift instruction
+at       type=1 cmd=21C0       name=Inj.1Time              unit=ms       bits=18..16 scale=0.05 max=50 off=0 ui=double/icontext | Injector1 inj.time
+at       type=1 cmd=21C0       name=Inj.2Time              unit=ms       bits=14..13 scale=0.05 max=50 off=0 ui=double/icontext | Injector2 inj.time
+at       type=1 cmd=21C0       name=Inj.3Time              unit=ms       bits=10..10 scale=0.05 max=50 off=0 ui=double/icontext | Injector3 inj.time
+at       type=1 cmd=21C0       name=Inj.4Time              unit=ms       bits=6..7 scale=0.05 max=50 off=0 ui=double/icontext | Injector4 inj.time
+at       type=1 cmd=21C1       name=Cyl.1Adv               unit=°        bits=18..15 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance
+at       type=1 cmd=21C1       name=Cyl.2Adv               unit=°        bits=16..13 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance
+at       type=1 cmd=21C1       name=Cyl.3Adv               unit=°        bits=14..12 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance
+at       type=1 cmd=21C1       name=Cyl.4Adv               unit=°        bits=12..10 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.4 advance
+at       type=1 cmd=21C1       name=Cyl.2AdvCorr           unit=°        bits=24..19 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance correction
+at       type=1 cmd=21C1       name=Cyl.3AdvCorr           unit=°        bits=22..18 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance correction
+at       type=1 cmd=21C1       name=Cyl.4AdvCorr           unit=°        bits=20..16 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.4 advance correction
+at       type=1 cmd=21C4       name=BR                     unit=         bits=30..24 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=6 cmd=21C5       name=ExternalTemp           unit=℃        bits=6..6 scale=5.0 max=40 off=-48 ui=integer/temp | External temperature
+at       type=1 cmd=21C8       name=TorqIgnAdvInstr        unit=%        bits=6..6 scale=5.0 max=100 off=0 ui=integer/text | Torque ign.adv. instruction
+at       type=1 cmd=21C8       name=TorqIgnAdv             unit=%        bits=10..9 scale=5.0 max=100 off=0 ui=integer/text | Torque obtained by ign.adv.
+at       type=1 cmd=21C8       name=TorqAirFlowInstr       unit=%        bits=8..7 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow instruction
+at       type=1 cmd=21C8       name=TorqAirFlow            unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow
+at       type=1 cmd=21C8       name=TorqLost               unit=%        bits=14..12 scale=5.0 max=100 off=0 ui=integer/text | Torque lost
+at       type=1 cmd=21C6       name=ExCamDephaserInstr     unit=°        bits=120..93 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser instruction
+at       type=1 cmd=21C6       name=ExCamDephaser          unit=°        bits=124..96 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser position
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C1       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=6000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C5       name=TurboInstr             unit=mbar     bits=12..12 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21C5       name=TurboPress             unit=mbar     bits=56..45 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=OilPressInstr          unit=mbar     bits=72..57 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure instruction
+at       type=1 cmd=21CB       name=OilPress               unit=mbar     bits=66..52 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure
+at       type=3 cmd=21C1       name=Battery                unit=V        bits=10..9 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21CA       name=Coolant                unit=℃        bits=16..13 scale=5.0 max=110 off=-48 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CB       name=AirCPress              unit=bar      bits=46..36 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CA       name=Speed                  unit=km/h     bits=18..15 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CA       name=Gear                   unit=         bits=57..43 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=7 cmd=21CA       name=FuelLevel              unit=l        bits=72..55 scale=5.0 max=100 off=0 ui=integer/icontext | Fuel level
+at       type=1 cmd=21C4       name=TorqIgnAdvInstr        unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/text | Torque ign.adv. instruction
+at       type=1 cmd=21C4       name=TorqIgnAdv             unit=%        bits=16..13 scale=5.0 max=100 off=0 ui=integer/text | Torque obtained by ign.adv.
+at       type=1 cmd=21C4       name=TorqAirFlowInstr       unit=%        bits=14..12 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow instruction
+at       type=1 cmd=21C4       name=TorqAirFlow            unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow
+at       type=1 cmd=21C4       name=TorqLost               unit=%        bits=20..16 scale=5.0 max=100 off=0 ui=integer/text | Torque lost
+at       type=10 cmd=21C5       name=AtmosphPress           unit=mbar     bits=16..13 scale=50.0 max=1200 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21C5       name=TurboWastegate         unit=%        bits=18..15 scale=5.0 max=120 off=0 ui=integer/text | Turbo wastegate valve
+at       type=1 cmd=21C5       name=TurboBlowOff           unit=%        bits=20..16 scale=5.0 max=120 off=0 ui=integer/text | Turbo Blowoff valve
+at       type=1 cmd=21C5       name=FuelPress              unit=bar      bits=54..42 scale=5.0 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C5       name=FuelPressReg           unit=%        bits=30..24 scale=5.0 max=120 off=0 ui=integer/temp | Fuel. press regulator open
+at       type=1 cmd=21CA       name=AccelPedalPos          unit=%        bits=28..24 scale=0.5 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21CA       name=BR                     unit=         bits=46..36 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=6 cmd=21CB       name=AlternatorTemp         unit=℃        bits=40..31 scale=5.0 max=80 off=-40 ui=integer/temp | Alternator temperature
+at       type=1 cmd=21CB       name=AlternatorCurrent      unit=A        bits=42..33 scale=5.0 max=120 off=0 ui=integer/temp | Alternator current
+at       type=1 cmd=21CB       name=AlternatorCharge       unit=%        bits=44..34 scale=5.0 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21CB       name=OilPumpValve           unit=%        bits=76..58 scale=5.0 max=120 off=0 ui=integer/progress | Oil pump valve open
+at       type=6 cmd=21CB       name=ECUtemp                unit=℃        bits=82..63 scale=5.0 max=80 off=-50 ui=integer/temp | ECU temperature
+at       type=1 cmd=21CB       name=KnockSensor            unit=mV       bits=88..69 scale=0.3125 max=100 off=0 ui=double/text | Knock sensor noise measured
+at       type=10 cmd=21CB       name=KnockSensorThr         unit=mV       bits=92..72 scale=0.3125 max=100 off=0 ui=double/text | Knock detection threshold
+at       type=1 cmd=21C1       name=Cyl.1Adv               unit=°        bits=20..16 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance
+at       type=1 cmd=21C1       name=Cyl.2Adv               unit=°        bits=22..18 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance
+at       type=1 cmd=21C1       name=Cyl.3Adv               unit=°        bits=24..19 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance
+at       type=1 cmd=21C1       name=Cyl.1AdvCorr           unit=°        bits=38..30 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance correction
+at       type=1 cmd=21C1       name=Cyl.2AdvCorr           unit=°        bits=36..28 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance correction
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C9       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=15 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=62..48 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=2 cmd=21CD       name=OilTemp                unit=℃        bits=30..24 scale=5.0 max=200 off=-50 ui=integer/temp | Oil temperature
+at       type=6 cmd=21CA       name=ExternalTemp           unit=℃        bits=70..54 scale=5.0 max=40 off=-50 ui=integer/temp | External temperature
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C9       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=TurboPress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=100 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CA       name=TurboValve             unit=%        bits=76..58 scale=5.0 max=100 off=0 ui=integer/temp | Turbo valve open
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/icontext | Injected flow
+at       type=1 cmd=21C9       name=Inj.1Time              unit=ms       bits=70..55 scale=0.05 max=50 off=0 ui=double/icontext | Injector1 inj.time
+at       type=1 cmd=21C9       name=Inj.2Time              unit=ms       bits=74..58 scale=0.05 max=50 off=0 ui=double/icontext | Injector2 inj.time
+at       type=1 cmd=21C9       name=Inj.3Time              unit=ms       bits=78..61 scale=0.05 max=50 off=0 ui=double/icontext | Injector3 inj.time
+at       type=1 cmd=21C9       name=Inj.4Time              unit=ms       bits=82..64 scale=0.05 max=50 off=0 ui=double/icontext | Injector4 inj.time
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=84..66 scale=5.0 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=1 cmd=21CA       name=AirFlowInstr           unit=mg/imp   bits=80..63 scale=5.0 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=72..57 scale=0.5 max=100 off=-100 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=90 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=100 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21C9       name=AccelPedalPos          unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21C9       name=INJ                    unit=         bits=68..52 scale=5.0 max=1 off=0 ui=integer/indicator | InjCorr
+at       type=1 cmd=21CC       name=BR                     unit=         bits=12..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CC       name=CL                     unit=         bits=12..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21CD       name=OIL                    unit=         bits=29..22 scale=5.0 max=1 off=0 ui=integer/indicator | Oil
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=60..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=2 cmd=21CB       name=FAPsoot                unit=%        bits=80..63 scale=5.0 max=100 off=0 ui=integer/text | FAP soot load
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=100 off=0 ui=integer/text | Cinder count in FAP
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=60..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=3000 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=3600 off=0 ui=integer/text | Volume of additive reservoir
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=200 off=0 ui=integer/text | Deposits in FAP
+at       type=27 cmd=21CB       name=FAP life               unit=km       bits=74..60 scale=5.0 max=200000 off=0 ui=integer/text | FAP distance travelled
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C9       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=50..39 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21CC       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=2 cmd=21CD       name=OilTemp                unit=℃        bits=30..24 scale=5.0 max=200 off=-50 ui=integer/temp | Oil temperature
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=TurboPress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21CC       name=AccelPedalPos          unit=%        bits=22..18 scale=5.0 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21CA       name=AirFlowInstr           unit=mg/imp   bits=78..61 scale=5.0 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=82..64 scale=5.0 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=100 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=100 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/text | Injected flow
+at       type=1 cmd=21C9       name=Inj.1FlowCorr          unit=%        bits=38..30 scale=3.90656 max=100 off=-100 ui=double/icontext | Injector1 flow correction
+at       type=1 cmd=21C9       name=Inj.2FlowCorr          unit=%        bits=40..31 scale=3.90656 max=100 off=-100 ui=double/icontext | Injector2 flow correction
+at       type=1 cmd=21C9       name=Inj.3FlowCorr          unit=%        bits=42..33 scale=3.90656 max=100 off=-100 ui=double/icontext | Injector3 flow correction
+at       type=1 cmd=21C9       name=Inj.4FlowCorr          unit=%        bits=44..34 scale=3.90656 max=100 off=-100 ui=double/icontext | Injector4 flow correction
+at       type=6 cmd=21CA       name=ExternalTemp           unit=℃        bits=68..52 scale=5.0 max=40 off=-50 ui=integer/temp | External temperature
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=90 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=90 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=100 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CA       name=TurboValve             unit=%        bits=74..57 scale=5.0 max=100 off=0 ui=integer/temp | Turbo valve open
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=400 off=0 ui=integer/text | Deposits in FAP
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CC       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21C9       name=INJ                    unit=         bits=56..43 scale=5.0 max=1 off=0 ui=integer/indicator | InjCorr
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=61..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=1100 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=1 cmd=21CB       name=O2heating              unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/icontext | Heating of the O2 sensor
+at       type=1 cmd=21CD       name=OIL                    unit=         bits=28..22 scale=5.0 max=1 off=0 ui=integer/indicator | Oil
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21CA       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21CB       name=OilPressInstr          unit=mbar     bits=72..57 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure instruction
+at       type=1 cmd=21CB       name=OilPress               unit=mbar     bits=66..52 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure
+at       type=1 cmd=21CB       name=AlternatorCharge       unit=%        bits=44..34 scale=5.0 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21CA       name=AccelPedalPos          unit=%        bits=28..24 scale=0.5 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=5 cmd=21CB       name=Coolant                unit=℃        bits=14..12 scale=5.0 max=110 off=-48 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CA       name=Battery                unit=V        bits=14..12 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21CB       name=AirCPress              unit=bar      bits=46..36 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CA       name=Speed                  unit=km/h     bits=18..15 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CA       name=Gear                   unit=         bits=57..43 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C0       name=DownO2Volt             unit=mV       bits=70..55 scale=25.0 max=1000 off=0 ui=integer/icontext | Downstream O2 voltage
+at       type=1 cmd=21C0       name=UpMixCorr              unit=%        bits=94..73 scale=0.5 max=100 off=-100 ui=double/icontext | Upstream mixture correction
+at       type=1 cmd=21C0       name=DownMixCorr            unit=%        bits=102..79 scale=0.5 max=100 off=-100 ui=double/icontext | Downstream mixture correction
+at       type=1 cmd=21C0       name=CanisterValve          unit=%        bits=116..88 scale=5.0 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C2       name=AirFlowInstr           unit=kg/h     bits=104..81 scale=0.5 max=500 off=0 ui=double/text | Air flow instruction
+at       type=1 cmd=21C2       name=AirFlow                unit=kg/h     bits=24..21 scale=0.5 max=500 off=0 ui=double/text | Measured air flow
+at       type=1 cmd=21C2       name=InCamDephaserInstr     unit=°        bits=44..36 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser instruction
+at       type=1 cmd=21C2       name=InCamDephaser          unit=°        bits=48..39 scale=5.0 max=100 off=-135 ui=integer/text | Inlet camshaft dephaser position
+at       type=6 cmd=21CB       name=ExternalTemp           unit=℃        bits=12..10 scale=5.0 max=40 off=-48 ui=integer/temp | External temperature
+at       type=1 cmd=21C0       name=Inj.1Time              unit=ms       bits=14..13 scale=0.05 max=50 off=0 ui=double/icontext | Injector1 inj.time
+at       type=1 cmd=21C0       name=Inj.2Time              unit=ms       bits=18..16 scale=0.05 max=50 off=0 ui=double/icontext | Injector2 inj.time
+at       type=1 cmd=21C0       name=Inj.3Time              unit=ms       bits=22..19 scale=0.05 max=50 off=0 ui=double/icontext | Injector3 inj.time
+at       type=1 cmd=21C1       name=Cyl.2Adv               unit=°        bits=24..19 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance
+at       type=1 cmd=21C1       name=Cyl.3Adv               unit=°        bits=22..18 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance
+at       type=1 cmd=21C1       name=Cyl.4Adv               unit=°        bits=20..16 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.4 advance
+at       type=1 cmd=21C1       name=Cyl.1AdvCorr           unit=°        bits=38..30 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance correction
+at       type=1 cmd=21C1       name=Cyl.2AdvCorr           unit=°        bits=36..28 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance correction
+at       type=1 cmd=21CA       name=BR                     unit=         bits=48..37 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CA       name=CL                     unit=         bits=50..39 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=6 cmd=21CB       name=AlternatorTemp         unit=℃        bits=40..31 scale=5.0 max=80 off=-40 ui=integer/temp | Alternator temperature
+at       type=1 cmd=21CB       name=AlternatorCurrent      unit=A        bits=42..33 scale=5.0 max=120 off=0 ui=integer/temp | Alternator current
+at       type=1 cmd=21C4       name=TorqIgnAdvInstr        unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/text | Torque ign.adv. instruction
+at       type=1 cmd=21C4       name=TorqIgnAdv             unit=%        bits=16..13 scale=5.0 max=100 off=0 ui=integer/text | Torque obtained by ign.adv.
+at       type=1 cmd=21C4       name=TorqAirFlowInstr       unit=%        bits=14..12 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow instruction
+at       type=1 cmd=21C4       name=TorqAirFlow            unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow
+at       type=1 cmd=21C4       name=TorqLost               unit=%        bits=20..16 scale=5.0 max=100 off=0 ui=integer/text | Torque lost
+at       type=1 cmd=21C2       name=ExCamDephaserInstr     unit=°        bits=120..93 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser instruction
+at       type=1 cmd=21C2       name=ExCamDephaser          unit=°        bits=124..96 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser position
+at       type=1 cmd=21C6       name=ValveMotor             unit=%        bits=12..10 scale=5.0 max=120 off=0 ui=integer/text | Variable valve lift motor
+at       type=1 cmd=21C6       name=ValveLift              unit=mm       bits=18..16 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift
+at       type=1 cmd=21C6       name=ValveLiftInstr         unit=mm       bits=22..19 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift instruction
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21CA       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=3 cmd=21CA       name=Battery                unit=V        bits=14..12 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21CA       name=Coolant                unit=℃        bits=16..13 scale=5.0 max=110 off=-48 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CB       name=AirCPress              unit=bar      bits=46..36 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CA       name=Speed                  unit=km/h     bits=18..15 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CA       name=Gear                   unit=         bits=57..43 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21C2       name=OilTemp                unit=℃        bits=136..103 scale=25.0 max=200 off=-50 ui=integer/temp | Oil temperature
+at       type=10 cmd=21C2       name=AtmosphPress           unit=mbar     bits=138..105 scale=50.0 max=1300 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=2 cmd=21C2       name=AirManifold            unit=℃        bits=134..102 scale=5.0 max=60 off=-48 ui=integer/temp | Air manifold temperature
+at       type=6 cmd=21C2       name=ExternalTemp           unit=℃        bits=12..10 scale=5.0 max=40 off=-48 ui=integer/temp | External temperature
+at       type=1 cmd=21CB       name=OilPressInstr          unit=mbar     bits=72..57 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure instruction
+at       type=1 cmd=21CB       name=OilPress               unit=mbar     bits=66..52 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure
+at       type=1 cmd=21CB       name=OilPumpValve           unit=%        bits=76..58 scale=5.0 max=120 off=0 ui=integer/progress | Oil pump valve open
+at       type=1 cmd=21CB       name=AlternatorCharge       unit=%        bits=44..34 scale=5.0 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21CA       name=AccelPedalPos          unit=%        bits=28..24 scale=0.5 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=7 cmd=21CA       name=FuelLevel              unit=l        bits=72..55 scale=5.0 max=100 off=0 ui=integer/icontext | Fuel level
+at       type=1 cmd=21C0       name=Inj.1Time              unit=ms       bits=14..13 scale=0.05 max=50 off=0 ui=double/icontext | Injector1 inj.time
+at       type=1 cmd=21C0       name=Inj.2Time              unit=ms       bits=18..16 scale=0.05 max=50 off=0 ui=double/icontext | Injector2 inj.time
+at       type=1 cmd=21C0       name=Inj.3Time              unit=ms       bits=22..19 scale=0.05 max=50 off=0 ui=double/icontext | Injector3 inj.time
+at       type=1 cmd=21C0       name=UpO2Volt               unit=mV       bits=54..43 scale=24.0 max=1800 off=0 ui=integer/icontext | Upstream O2 voltage
+at       type=1 cmd=21C0       name=DownO2Volt             unit=mV       bits=70..55 scale=24.0 max=1000 off=0 ui=integer/icontext | Downstream O2 voltage
+at       type=1 cmd=21C0       name=UpO2Heat               unit=%        bits=78..61 scale=0.5 max=100 off=0 ui=integer/icontext | Upstream O2 sensor heating
+at       type=1 cmd=21C0       name=DownO2Heat             unit=%        bits=86..67 scale=0.5 max=100 off=0 ui=integer/icontext | Downstream O2 sensor heating
+at       type=1 cmd=21C0       name=UpMixCorr              unit=%        bits=94..73 scale=0.5 max=100 off=-100 ui=double/icontext | Upstream mixture correction
+at       type=1 cmd=21C0       name=DownMixCorr            unit=%        bits=102..79 scale=0.5 max=100 off=-100 ui=double/icontext | Downstream mixture correction
+at       type=1 cmd=21C0       name=CanisterValve          unit=%        bits=116..88 scale=5.0 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C1       name=Cyl.1Adv               unit=°        bits=20..16 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance
+at       type=1 cmd=21C1       name=Cyl.2Adv               unit=°        bits=22..18 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance
+at       type=1 cmd=21C1       name=Cyl.3Adv               unit=°        bits=24..19 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance
+at       type=1 cmd=21C1       name=Cyl.1AdvCorr           unit=°        bits=38..30 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance correction
+at       type=1 cmd=21C1       name=Cyl.2AdvCorr           unit=°        bits=36..28 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance correction
+at       type=1 cmd=21C2       name=AirFlowInstr           unit=kg/h     bits=104..81 scale=0.5 max=500 off=0 ui=double/text | Air flow instruction
+at       type=1 cmd=21C2       name=AirFlow                unit=kg/h     bits=24..21 scale=0.5 max=500 off=0 ui=double/text | Measured air flow
+at       type=1 cmd=21C2       name=InCamDephaserInstr     unit=°        bits=44..36 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser instruction
+at       type=1 cmd=21C2       name=InCamDephaser          unit=°        bits=48..39 scale=5.0 max=100 off=-135 ui=integer/text | Inlet camshaft dephaser position
+at       type=1 cmd=21C2       name=InCamDephaserValve     unit=%        bits=52..40 scale=5.0 max=120 off=0 ui=integer/text | Inlet camshaft dephaser valve opening
+at       type=1 cmd=21C2       name=ExCamDephaserInstr     unit=°        bits=120..93 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser instruction
+at       type=1 cmd=21C2       name=ExCamDephaser          unit=°        bits=124..96 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser position
+at       type=1 cmd=21C2       name=ExCamDephaserValve     unit=%        bits=128..97 scale=5.0 max=120 off=0 ui=integer/text | Exhaust camshaft dephaser valve opening
+at       type=1 cmd=21C4       name=TorqIgnAdvInstr        unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/text | Torque ign.adv. instruction
+at       type=1 cmd=21C4       name=TorqIgnAdv             unit=%        bits=16..13 scale=5.0 max=100 off=0 ui=integer/text | Torque obtained by ign.adv.
+at       type=1 cmd=21C4       name=TorqAirFlowInstr       unit=%        bits=14..12 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow instruction
+at       type=1 cmd=21C4       name=TorqAirFlow            unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow
+at       type=1 cmd=21C4       name=TorqLost               unit=%        bits=20..16 scale=5.0 max=100 off=0 ui=integer/text | Torque lost
+at       type=1 cmd=21C6       name=ValveMotor             unit=%        bits=12..10 scale=5.0 max=120 off=0 ui=integer/text | Variable valve lift motor
+at       type=1 cmd=21C6       name=ValveLiftInstr         unit=mm       bits=22..19 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift instruction
+at       type=1 cmd=21C6       name=ValveLift              unit=mm       bits=18..16 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift
+at       type=1 cmd=21CA       name=BR                     unit=         bits=48..37 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CA       name=CL                     unit=         bits=50..39 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=2 cmd=21CB       name=AlternatorTemp         unit=℃        bits=40..31 scale=5.0 max=80 off=-40 ui=integer/temp | Alternator temperature
+at       type=1 cmd=21CB       name=AlternatorCurrent      unit=A        bits=42..33 scale=5.0 max=120 off=0 ui=integer/temp | Alternator current
+at       type=2 cmd=21CB       name=ECUtemp                unit=℃        bits=82..63 scale=5.0 max=80 off=-50 ui=integer/temp | ECU temperature
+at       type=1 cmd=21CB       name=KnockSensor            unit=mV       bits=88..69 scale=0.3125 max=100 off=0 ui=double/text | Knock sensor noise measured
+at       type=1 cmd=21CB       name=KnockSensorThr         unit=mV       bits=92..72 scale=0.3125 max=100 off=0 ui=double/text | Knock detection threshold
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..6 scale=200.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=8..7 scale=0.552 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=1 cmd=21C0       name=InjTime                unit=ms       bits=14..12 scale=4.2665 max=1000 off=0 ui=double/icontext | Inj. duration
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.9605 max=80 off=0 ui=integer/icontext | Engine fan speed
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=47..36 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=42..33 scale=6.25 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21C0       name=ThrottlePosV           unit=mV       bits=22..18 scale=0.09776 max=1200 off=0 ui=double/text | Throttle position sensor voltage
+at       type=1 cmd=21C0       name=ThrottleAngle          unit=°        bits=20..16 scale=5.0 max=180 off=-128 ui=integer/text | Throttle angle position
+at       type=2 cmd=21C0       name=AirManifold            unit=℃        bits=30..24 scale=3.75 max=60 off=-48 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C3       name=CanisterValve          unit=%        bits=38..30 scale=1.9605 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C1       name=IgnAdv                 unit=°        bits=14..12 scale=3.75 max=100 off=-96 ui=double/text | Ignition advance
+at       type=1 cmd=21C1       name=Coil1/4                unit=ms       bits=16..13 scale=0.853 max=15 off=0 ui=double/text | Coil 1/4 charging time
+at       type=1 cmd=21C1       name=Coil2/3                unit=ms       bits=18..15 scale=0.853 max=15 off=0 ui=double/text | Coil 2/3 charging time
+at       type=1 cmd=21C2       name=LambdaUp               unit=         bits=12..10 scale=5.0 max=1 off=0 ui=integer/temp | Lambda upstream sensor
+at       type=1 cmd=21C2       name=LambdaUpV              unit=V        bits=20..16 scale=0.0261 max=100 off=0 ui=double/temp | Lambda upstream voltage
+at       type=1 cmd=21C2       name=LambdaDown             unit=         bits=14..12 scale=5.0 max=1 off=0 ui=integer/temp | Lambda downstream sensor
+at       type=1 cmd=21C2       name=LambdaDownV            unit=V        bits=22..18 scale=0.0261 max=100 off=0 ui=double/temp | Lambda downstream voltage
+at       type=1 cmd=21C4       name=EngineLoad             unit=Nm       bits=14..12 scale=3.75 max=400 off=0 ui=double/text | Engine load
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=6000 off=0 ui=integer/progress | Revs
+at       type=5 cmd=21CB       name=Coolant                unit=℃        bits=14..12 scale=5.0 max=110 off=-48 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CB       name=AirCPress              unit=bar      bits=46..36 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=10..9 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=1 cmd=21CA       name=Speed                  unit=km/h     bits=18..15 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CA       name=Gear                   unit=         bits=57..43 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=10 cmd=21C5       name=AtmosphPress           unit=mbar     bits=16..13 scale=50.0 max=1200 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21CB       name=OilPressInstr          unit=mbar     bits=72..57 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure instruction
+at       type=1 cmd=21CB       name=OilPress               unit=mbar     bits=66..52 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure
+at       type=1 cmd=21CB       name=OilPumpValve           unit=%        bits=76..58 scale=5.0 max=120 off=0 ui=integer/progress | Oil pump valve open
+at       type=6 cmd=21CB       name=ExternalTemp           unit=℃        bits=12..10 scale=5.0 max=40 off=-48 ui=integer/temp | External temperature
+at       type=1 cmd=21C5       name=TurboInstr             unit=mbar     bits=12..12 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21C5       name=TurboPress             unit=mbar     bits=56..45 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=AlternatorCharge       unit=%        bits=44..34 scale=5.0 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21CA       name=AccelPedalPos          unit=%        bits=28..24 scale=0.5 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21C2       name=AirFlowInstr           unit=kg/h     bits=104..81 scale=0.5 max=500 off=0 ui=double/text | Air flow instruction
+at       type=1 cmd=21C2       name=AirFlow                unit=kg/h     bits=24..21 scale=0.5 max=500 off=0 ui=double/text | Measured air flow
+at       type=1 cmd=21C2       name=IntakeAirPressInstr    unit=mbar     bits=28..22 scale=50.0 max=2000 off=0 ui=integer/icontext | Intake air pressure instruction
+at       type=1 cmd=21C2       name=IntakeAirPress         unit=mbar     bits=30..24 scale=50.0 max=2000 off=0 ui=integer/icontext | Intake air pressure
+at       type=1 cmd=21C2       name=InCamDephaserInstr     unit=°        bits=44..36 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser instruction
+at       type=1 cmd=21C2       name=InCamDephaser          unit=°        bits=48..39 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser position
+at       type=1 cmd=21C2       name=InCamDephaserValve     unit=%        bits=52..40 scale=5.0 max=120 off=0 ui=integer/text | Inlet camshaft dephaser valve opening
+at       type=2 cmd=21C2       name=OilTemp                unit=℃        bits=136..103 scale=25.0 max=200 off=-50 ui=integer/temp | Oil temperature
+at       type=1 cmd=21C0       name=UpO2Volt               unit=mV       bits=54..43 scale=24.0 max=1100 off=0 ui=integer/icontext | Upstream O2 voltage
+at       type=1 cmd=21C0       name=DownO2Volt             unit=mV       bits=70..55 scale=25.0 max=1100 off=0 ui=integer/icontext | Downstream O2 voltage
+at       type=1 cmd=21C0       name=UpO2Heat               unit=%        bits=86..67 scale=0.5 max=100 off=0 ui=integer/icontext | Upstream O2 sensor heating
+at       type=1 cmd=21C0       name=DownO2Heat             unit=%        bits=78..61 scale=0.5 max=100 off=0 ui=integer/icontext | Downstream O2 sensor heating
+at       type=1 cmd=21C0       name=UpMixCorr              unit=%        bits=94..73 scale=0.5 max=100 off=-100 ui=double/icontext | Upstream mixture correction
+at       type=1 cmd=21C0       name=DownMixCorr            unit=%        bits=102..79 scale=0.5 max=100 off=-100 ui=double/icontext | Downstream mixture correction
+at       type=1 cmd=21C0       name=CanisterValve          unit=%        bits=116..88 scale=5.0 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C1       name=IgnAdv                 unit=°        bits=14..12 scale=5.0 max=100 off=-96 ui=integer/text | Ignition advance
+at       type=1 cmd=21C4       name=TorqIgnAdvInstr        unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/text | Torque ign.adv. instruction
+at       type=1 cmd=21C4       name=TorqIgnAdv             unit=%        bits=16..13 scale=5.0 max=100 off=0 ui=integer/text | Torque obtained by ign.adv.
+at       type=1 cmd=21C4       name=TorqAirFlowInstr       unit=%        bits=14..12 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow instruction
+at       type=1 cmd=21C4       name=TorqAirFlow            unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow
+at       type=1 cmd=21C4       name=TorqLost               unit=%        bits=20..16 scale=5.0 max=100 off=0 ui=integer/text | Torque lost
+at       type=1 cmd=21C5       name=TurboWastegate         unit=%        bits=18..15 scale=5.0 max=120 off=0 ui=integer/text | Turbo wastegate valve
+at       type=1 cmd=21C5       name=TurboBlowOff           unit=%        bits=20..16 scale=5.0 max=120 off=0 ui=integer/text | Turbo Blowoff valve
+at       type=1 cmd=21C5       name=FuelPressReg           unit=%        bits=30..24 scale=5.0 max=120 off=0 ui=integer/temp | Fuel. press regulator open
+at       type=2 cmd=21CB       name=AlternatorTemp         unit=℃        bits=40..31 scale=5.0 max=80 off=-40 ui=integer/temp | Alternator temperature
+at       type=1 cmd=21CB       name=AlternatorCurrent      unit=A        bits=42..33 scale=5.0 max=120 off=0 ui=integer/temp | Alternator current
+at       type=1 cmd=21C0       name=Inj.2Time              unit=ms       bits=22..19 scale=0.05 max=50 off=0 ui=double/icontext | Injector2 inj.time
+at       type=1 cmd=21C0       name=Inj.3Time              unit=ms       bits=18..16 scale=0.05 max=50 off=0 ui=double/icontext | Injector3 inj.time
+at       type=1 cmd=21C0       name=Inj.4Time              unit=ms       bits=14..13 scale=0.05 max=50 off=0 ui=double/icontext | Injector4 inj.time
+at       type=1 cmd=21C1       name=Cyl.1Adv               unit=°        bits=20..16 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance
+at       type=1 cmd=21C1       name=Cyl.2Adv               unit=°        bits=22..18 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance
+at       type=1 cmd=21C1       name=Cyl.3Adv               unit=°        bits=24..19 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance
+at       type=1 cmd=21C1       name=Cyl.1AdvCorr           unit=°        bits=38..30 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance correction
+at       type=1 cmd=21C1       name=Cyl.2AdvCorr           unit=°        bits=36..28 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance correction
+at       type=1 cmd=21CA       name=BR                     unit=         bits=48..37 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..6 scale=160.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C0       name=TurboInstr             unit=mbar     bits=20..16 scale=106.545 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21C3       name=CATtemp                unit=℃        bits=74..57 scale=20.07843 max=600 off=0 ui=integer/progress | Cat. conv. gas temp
+at       type=1 cmd=21CA       name=FAPtemp                unit=℃        bits=16..13 scale=20.07843 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21CA       name=FAPpressure            unit=mbar     bits=18..15 scale=106.545 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21C3       name=AlternatorCharge       unit=%        bits=78..60 scale=1.960784 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21C6       name=AccelPedalPos          unit=%        bits=22..18 scale=1.96 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=8..7 scale=0.55 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.96 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21C4       name=AirCPress              unit=bar      bits=50..39 scale=0.6075 max=15 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C6       name=FuelTemp               unit=℃        bits=18..15 scale=5.0 max=60 off=-40 ui=integer/temp | Fuel temperature
+at       type=1 cmd=21C3       name=Gear                   unit=         bits=47..36 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=42..33 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21C0       name=InjCntrlV              unit=V        bits=10..9 scale=1.888235 max=250 off=0 ui=double/text | Injector control voltage
+at       type=1 cmd=21C0       name=MainInjTime            unit=ms       bits=14..12 scale=0.5 max=1000 off=0 ui=double/text | Main inj. duration
+at       type=2 cmd=21C0       name=AirManifold            unit=℃        bits=22..18 scale=5.0 max=60 off=-40 ui=integer/temp | Air manifold temperature
+at       type=2 cmd=21C0       name=AirFlowSensor          unit=℃        bits=30..24 scale=5.0 max=60 off=-40 ui=integer/temp | Air flow sensor
+at       type=1 cmd=21C8       name=MainInjAdv             unit=°        bits=22..18 scale=7.058825 max=90 off=-120 ui=double/text | Main injection advance
+at       type=1 cmd=21C7       name=BR                     unit=         bits=38..30 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21C3       name=EGR1PosInstr           unit=%        bits=36..28 scale=1.96 max=80 off=0 ui=integer/icontext | EGR1(rear) pos. instruction
+at       type=1 cmd=21C3       name=EGR1Pos                unit=%        bits=40..31 scale=3.92157 max=80 off=-100 ui=integer/icontext | EGR1(rear) position
+at       type=1 cmd=21C3       name=EGR2PosInstr           unit=%        bits=38..30 scale=1.96 max=80 off=0 ui=integer/icontext | EGR2(front) pos. instruction
+at       type=1 cmd=21C3       name=EGR2Pos                unit=%        bits=42..33 scale=3.92157 max=80 off=-100 ui=integer/icontext | EGR2(front) position
+at       type=1 cmd=21C3       name=TurboValve1            unit=%        bits=56..43 scale=1.96 max=120 off=0 ui=integer/temp | Turbo valve rear
+at       type=1 cmd=21C3       name=TurboValve2            unit=%        bits=58..45 scale=1.96 max=120 off=0 ui=integer/temp | Turbo valve front
+at       type=1 cmd=21C8       name=AirFlow1               unit=mg/imp   bits=18..15 scale=27.25 max=300 off=0 ui=integer/text | Air flow rear
+at       type=1 cmd=21C8       name=AirFlow2               unit=mg/imp   bits=50..39 scale=27.25 max=300 off=0 ui=integer/text | Air flow front
+at       type=1 cmd=21CC       name=FuelPressInstr         unit=bar      bits=14..12 scale=39.2 max=1600 off=0 ui=integer/icontext | Fuel pressure instruction
+at       type=1 cmd=21C8       name=FuelPress              unit=bar      bits=8..7 scale=39.2 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C8       name=PreInjAdv1             unit=°        bits=20..16 scale=7.058825 max=90 off=-120 ui=double/text | PreInjAdv1
+at       type=1 cmd=21C8       name=PreInjAdv2             unit=°        bits=52..40 scale=7.058825 max=90 off=-120 ui=double/text | PreInjAdv2
+at       type=1 cmd=21C8       name=InjFlow                unit=mg/imp   bits=14..12 scale=5.14 max=100 off=0 ui=double/text | Injected flow
+at       type=1 cmd=21C8       name=Inj.2FlowCorr          unit=%        bits=30..24 scale=3.9 max=150 off=0 ui=double/icontext | Injector2 flow correction
+at       type=1 cmd=21C8       name=Inj.3FlowCorr          unit=%        bits=46..36 scale=3.9 max=150 off=0 ui=double/icontext | Injector3 flow correction
+at       type=1 cmd=21C8       name=Inj.4FlowCorr          unit=%        bits=28..22 scale=3.9 max=150 off=0 ui=double/icontext | Injector4 flow correction
+at       type=1 cmd=21C8       name=Inj.6FlowCorr          unit=%        bits=48..37 scale=3.9 max=150 off=0 ui=double/icontext | Injector6 flow correction
+at       type=1 cmd=21C8       name=FuelPressReg           unit=%        bits=36..28 scale=1.960784 max=120 off=0 ui=integer/temp | Fuel. press regulator open
+at       type=1 cmd=21C8       name=FuelFlowReg            unit=%        bits=38..30 scale=1.960784 max=120 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=28 cmd=21D1       name=FAPAdditiveInjected    unit=g        bits=126..99 scale=0.005 max=230 off=0 ui=integer/text | Total FAP additive injected
+at       type=1 cmd=21CA       name=EQUIP                  unit=         bits=25..19 scale=5.0 max=1 off=0 ui=integer/indicator | EQUIP
+at       type=10 cmd=21CA       name=LastRegen              unit=km       bits=42..33 scale=128.5 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=27 cmd=21CA       name=FAP life               unit=km       bits=70..55 scale=7.62951 max=200000 off=0 ui=integer/text | FAP distance travelled
+at       type=30 cmd=21CA       name=FAPlifeLeft            unit=km       bits=80..63 scale=22.88853 max=200000 off=0 ui=integer/text | FAP life left
+at       type=10 cmd=21CA       name=Avg5regen              unit=km       bits=84..64 scale=98.0392 max=700 off=0 ui=integer/text | Last 5 regenerations average
+at       type=2 cmd=21CA       name=FAPsoot                unit=%        bits=10..9 scale=1.960784 max=100 off=0 ui=double/text | FAP soot
+at       type=29 cmd=21CA       name=FAPcinder              unit=%        bits=74..57 scale=3.921569 max=100 off=0 ui=integer/text | Cinder count in FAP
+at       type=1 cmd=21CA       name=REGEN                  unit=         bits=13..10 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21CD       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=62..48 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=1 cmd=21C9       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/icontext | Injected flow
+at       type=1 cmd=21C9       name=Inj1Time               unit=ms       bits=70..55 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.1 injection time
+at       type=1 cmd=21C9       name=Inj2Time               unit=ms       bits=82..64 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.2 injection time
+at       type=1 cmd=21C9       name=Inj3Time               unit=ms       bits=74..58 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.3 injection time
+at       type=1 cmd=21C9       name=Inj4Time               unit=ms       bits=78..61 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.4 injection time
+at       type=1 cmd=21C9       name=Inj.1FlowCorr          unit=µs       bits=216..165 scale=5.0 max=150 off=-500 ui=integer/icontext | Injector1 flow correction
+at       type=1 cmd=21C9       name=Inj.2FlowCorr          unit=µs       bits=228..174 scale=5.0 max=150 off=-500 ui=integer/icontext | Injector2 flow correction
+at       type=1 cmd=21C9       name=Inj.3FlowCorr          unit=µs       bits=220..168 scale=5.0 max=150 off=-500 ui=integer/icontext | Injector3 flow correction
+at       type=1 cmd=21C9       name=Inj.4FlowCorr          unit=µs       bits=224..171 scale=5.0 max=150 off=-500 ui=integer/icontext | Injector4 flow correction
+at       type=1 cmd=21CA       name=AirFlowInstr           unit=mg/imp   bits=78..61 scale=5.0 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=82..64 scale=5.0 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=Turbopress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=115 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CA       name=TurboValve             unit=%        bits=74..57 scale=5.0 max=120 off=0 ui=integer/icontext | Turbo valve open ratio
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=100 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=100 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21CA       name=EGRbypassInstr         unit=%        bits=54..42 scale=5.0 max=100 off=0 ui=integer/icontext | EGR bypass pos. need
+at       type=1 cmd=21CA       name=EGRbypassPos           unit=%        bits=56..43 scale=5.0 max=100 off=0 ui=integer/icontext | EGR bypass pos.
+at       type=1 cmd=21CC       name=OIL                    unit=         bits=52..40 scale=5.0 max=2 off=0 ui=integer/indicator | Oil
+at       type=1 cmd=21C9       name=AccelPedalPos          unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/progress | Accelerator pedal
+at       type=1 cmd=21C9       name=INJ                    unit=         bits=69..52 scale=5.0 max=1 off=0 ui=integer/indicator | InjCorr
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=61..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=1600 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=100 off=0 ui=integer/text | Deposits in FAP
+at       type=27 cmd=21CB       name=FAPlife                unit=km       bits=74..60 scale=5.0 max=100000 off=0 ui=integer/text | FAP distance travelled
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=28 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=1 cmd=21CB       name=O2mixture              unit=         bits=14..13 scale=0.005 max=36 off=0 ui=double/icontext | Mixture calculated by O2 sensor
+at       type=1 cmd=21CB       name=O2heating              unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/icontext | Heating of the O2 sensor
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..6 scale=160.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=8..7 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21C3       name=AirCPress              unit=bar      bits=50..39 scale=0.82 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.95 max=80 off=0 ui=integer/icontext | Engine fan speed
+at       type=2 cmd=21C4       name=OilTemp                unit=℃        bits=48..37 scale=5.0 max=200 off=-40 ui=integer/temp | Oil temperature
+at       type=2 cmd=21C0       name=AirManifold            unit=℃        bits=30..24 scale=5.0 max=60 off=-40 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C0       name=InjTime                unit=ms       bits=14..12 scale=4.096 max=1000 off=0 ui=double/icontext | Inj. duration
+at       type=1 cmd=21C2       name=LambdaUp               unit=         bits=12..10 scale=5.0 max=1 off=0 ui=integer/temp | Lambda upstream sensor
+at       type=1 cmd=21C2       name=LambdaUpV              unit=mV       bits=20..16 scale=97.65 max=1200 off=0 ui=double/temp | Lambda upstream voltage
+at       type=1 cmd=21C2       name=LambdaDown             unit=         bits=14..12 scale=5.0 max=1 off=0 ui=integer/temp | Lambda downstream sensor
+at       type=1 cmd=21C2       name=LambdaDownV            unit=mV       bits=22..18 scale=97.65 max=1200 off=0 ui=double/temp | Lambda downstream voltage
+at       type=1 cmd=21C0       name=ThrottleAngle          unit=°        bits=20..16 scale=1.95 max=180 off=0 ui=double/text | Throttle angle position
+at       type=1 cmd=21C0       name=ThrottlePosV           unit=mV       bits=22..18 scale=98.05 max=1200 off=0 ui=double/text | Throttle position sensor voltage
+at       type=1 cmd=21C3       name=CanisterValve          unit=%        bits=38..30 scale=1.95 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C1       name=IgnAdv                 unit=°        bits=14..12 scale=1.875 max=100 off=-36 ui=integer/text | Ignition advance
+at       type=1 cmd=21C1       name=Coil1/4                unit=ms       bits=16..13 scale=4.096 max=15 off=0 ui=double/text | Coil 1/4 charging time
+at       type=1 cmd=21C1       name=Coil2/3                unit=ms       bits=18..15 scale=4.096 max=15 off=0 ui=double/text | Coil 2/3 charging time
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..6 scale=160.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C3       name=AccelPedalPos          unit=%        bits=52..40 scale=1.95 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=8..7 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=1 cmd=21C0       name=InjTime                unit=ms       bits=14..12 scale=1.95 max=1000 off=0 ui=double/text | Inj. duration
+at       type=1 cmd=21C0       name=ThrottleAngle          unit=°        bits=20..16 scale=2.35 max=180 off=0 ui=double/text | Throttle angle position
+at       type=2 cmd=21C0       name=AirManifold            unit=℃        bits=30..24 scale=98.05 max=60 off=0 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C3       name=CanisterValve          unit=%        bits=38..30 scale=1.95 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=2 cmd=21C3       name=OilTemp                unit=℃        bits=48..37 scale=5.0 max=200 off=-40 ui=integer/temp | Oil temperature
+at       type=1 cmd=21C9       name=CamDephaser            unit=°        bits=6..6 scale=2.0 max=100 off=-20 ui=integer/text | Camshaft dephasing angle
+at       type=1 cmd=21C1       name=IgnAdv                 unit=°        bits=14..12 scale=1.75 max=100 off=-30 ui=double/text | Ignition advance
+at       type=1 cmd=21C1       name=Coil1/4                unit=ms       bits=16..13 scale=0.585 max=15 off=0 ui=double/text | Coil 1/4 charging time
+at       type=1 cmd=21C1       name=Coil2/3                unit=ms       bits=18..15 scale=0.585 max=15 off=0 ui=double/text | Coil 2/3 charging time
+at       type=1 cmd=21C2       name=UpO2Volt               unit=mV       bits=20..16 scale=97.5 max=1100 off=0 ui=integer/icontext | Upstream O2 voltage
+at       type=1 cmd=21C2       name=DownO2Volt             unit=mV       bits=22..18 scale=97.5 max=1100 off=0 ui=integer/icontext | Downstream O2 voltage
+at       type=3 cmd=21C3       name=AirCPress              unit=bar      bits=50..39 scale=0.555 max=16 off=1 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.95 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=1 cmd=21C4       name=EngineLoad             unit=Nm       bits=14..12 scale=10.0 max=400 off=-100 ui=double/text | Engine load
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=46..36 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=42..33 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..6 scale=200.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=3 cmd=21C0       name=Battery                unit=V        bits=8..7 scale=0.552 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=3 cmd=21C5       name=AirCPress              unit=bar      bits=24..19 scale=0.767989 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=5 cmd=21C5       name=FanSpeed               unit=%        bits=20..16 scale=1.9605 max=80 off=0 ui=integer/icontext | Engine fan speed
+at       type=1 cmd=21C4       name=Gear                   unit=         bits=46..36 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=1 cmd=21C4       name=Speed                  unit=km/h     bits=42..33 scale=6.25 max=200 off=0 ui=integer/icontext | Speed
+at       type=2 cmd=21C0       name=AirManifold            unit=℃        bits=30..24 scale=3.75 max=60 off=-48 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C0       name=ThrottleAngle          unit=°        bits=20..16 scale=5.0 max=180 off=-128 ui=integer/text | Throttle angle position
+at       type=1 cmd=21C0       name=ThrottlePosV           unit=mV       bits=22..18 scale=0.09776 max=1200 off=0 ui=double/text | Throttle position sensor voltage
+at       type=1 cmd=21C0       name=InjTime                unit=ms       bits=14..12 scale=4.2665 max=1000 off=0 ui=double/icontext | Inj. duration
+at       type=1 cmd=21C3       name=CanisterValve          unit=%        bits=38..30 scale=1.9605 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C1       name=IgnAdv                 unit=°        bits=14..12 scale=3.75 max=100 off=-96 ui=double/text | Ignition advance
+at       type=1 cmd=21C1       name=Coil1/4                unit=ms       bits=16..13 scale=0.853 max=15 off=0 ui=double/text | Coil 1/4 charging time
+at       type=1 cmd=21C1       name=Coil2/3                unit=ms       bits=18..15 scale=0.853 max=15 off=0 ui=double/text | Coil 2/3 charging time
+at       type=1 cmd=21C2       name=LambdaUp               unit=         bits=12..10 scale=5.0 max=1 off=0 ui=integer/temp | Lambda upstream sensor
+at       type=1 cmd=21C2       name=LambdaUpV              unit=V        bits=20..16 scale=0.0261 max=100 off=0 ui=double/temp | Lambda upstream voltage
+at       type=1 cmd=21C2       name=LambdaDown             unit=         bits=14..12 scale=5.0 max=1 off=0 ui=integer/temp | Lambda downstream sensor
+at       type=1 cmd=21C2       name=LambdaDownV            unit=V        bits=22..18 scale=0.0261 max=100 off=0 ui=double/temp | Lambda downstream voltage
+at       type=1 cmd=21C4       name=EngineLoad             unit=Nm       bits=14..12 scale=3.75 max=400 off=0 ui=double/text | Engine load
+at       type=1 cmd=21C0       name=AlcoholMix             unit=%        bits=44..34 scale=1.95 max=130 off=0 ui=double/text | %Alcohol in mixture
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21C0       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=5 cmd=21C1       name=Coolant                unit=℃        bits=8..7 scale=5.0 max=110 off=-40 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21C1       name=Battery                unit=V        bits=38..30 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21C1       name=FanSpeed               unit=%        bits=16..13 scale=1.96 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21C1       name=AirCPress              unit=bar      bits=36..28 scale=0.785 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21C0       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=2 cmd=21C1       name=AirManifold            unit=℃        bits=6..6 scale=5.0 max=60 off=-40 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21C4       name=IntakeAirPress         unit=mbar     bits=24..19 scale=78.5 max=2000 off=0 ui=integer/icontext | Intake air pressure
+at       type=1 cmd=21C3       name=CanisterValve          unit=%        bits=46..36 scale=1.96 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C0       name=AccelPedalPos          unit=%        bits=22..18 scale=1.96 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=1 cmd=21C0       name=BR                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21C0       name=CL                     unit=         bits=16..13 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21C1       name=AlternatorCharge       unit=%        bits=28..22 scale=1.96 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21C2       name=Cyl.1Adv               unit=°        bits=12..10 scale=1.765 max=180 off=-30 ui=double/icontext | Cyl.1 advance
+at       type=1 cmd=21C2       name=Cyl.2Adv               unit=°        bits=14..12 scale=1.765 max=180 off=-30 ui=double/icontext | Cyl.2 advance
+at       type=1 cmd=21C2       name=Cyl.3Adv               unit=°        bits=16..13 scale=1.765 max=180 off=-30 ui=double/icontext | Cyl.3 advance
+at       type=1 cmd=21C2       name=Cyl.4Adv               unit=°        bits=18..15 scale=1.765 max=180 off=-30 ui=double/icontext | Cyl.4 advance
+at       type=1 cmd=21C2       name=Cyl.1AdvCorr           unit=°        bits=20..16 scale=1.765 max=180 off=-30 ui=double/icontext | Cyl.1 advance correction
+at       type=1 cmd=21C2       name=Cyl.2AdvCorr           unit=°        bits=22..18 scale=1.765 max=180 off=-30 ui=double/icontext | Cyl.2 advance correction
+at       type=1 cmd=21C2       name=Cyl.3AdvCorr           unit=°        bits=24..19 scale=1.765 max=180 off=-30 ui=double/icontext | Cyl.3 advance correction
+at       type=1 cmd=21C3       name=Inj1Time               unit=ms       bits=6..7 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.1 injection time
+at       type=1 cmd=21C3       name=Inj2Time               unit=ms       bits=10..10 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.2 injection time
+at       type=1 cmd=21C3       name=Inj3Time               unit=ms       bits=14..13 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.3 injection time
+at       type=1 cmd=21C3       name=Inj4Time               unit=ms       bits=18..16 scale=0.05 max=10 off=0 ui=double/icontext | Cyl.4 injection time
+at       type=1 cmd=21C3       name=UpO2Volt               unit=mV       bits=30..24 scale=98.05 max=1100 off=0 ui=integer/icontext | Upstream O2 voltage
+at       type=1 cmd=21C3       name=UpO2Heat               unit=%        bits=38..30 scale=1.96 max=100 off=0 ui=integer/icontext | Upstream O2 sensor heating
+at       type=1 cmd=21C3       name=DownO2Heat             unit=%        bits=40..31 scale=1.96 max=100 off=0 ui=integer/icontext | Downstream O2 sensor heating
+at       type=1 cmd=21C3       name=UpMixCorr              unit=%        bits=42..33 scale=1.96 max=100 off=-50 ui=double/icontext | Upstream mixture correction
+at       type=1 cmd=21C3       name=DownMixCorr            unit=%        bits=44..34 scale=1.96 max=100 off=-50 ui=double/icontext | Downstream mixture correction
+at       type=1 cmd=21C4       name=AirFlow                unit=kg/h     bits=18..16 scale=0.5 max=500 off=0 ui=double/text | Measured air flow
+at       type=1 cmd=21C4       name=ThrottleAngle          unit=°        bits=28..22 scale=2.35 max=180 off=0 ui=double/text | Throttle angle position
+at       type=1 cmd=21C4       name=CamDephaser            unit=°        bits=36..28 scale=1.96 max=100 off=0 ui=integer/text | Camshaft dephasing angle
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=62..48 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CC       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21CD       name=OilTemp                unit=℃        bits=44..34 scale=5.0 max=200 off=-40 ui=integer/temp | Oil temperature
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=102..78 scale=5.0 max=60 off=-40 ui=integer/temp | Air manifold temperature
+at       type=1 cmd=21CA       name=TurboGeomInstr         unit=%        bits=30..24 scale=5.0 max=115 off=0 ui=integer/icontext | Turbo var.geom. instr.
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=70 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=70 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21CA       name=AirFlowInstr           unit=mg/imp   bits=80..63 scale=5.0 max=1000 off=0 ui=integer/icontext | Air flow need
+at       type=1 cmd=21CA       name=AirFlow                unit=mg/imp   bits=84..66 scale=5.0 max=1000 off=0 ui=integer/icontext | Measured air flow
+at       type=6 cmd=21CA       name=ExternalTemp           unit=℃        bits=70..54 scale=5.0 max=40 off=-50 ui=integer/temp | External temperature
+at       type=1 cmd=21C9       name=Inj.1FlowCorr          unit=mg/imp   bits=38..31 scale=0.5 max=5 off=-50 ui=double/icontext | Injector1 flow correction
+at       type=1 cmd=21C9       name=Inj.2FlowCorr          unit=mg/imp   bits=42..34 scale=0.5 max=5 off=-50 ui=double/icontext | Injector2 flow correction
+at       type=1 cmd=21C9       name=Inj.3FlowCorr          unit=mg/imp   bits=46..37 scale=0.5 max=5 off=-50 ui=double/icontext | Injector3 flow correction
+at       type=1 cmd=21C9       name=Inj.4FlowCorr          unit=mg/imp   bits=50..40 scale=0.5 max=5 off=-50 ui=double/icontext | Injector4 flow correction
+at       type=1 cmd=21C9       name=Inj1Time               unit=ms       bits=70..55 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.1 injection time
+at       type=1 cmd=21C9       name=Inj2Time               unit=ms       bits=74..58 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.2 injection time
+at       type=1 cmd=21C9       name=Inj3Time               unit=ms       bits=78..61 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.3 injection time
+at       type=1 cmd=21C9       name=Inj4Time               unit=ms       bits=82..64 scale=0.05 max=5 off=0 ui=double/icontext | Cyl.4 injection time
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/icontext | Injected flow
+at       type=1 cmd=21C9       name=FuelPress              unit=bar      bits=102..79 scale=0.5 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21CB       name=O2mixture              unit=         bits=14..13 scale=0.005 max=36 off=0 ui=double/icontext | Mixture calculated by O2 sensor
+at       type=1 cmd=21CB       name=O2heating              unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/icontext | Heating of the O2 sensor
+at       type=1 cmd=21C9       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=Turbopress             unit=mbar     bits=104..79 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=92..72 scale=0.5 max=600 off=-40 ui=integer/progress | FAP temperature
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=2200 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=2200 off=0 ui=integer/text | Volume of additive reservoir
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=100 off=0 ui=integer/text | Deposits in FAP
+at       type=27 cmd=21CB       name=FAP life               unit=km       bits=74..60 scale=5.0 max=100000 off=0 ui=integer/text | FAP distance travelled
+at       type=1 cmd=21CC       name=AccelPedalPos          unit=%        bits=22..18 scale=5.0 max=100 off=0 ui=integer/progress | Accelerator pedal
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CC       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21CD       name=OIL                    unit=         bits=29..22 scale=5.0 max=1 off=0 ui=integer/indicator | Oil
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=1 cmd=21CB       name=EQUIP                  unit=         bits=61..46 scale=5.0 max=8 off=0 ui=integer/indicator | EQUIP
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=1 cmd=21CA       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=7000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21C5       name=TurboInstr             unit=mbar     bits=12..12 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21C5       name=TurboPress             unit=mbar     bits=56..45 scale=50.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=OilPressInstr          unit=mbar     bits=72..57 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure instruction
+at       type=1 cmd=21CB       name=OilPress               unit=mbar     bits=66..52 scale=5.0 max=5000 off=500 ui=integer/progress | Oil pressure
+at       type=1 cmd=21CB       name=OilPumpValve           unit=%        bits=76..58 scale=5.0 max=120 off=0 ui=integer/progress | Oil pump valve open
+at       type=1 cmd=21CB       name=AlternatorCharge       unit=%        bits=44..34 scale=5.0 max=100 off=0 ui=integer/progress | Alternator charge %
+at       type=1 cmd=21CA       name=AccelPedalPos          unit=%        bits=28..24 scale=0.5 max=100 off=0 ui=integer/progress | Accelerator pedal pos.
+at       type=3 cmd=21CA       name=Battery                unit=V        bits=14..12 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21CA       name=Coolant                unit=℃        bits=16..13 scale=5.0 max=110 off=-48 ui=integer/icontext | Coolant temperature
+at       type=3 cmd=21CB       name=AirCPress              unit=bar      bits=46..36 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CA       name=Speed                  unit=km/h     bits=18..15 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CA       name=Gear                   unit=         bits=57..43 scale=5.0 max=15 off=0 ui=integer/icontext | Gear
+at       type=7 cmd=21CA       name=FuelLevel              unit=l        bits=72..55 scale=5.0 max=100 off=0 ui=integer/icontext | Fuel level
+at       type=6 cmd=21C2       name=ExternalTemp           unit=℃        bits=140..106 scale=5.0 max=40 off=-48 ui=integer/temp | External temperature
+at       type=1 cmd=21C2       name=AirFlowInstr           unit=kg/h     bits=104..81 scale=0.5 max=500 off=0 ui=double/text | Air flow instruction
+at       type=1 cmd=21C2       name=AirFlow                unit=kg/h     bits=24..21 scale=0.5 max=500 off=0 ui=double/text | Measured air flow
+at       type=1 cmd=21C2       name=InCamDephaserInstr     unit=°        bits=44..36 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser instruction
+at       type=1 cmd=21C2       name=InCamDephaser          unit=°        bits=48..39 scale=5.0 max=100 off=-255 ui=integer/text | Inlet camshaft dephaser position
+at       type=1 cmd=21C2       name=InCamDephaserValve     unit=%        bits=52..40 scale=5.0 max=120 off=0 ui=integer/text | Inlet camshaft dephaser valve opening
+at       type=1 cmd=21C2       name=ExCamDephaserInstr     unit=°        bits=120..93 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser instruction
+at       type=1 cmd=21C2       name=ExCamDephaser          unit=°        bits=124..96 scale=5.0 max=100 off=-255 ui=integer/text | Exhaust camshaft dephaser position
+at       type=1 cmd=21C2       name=ExCamDephaserValve     unit=%        bits=128..97 scale=5.0 max=120 off=0 ui=integer/text | Exhaust camshaft dephaser valve opening
+at       type=2 cmd=21C2       name=AirManifold            unit=℃        bits=134..102 scale=5.0 max=60 off=-48 ui=integer/temp | Air manifold temperature
+at       type=2 cmd=21C2       name=OilTemp                unit=℃        bits=136..103 scale=25.0 max=250 off=-50 ui=integer/temp | Oil temperature
+at       type=1 cmd=21C4       name=TorqIgnAdvInstr        unit=%        bits=12..10 scale=5.0 max=100 off=0 ui=integer/text | Torque ign.adv. instruction
+at       type=1 cmd=21C4       name=TorqIgnAdv             unit=%        bits=16..13 scale=5.0 max=100 off=0 ui=integer/text | Torque obtained by ign.adv.
+at       type=1 cmd=21C4       name=TorqAirFlowInstr       unit=%        bits=14..12 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow instruction
+at       type=1 cmd=21C4       name=TorqAirFlow            unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/text | Torque air flow
+at       type=1 cmd=21C4       name=TorqLost               unit=%        bits=20..16 scale=5.0 max=100 off=0 ui=integer/text | Torque lost
+at       type=10 cmd=21C5       name=AtmosphPress           unit=mbar     bits=16..13 scale=50.0 max=1350 off=0 ui=integer/icontext | Atmospheric pressure
+at       type=1 cmd=21C5       name=TurboWastegate         unit=%        bits=18..15 scale=5.0 max=120 off=0 ui=integer/text | Turbo wastegate valve
+at       type=1 cmd=21C5       name=TurboBlowOff           unit=%        bits=20..16 scale=5.0 max=120 off=0 ui=integer/text | Turbo Blowoff valve
+at       type=1 cmd=21C5       name=FuelPress              unit=bar      bits=54..42 scale=5.0 max=1600 off=0 ui=integer/icontext | Fuel pressure measured
+at       type=1 cmd=21C5       name=FuelPressReg           unit=%        bits=30..24 scale=5.0 max=120 off=0 ui=integer/temp | Fuel. press regulator open
+at       type=1 cmd=21CA       name=BR                     unit=         bits=48..37 scale=5.0 max=1 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CA       name=CL                     unit=         bits=50..39 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=2 cmd=21CB       name=ECUtemp                unit=℃        bits=82..63 scale=5.0 max=80 off=-50 ui=integer/temp | ECU temperature
+at       type=1 cmd=21CB       name=KnockSensor            unit=mV       bits=88..69 scale=0.3125 max=100 off=0 ui=double/text | Knock sensor noise measured
+at       type=1 cmd=21CB       name=KnockSensorThr         unit=mV       bits=92..72 scale=0.3125 max=100 off=0 ui=double/text | Knock detection threshold
+at       type=1 cmd=21C0       name=Inj.1Time              unit=ms       bits=14..13 scale=0.05 max=50 off=0 ui=double/icontext | Injector1 inj.time
+at       type=1 cmd=21C0       name=Inj.2Time              unit=ms       bits=18..16 scale=0.05 max=50 off=0 ui=double/icontext | Injector2 inj.time
+at       type=1 cmd=21C0       name=Inj.3Time              unit=ms       bits=22..19 scale=0.05 max=50 off=0 ui=double/icontext | Injector3 inj.time
+at       type=1 cmd=21C1       name=SparkTime1             unit=ms       bits=50..40 scale=0.005 max=10 off=0 ui=double/icontext | Spark time 1
+at       type=1 cmd=21C1       name=SparkTime2             unit=ms       bits=54..43 scale=0.005 max=10 off=0 ui=double/icontext | Spark time 2
+at       type=1 cmd=21C1       name=SparkTime3             unit=ms       bits=58..46 scale=0.005 max=10 off=0 ui=double/icontext | Spark time 3
+at       type=1 cmd=21C1       name=SparkTime4             unit=ms       bits=62..49 scale=0.005 max=10 off=0 ui=double/icontext | Spark time 4
+at       type=1 cmd=21C1       name=Cyl.1Adv               unit=°        bits=20..16 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.1 advance
+at       type=1 cmd=21C1       name=Cyl.2Adv               unit=°        bits=22..18 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.2 advance
+at       type=1 cmd=21C1       name=Cyl.3Adv               unit=°        bits=24..19 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance
+at       type=1 cmd=21C1       name=Cyl.3AdvCorr           unit=°        bits=36..28 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.3 advance correction
+at       type=1 cmd=21C1       name=Cyl.4AdvCorr           unit=°        bits=38..30 scale=5.0 max=180 off=-96 ui=integer/icontext | Cyl.4 advance correction
+at       type=2 cmd=21CB       name=AlternatorTemp         unit=℃        bits=40..31 scale=5.0 max=80 off=-40 ui=integer/temp | Alternator temperature
+at       type=1 cmd=21CB       name=AlternatorCurrent      unit=A        bits=42..33 scale=5.0 max=120 off=0 ui=integer/temp | Alternator current
+at       type=1 cmd=21C0       name=UpO2Volt               unit=mV       bits=54..43 scale=24.0 max=1800 off=0 ui=integer/icontext | Upstream O2 voltage
+at       type=1 cmd=21C0       name=DownO2Volt             unit=mV       bits=70..55 scale=24.0 max=1000 off=0 ui=integer/icontext | Downstream O2 voltage
+at       type=1 cmd=21C0       name=UpO2Heat               unit=%        bits=78..61 scale=0.5 max=100 off=0 ui=integer/icontext | Upstream O2 sensor heating
+at       type=1 cmd=21C0       name=DownO2Heat             unit=%        bits=86..67 scale=0.5 max=100 off=0 ui=integer/icontext | Downstream O2 sensor heating
+at       type=1 cmd=21C0       name=UpMixCorr              unit=%        bits=94..73 scale=0.5 max=100 off=-100 ui=double/icontext | Upstream mixture correction
+at       type=1 cmd=21C0       name=DownMixCorr            unit=%        bits=102..79 scale=0.5 max=100 off=-100 ui=double/icontext | Downstream mixture correction
+at       type=1 cmd=21C0       name=CanisterValve          unit=%        bits=116..88 scale=5.0 max=120 off=0 ui=integer/temp | Canister electrovalve
+at       type=1 cmd=21C6       name=ValveMotor             unit=%        bits=12..10 scale=5.0 max=120 off=0 ui=integer/text | Variable valve lift motor
+at       type=1 cmd=21C6       name=ValveLiftInstr         unit=mm       bits=22..19 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift instruction
+at       type=1 cmd=21C6       name=ValveLift              unit=mm       bits=18..16 scale=0.05 max=15 off=0 ui=double/text | Variable valve lift
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+at       type=5 cmd=21CD       name=Coolant                unit=℃        bits=12..10 scale=5.0 max=110 off=-50 ui=integer/temp | Coolant temperature
+at       type=5 cmd=21CD       name=FanSpeed               unit=%        bits=16..13 scale=5.0 max=60 off=0 ui=integer/icontext | Engine fan speed
+at       type=3 cmd=21CC       name=Battery                unit=V        bits=36..28 scale=0.5 max=17 off=0 ui=double/icontext | Battery voltage
+at       type=5 cmd=21C9       name=FuelTemp               unit=℃        bits=50..39 scale=5.0 max=60 off=-50 ui=integer/temp | Fuel temperature
+at       type=3 cmd=21CD       name=AirCPress              unit=bar      bits=24..21 scale=0.5 max=16 off=0 ui=double/icontext | Aircond. pressure
+at       type=1 cmd=21CC       name=Speed                  unit=km/h     bits=10..9 scale=5.0 max=200 off=0 ui=integer/icontext | Speed
+at       type=1 cmd=21CC       name=Gear                   unit=         bits=25..19 scale=5.0 max=7 off=0 ui=integer/icontext | Gear
+at       type=2 cmd=21CD       name=OilTemp                unit=℃        bits=30..24 scale=5.0 max=300 off=-50 ui=integer/temp | Oil temperature
+at       type=2 cmd=21CA       name=AirManifold            unit=℃        bits=16..13 scale=5.0 max=60 off=-50 ui=integer/temp | Air manifold temperature
+at       type=2 cmd=21CA       name=AirFlowSensor          unit=℃        bits=14..12 scale=5.0 max=60 off=-50 ui=integer/temp | Air flow sensor
+at       type=1 cmd=21CA       name=AirMixerInstr          unit=%        bits=38..30 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer instr.
+at       type=1 cmd=21CA       name=AirMixer               unit=%        bits=40..31 scale=5.0 max=115 off=0 ui=integer/icontext | Air mixer
+at       type=1 cmd=21CA       name=EGRposInstr            unit=%        bits=46..36 scale=5.0 max=100 off=0 ui=integer/icontext | EGR pos. instr.
+at       type=1 cmd=21CA       name=EGRpos                 unit=%        bits=48..37 scale=5.0 max=100 off=0 ui=integer/icontext | EGR position
+at       type=1 cmd=21CA       name=EGR2PosInstr           unit=%        bits=58..45 scale=5.0 max=100 off=0 ui=integer/icontext | EGR2(front) pos. instruction
+at       type=1 cmd=21CA       name=EGR2Pos                unit=%        bits=60..46 scale=5.0 max=100 off=0 ui=integer/icontext | EGR2(front) position
+at       type=1 cmd=21CA       name=TurboValve1Instr       unit=%        bits=30..24 scale=5.0 max=120 off=0 ui=integer/temp | Turbo valve rear instr.
+at       type=1 cmd=21CA       name=TurboValve2            unit=%        bits=36..28 scale=5.0 max=120 off=0 ui=integer/temp | Turbo valve front
+at       type=1 cmd=21C9       name=FuelFlowReg            unit=%        bits=24..19 scale=5.0 max=115 off=0 ui=integer/icontext | Fuel flow regulator
+at       type=1 cmd=21C9       name=InjFlow                unit=mg/imp   bits=34..28 scale=0.5 max=100 off=0 ui=double/icontext | Injected flow
+at       type=1 cmd=21CB       name=O2heating              unit=%        bits=18..15 scale=5.0 max=100 off=0 ui=integer/icontext | Heating of the O2 sensor
+at       type=1 cmd=21CB       name=O2mixture              unit=         bits=14..13 scale=0.005 max=36 off=0 ui=double/icontext | Mixture calculated by O2 sensor
+at       type=1 cmd=21CA       name=Revs                   unit=rpm      bits=6..7 scale=5.0 max=5000 off=0 ui=integer/progress | Revs
+at       type=1 cmd=21CA       name=TurboInstr             unit=mbar     bits=18..16 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo press. instr.
+at       type=1 cmd=21CA       name=Turbopress             unit=mbar     bits=22..19 scale=5.0 max=3000 off=0 ui=integer/progress | Turbo pressure
+at       type=1 cmd=21CB       name=FAPpressure            unit=mbar     bits=36..30 scale=5.0 max=150 off=0 ui=integer/progress | FAP pressure diff. in/out
+at       type=1 cmd=21CB       name=FAPtemp                unit=℃        bits=56..45 scale=5.0 max=600 off=0 ui=integer/progress | FAP temperature
+at       type=1 cmd=21CC       name=AccelPedalPos          unit=%        bits=22..18 scale=5.0 max=100 off=0 ui=integer/progress | Accelerator pedal
+at       type=2 cmd=21CB       name=FAPsoot                unit=g/l      bits=24..21 scale=0.005 max=6 off=0 ui=double/text | Weight of soot in the FAP
+at       type=10 cmd=21CB       name=LastRegen              unit=km       bits=62..49 scale=5.0 max=700 off=0 ui=integer/text | Last regeneration before
+at       type=10 cmd=21CB       name=Avg10regen             unit=km       bits=66..52 scale=5.0 max=700 off=0 ui=integer/text | Last 10 regenerations average
+at       type=29 cmd=21CB       name=FAPcinder              unit=%        bits=28..22 scale=5.0 max=90 off=0 ui=integer/text | Cinder count in FAP
+at       type=28 cmd=21CB       name=FAPAdditiveRemain      unit=mL       bits=44..36 scale=5.0 max=1100 off=0 ui=integer/text | Volume of additive in reservoir
+at       type=28 cmd=21CB       name=FAPAdditiveVol         unit=mL       bits=40..33 scale=5.0 max=1800 off=0 ui=integer/text | Volume of additive reservoir
+at       type=29 cmd=21CB       name=FAPdeposits            unit=g        bits=48..39 scale=5.0 max=100 off=0 ui=integer/text | Deposits in FAP
+at       type=1 cmd=21CD       name=OIL                    unit=         bits=29..22 scale=5.0 max=1 off=0 ui=integer/indicator | Oil
+at       type=1 cmd=21CC       name=CL                     unit=         bits=13..10 scale=5.0 max=1 off=0 ui=integer/indicator | Clutch
+at       type=1 cmd=21CC       name=BR                     unit=         bits=13..10 scale=5.0 max=6 off=0 ui=integer/indicator | Break
+at       type=1 cmd=21CB       name=REGEN                  unit=         bits=61..46 scale=5.0 max=4 off=0 ui=integer/indicator | REGEN
+at       type=31 cmd=17FF00     name=Errors                 unit=         bits=4..4 scale=5.0 max=2 off=0 ui=integer/text | Errors read
+
+=== Unique OBD-like plaintexts (AU key) ===
+17FF00  <=  7cbwiMU487Y7gnubmJJfbg==
+19  <=  xlovJCAOMG8=
+21  <=  LxI5dqcP5wA=
+2180  <=  U2vubbD5sas=
+2199  <=  mOqFVFa9wyU=
+219A  <=  +2O0VErqhTI=
+21C  <=  BYL9XdiA2J0=
+21C0  <=  8HzRshabyJU=
+21C1  <=  dHalrTNZHdg=
+21C2  <=  mnjVkHInbNw=
+21C4  <=  +VdNSgbXBq8=
+21C7  <=  xMUbQCreOgY=
+21D1  <=  4vcGiiljf3A=
+21D1  <=  TJn7sCa291E=
+21D100  <=  vo7f6a2nt7YIzmo5pes+kw==
+21FE  <=  JTKq/cUbqSI=
+21FF  <=  K0+dVeuO63g=
+22  <=  o3WZA4QGhmI=
+22D  <=  1QoHaPwbMwA=
+22F  <=  e3As40Kgie8=
+80  <=  TFaiQJk1N/c=
+8001  <=  5fCL1zNBAwg=
+8001  <=  bZm1/EpJB9g=
+99  <=  +aom/aS6kBE=
+A0  <=  zLMP7oc5giU=
+AtmosphPress  <=  7+CzTOhRvUglGFINODUKeQ==
+AtmosphPress  <=  C7sq9X+p8akLe7Gi0PHx4Q==
+AtmosphPress  <=  J3QvVnv19e0THqh/ka/2wg==
+Atmospheric pressure  <=  JYiPI/6Runx3F0CmliXNuTZ/kWbq0lOD
+Atmospheric pressure  <=  kQDlanHHpbRuNPKvYxAB6ghrZvdJjvTS
+Atmospheric pressure  <=  zm6vtthnbB80/2VyS2AQZ41KSMruCz+G
+B0  <=  UJq5CIaV8Jw=
+FE  <=  0P2WAZyCTSg=
+attachBaseContext  <=  1FmITH8iheAp3fZOcAZMmykBmLWNAQmi

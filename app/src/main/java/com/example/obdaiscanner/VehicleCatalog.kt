@@ -2,8 +2,10 @@ package com.example.obdaiscanner
 
 /**
  * Описание PID / датчика.
- * @param command команда ELM, например "010C" или "221155"
- * @param decode режим ответа: Mode 01 → ищем "41xx", Mode 22 → "62xxxx"
+ * @param command команда ELM, например "010C", "221155" или PSA "21CB8001"
+ * @param decode Mode 01 → "41xx"; Mode 22 → "62xxxx"; Mode 21 slice → hex[hexStart,hexEnd)
+ * @param hexStart индекс символа в ответе (без пробелов), для MODE21
+ * @param hexEnd конец slice (exclusive), для MODE21
  */
 data class PidDef(
     val command: String,
@@ -13,13 +15,17 @@ data class PidDef(
     val decode: Decode = Decode.MODE01,
     /** Подсказка для UI / AI (DPF, EGR, OEM). */
     val hint: String = "",
+    val hexStart: Int = 0,
+    val hexEnd: Int = 0,
+    val scale: Double = 1.0,
+    val offset: Double = 0.0,
     val formula: (List<Int>) -> Double? = { bytes ->
         val a = bytes.getOrElse(0) { 0 }
         val b = bytes.getOrElse(1) { 0 }
         (a * 256 + b).toDouble()
     }
 ) {
-    enum class Decode { MODE01, MODE22, RAW }
+    enum class Decode { MODE01, MODE22, MODE21, RAW }
 }
 
 /**
@@ -238,7 +244,19 @@ object VehicleCatalog {
     fun moduleById(id: String): EcuModule =
         MODULES.firstOrNull { it.id == id } ?: MODULES.first()
 
-    /** Обратная совместимость: имя → PidDef из двигателя. */
+    /** Наборы PID для JSON vehicles (поле pidSet). */
+    fun pidsForSet(pidSet: String): List<PidDef> = when (pidSet.lowercase()) {
+        "engine" -> ENGINE_PIDS
+        "tcm" -> TCM_PIDS
+        "abs" -> ABS_PIDS
+        "srs" -> SRS_PIDS
+        "bcm" -> BCM_PIDS
+        "hybrid" -> HYBRID_PIDS
+        "gateway", "engine_basic" -> GATEWAY_PIDS
+        else -> ENGINE_PIDS
+    }
+
+    /** Обратная совместимость: команда → PidDef из каталога. */
     fun findPid(command: String): PidDef? =
         ENGINE_PIDS.firstOrNull { it.command.equals(command, true) }
             ?: MODULES.asSequence().flatMap { it.pids.asSequence() }

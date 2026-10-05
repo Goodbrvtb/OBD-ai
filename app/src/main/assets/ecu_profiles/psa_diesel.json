@@ -1,11 +1,11 @@
-{
+﻿{
   "id": "psa_diesel",
-  "title": "PSA / Stellantis diesel (FAP)",
-  "description": "Кандидатный профиль Peugeot/Citroën/DS/Opel diesel: Mode 01 + типичные Mode 22-кандидаты. Часть DID зависит от EDC17/MED17 — при NO DATA остаётся стандартный Mode 01.",
+  "title": "PSA / Stellantis diesel (DPF)",
+  "description": "Кандидатный профиль Peugeot/Citroën/DS/Opel diesel: Mode 01 + типичные Mode 22-кандидаты. ATCRA 7E8 включается только после подтверждённого UDS (на клонах ELM без UDS фильтр ломает опрос). Часть DID зависит от EDC17/MED17 — при NO DATA остаётся стандартный Mode 01.",
   "requestHeader": "7E0",
   "responseFilter": "7E8",
   "vinPrefixes": ["VF3", "VF7", "VR3", "VR7", "UU1", "W0L", "W0V", "1C4"],
-  "detectCommands": ["22F187", "22F190"],
+  "detectCommands": ["22F080", "22F0FE", "22F187", "22F190"],
   "pids": [
     {
       "command": "0105",
@@ -16,7 +16,7 @@
       "scale": 1,
       "offset": -40,
       "signed": false,
-      "hint": "Прогрев важен для возможности регенерации FAP."
+      "hint": "Прогрев важен для возможности регенерации DPF."
     },
     {
       "command": "010C",
@@ -115,7 +115,7 @@
       "scale": 0.3921568627,
       "offset": 0,
       "signed": false,
-      "hint": "Высокая нагрузка + город → чаще накопление сажи в FAP."
+      "hint": "Высокая нагрузка + город → чаще накопление сажи в DPF."
     },
     {
       "command": "015E",
@@ -126,7 +126,7 @@
       "scale": 0.05,
       "offset": 0,
       "signed": false,
-      "hint": "Рост расхода при активной регенерации FAP — нормально кратковременно."
+      "hint": "Рост расхода при активной регенерации DPF — нормально кратковременно."
     }
   ]
 }

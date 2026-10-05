@@ -1,0 +1,90 @@
+{
+  "id": "vw",
+  "title": "Volkswagen (VAG)",
+  "description": "Golf, Passat, Polo, Tiguan и др. UDS MQB/PQ: шлюз 710, ABS 713, приборка 714.",
+  "vinPrefixes": ["WVW", "WV1", "WV2", "WV3", "AAV", "1VW", "3VW", "9BW"],
+  "ecuProfileId": "vw_vag",
+  "modules": [
+    {
+      "id": "ecm",
+      "title": "Двигатель 01 (ECM)",
+      "description": "Моторы EA211/EA888 и др. OBD 7E0.",
+      "requestHeader": "7E0",
+      "responseFilter": "7E8",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "broadcast",
+      "title": "Broadcast 7DF",
+      "description": "Функциональный OBD-запрос.",
+      "requestHeader": "7DF",
+      "responseFilter": "",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "tcm",
+      "title": "КПП 02 (DSG/АКПП)",
+      "description": "Mechatronic DSG / АКПП.",
+      "requestHeader": "7E1",
+      "responseFilter": "7E9",
+      "pidSet": "tcm",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "abs",
+      "title": "ABS/ESP 03",
+      "description": "Типичный UDS MQB: 713→77D.",
+      "requestHeader": "713",
+      "responseFilter": "77D",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "srs",
+      "title": "Airbag 15",
+      "description": "Подушки безопасности 715→77F.",
+      "requestHeader": "715",
+      "responseFilter": "77F",
+      "pidSet": "srs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "cluster",
+      "title": "Приборка 17",
+      "description": "Комбинация приборов 714→77E.",
+      "requestHeader": "714",
+      "responseFilter": "77E",
+      "pidSet": "gateway",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "gateway",
+      "title": "Шлюз 19",
+      "description": "Gateway 710→77A. Часто нужен для доступа к сети.",
+      "requestHeader": "710",
+      "responseFilter": "77A",
+      "pidSet": "gateway",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "bcm",
+      "title": "Центр. электроника 09",
+      "description": "BCM / Comfort 712→77C.",
+      "requestHeader": "712",
+      "responseFilter": "77C",
+      "pidSet": "bcm",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "hybrid",
+      "title": "Гибрид / HV",
+      "description": "Батарея / инвертор (если есть).",
+      "requestHeader": "7E2",
+      "responseFilter": "7EA",
+      "pidSet": "hybrid",
+      "supportsMode03Dtc": true
+    }
+  ]
+}

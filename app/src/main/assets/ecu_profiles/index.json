@@ -1,6 +1,9 @@
 {
   "profiles": [
     "generic_uds.json",
-    "psa_diesel.json"
+    "psa_diesel.json",
+    "vw_vag.json",
+    "audi_vag.json",
+    "vaz_bosch.json"
   ]
 }

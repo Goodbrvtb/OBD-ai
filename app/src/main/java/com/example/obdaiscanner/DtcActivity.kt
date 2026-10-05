@@ -19,7 +19,9 @@ class DtcActivity : BaseScreenActivity() {
     private lateinit var txtEcu: TextView
     private lateinit var listDtc: RecyclerView
     private lateinit var txtEmpty: TextView
-    private val adapter = DtcAdapter { showDetail(it) }
+    private val adapter = DtcAdapter { code ->
+        DtcWebSearch.open(this, code, model.dtcTitle(code))
+    }
 
     private sealed class Row {
         data class Section(val title: String) : Row()
@@ -158,19 +160,6 @@ class DtcActivity : BaseScreenActivity() {
         txtEmpty.visibility = if (hasCodes) View.GONE else View.VISIBLE
         listDtc.visibility = View.VISIBLE
         if (!hasCodes) txtEmpty.setText(R.string.dtc_none_stored)
-    }
-
-    private fun showDetail(code: String) {
-        ObdDialogs.appCompatBuilder(this)
-            .setTitle(code)
-            .setMessage(model.describeDtc(code))
-            .setPositiveButton(android.R.string.ok, null)
-            .setNeutralButton("AI") { _, _ ->
-                startActivity(android.content.Intent(this, AiActivity::class.java))
-            }
-            .create()
-            .also { ObdDialogs.ensureReadable(it) }
-            .show()
     }
 
     private fun runOnUi(block: () -> Unit) {

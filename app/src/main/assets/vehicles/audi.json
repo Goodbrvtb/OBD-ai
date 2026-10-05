@@ -1,0 +1,90 @@
+{
+  "id": "audi",
+  "title": "Audi (VAG)",
+  "description": "A3/A4/A6/Q-серия. Та же UDS-карта VAG, что и VW; MLB/MQB адреса.",
+  "vinPrefixes": ["WAU", "TRU", "WA1", "WUA", "93A", "99A"],
+  "ecuProfileId": "audi_vag",
+  "modules": [
+    {
+      "id": "ecm",
+      "title": "Двигатель 01 (ECM)",
+      "description": "TFSI/TDI. OBD 7E0.",
+      "requestHeader": "7E0",
+      "responseFilter": "7E8",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "broadcast",
+      "title": "Broadcast 7DF",
+      "description": "Функциональный OBD-запрос.",
+      "requestHeader": "7DF",
+      "responseFilter": "",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "tcm",
+      "title": "КПП 02 (S-tronic/Tiptronic)",
+      "description": "DSG / АКПП.",
+      "requestHeader": "7E1",
+      "responseFilter": "7E9",
+      "pidSet": "tcm",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "abs",
+      "title": "ABS/ESP 03",
+      "description": "UDS 713→77D (MQB/MLB).",
+      "requestHeader": "713",
+      "responseFilter": "77D",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "srs",
+      "title": "Airbag 15",
+      "description": "Подушки 715→77F.",
+      "requestHeader": "715",
+      "responseFilter": "77F",
+      "pidSet": "srs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "cluster",
+      "title": "Приборка 17",
+      "description": "Комбинация 714→77E.",
+      "requestHeader": "714",
+      "responseFilter": "77E",
+      "pidSet": "gateway",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "gateway",
+      "title": "Шлюз 19",
+      "description": "Gateway 710→77A.",
+      "requestHeader": "710",
+      "responseFilter": "77A",
+      "pidSet": "gateway",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "bcm",
+      "title": "Центр. электроника 09",
+      "description": "BCM 712→77C.",
+      "requestHeader": "712",
+      "responseFilter": "77C",
+      "pidSet": "bcm",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "hybrid",
+      "title": "Гибрид / HV",
+      "description": "e-tron / PHEV блоки (ориентир 7E2).",
+      "requestHeader": "7E2",
+      "responseFilter": "7EA",
+      "pidSet": "hybrid",
+      "supportsMode03Dtc": true
+    }
+  ]
+}

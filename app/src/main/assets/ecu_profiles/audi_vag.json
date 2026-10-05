@@ -1,0 +1,110 @@
+{
+  "id": "audi_vag",
+  "title": "Audi VAG (MQB/MLB)",
+  "description": "Audi: Mode 01 + UDS identity. Адреса блоков как у VW; MLB может отличаться по DID.",
+  "requestHeader": "7E0",
+  "responseFilter": "7E8",
+  "vinPrefixes": ["WAU", "TRU", "WA1", "WUA", "93A", "99A"],
+  "detectCommands": ["22F187", "22F190", "22F191"],
+  "pids": [
+    {
+      "command": "0105",
+      "name": "Темп. охл. жидкости",
+      "unit": "°C",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 1,
+      "offset": -40,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "010C",
+      "name": "Обороты двигателя",
+      "unit": "RPM",
+      "bytes": 2,
+      "decode": "MODE01",
+      "scale": 0.25,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "010B",
+      "name": "MAP",
+      "unit": "кПа",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "0110",
+      "name": "MAF",
+      "unit": "г/с",
+      "bytes": 2,
+      "decode": "MODE01",
+      "scale": 0.01,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "0142",
+      "name": "Напряжение бортсети",
+      "unit": "В",
+      "bytes": 2,
+      "decode": "MODE01",
+      "scale": 0.001,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "015C",
+      "name": "Темп. масла",
+      "unit": "°C",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 1,
+      "offset": -40,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "22F187",
+      "name": "ECU SW id (F187)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "22F190",
+      "name": "VIN UDS (F190)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "22F191",
+      "name": "ECU HW id (F191)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    }
+  ]
+}

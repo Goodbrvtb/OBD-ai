@@ -23,7 +23,10 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var txtProfile: TextView
     private lateinit var txtVehicle: TextView
     private lateinit var spinHomeVehicle: Spinner
+    private lateinit var layoutMenuSections: LinearLayout
     private var homeVehicles: List<VehicleProfile> = emptyList()
+    private var psaSectionTitle: View? = null
+    private var psaSectionGrid: View? = null
     @Volatile private var suppressHomeVehicle = false
 
     private data class Tile(val titleRes: Int, val iconRes: Int, val action: () -> Unit)
@@ -54,7 +57,8 @@ class HomeActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        val host = findViewById<LinearLayout>(R.id.layoutMenuSections)
+        layoutMenuSections = findViewById(R.id.layoutMenuSections)
+        val host = layoutMenuSections
         addSection(
             host,
             R.string.home_section_connect,
@@ -83,11 +87,28 @@ class HomeActivity : AppCompatActivity() {
                 Tile(R.string.home_dtc, android.R.drawable.ic_menu_info_details) {
                     startActivity(Intent(this, DtcActivity::class.java))
                 },
+                Tile(R.string.home_service, android.R.drawable.ic_menu_manage) {
+                    startActivity(Intent(this, ServiceActivity::class.java))
+                },
                 Tile(R.string.home_ai, android.R.drawable.ic_menu_edit) {
                     startActivity(Intent(this, AiActivity::class.java))
                 }
             )
         )
+        // PSA — показываем только при подключении и марке PSA
+        val psaViews = addSectionReturning(
+            host,
+            R.string.home_section_psa,
+            listOf(
+                Tile(R.string.home_psa, android.R.drawable.ic_menu_compass) {
+                    startActivity(Intent(this, PsaActivity::class.java))
+                }
+            )
+        )
+        psaSectionTitle = psaViews.first
+        psaSectionGrid = psaViews.second
+        psaSectionTitle?.visibility = View.GONE
+        psaSectionGrid?.visibility = View.GONE
         addSection(
             host,
             R.string.home_section_logs,
@@ -121,6 +142,14 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun addSection(host: LinearLayout, titleRes: Int, tiles: List<Tile>) {
+        addSectionReturning(host, titleRes, tiles)
+    }
+
+    private fun addSectionReturning(
+        host: LinearLayout,
+        titleRes: Int,
+        tiles: List<Tile>
+    ): Pair<View, View> {
         val title = layoutInflater.inflate(R.layout.item_home_section, host, false) as TextView
         title.setText(titleRes)
         host.addView(title)
@@ -142,6 +171,7 @@ class HomeActivity : AppCompatActivity() {
             grid.addView(cell, lp)
         }
         host.addView(grid)
+        return title to grid
     }
 
     override fun onResume() {
@@ -205,5 +235,9 @@ class HomeActivity : AppCompatActivity() {
         } else {
             txtProfile.visibility = View.GONE
         }
+
+        val showPsa = elmOk && PsaOemCatalog.isPsaSession()
+        psaSectionTitle?.visibility = if (showPsa) View.VISIBLE else View.GONE
+        psaSectionGrid?.visibility = if (showPsa) View.VISIBLE else View.GONE
     }
 }

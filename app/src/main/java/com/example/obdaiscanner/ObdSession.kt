@@ -21,6 +21,14 @@ object ObdSession {
     @Volatile
     var ecuLabel: String = "—"
 
+    /** id блока из VehicleCatalog / BrandCatalog (ecm, tcm, abs…). */
+    @Volatile
+    var moduleId: String = "ecm"
+
+    /** id марки (generic, vaz, psa…). */
+    @Volatile
+    var brandId: String = "generic"
+
     @Volatile
     var connLabel: String = "Не подключено"
 
@@ -29,7 +37,6 @@ object ObdSession {
 
     @Volatile
     var profileLabel: String = "—"
-
     @Volatile
     var pollOwner: PollOwner = PollOwner.None
         private set
@@ -168,12 +175,21 @@ object ObdSession {
         return m
     }
 
-    fun markConnected(conn: String, ecu: String, vinValue: String? = vin, profileValue: String? = profileLabel) {
+    fun markConnected(
+        conn: String,
+        ecu: String,
+        vinValue: String? = vin,
+        profileValue: String? = profileLabel,
+        moduleIdValue: String? = null,
+        brandIdValue: String? = null
+    ) {
+        if (!moduleIdValue.isNullOrBlank()) moduleId = moduleIdValue
+        if (!brandIdValue.isNullOrBlank()) brandId = brandIdValue
         if (elmConnected && WorkLog.hasActiveSession()) {
             connLabel = conn
             ecuLabel = ecu
             WorkLog.updateSessionMeta(ecu = ecu)
-            WorkLog.append("Смена блока ЭБУ: $ecu")
+            WorkLog.append("Смена блока ЭБУ: $ecu ($moduleId)")
             return
         }
         elmConnected = true
@@ -222,6 +238,8 @@ object ObdSession {
         elmConnected = false
         connLabel = "Не подключено"
         ecuLabel = "—"
+        moduleId = "ecm"
+        brandId = "generic"
         vin = null
         profileLabel = "—"
         clearSensorHistory()

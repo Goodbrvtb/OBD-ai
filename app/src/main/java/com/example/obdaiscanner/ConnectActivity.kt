@@ -48,11 +48,18 @@ class ConnectActivity : BaseScreenActivity() {
     private lateinit var editMac: EditText
     private lateinit var editHost: EditText
     private lateinit var editPort: EditText
+    private lateinit var spinBrand: Spinner
+    private lateinit var txtBrandInfo: TextView
     private lateinit var spinModule: Spinner
     private lateinit var txtModuleInfo: TextView
     private lateinit var txtStatus: TextView
     private lateinit var txtLog: TextView
+    private lateinit var btnOpenPsa: Button
     private var bondedList: List<BluetoothDevice> = emptyList()
+    private var brands: List<BrandGroup> = emptyList()
+    private var brandModules: List<EcuModule> = emptyList()
+    @Volatile private var suppressBrand = false
+    @Volatile private var suppressModule = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,10 +73,16 @@ class ConnectActivity : BaseScreenActivity() {
         editMac = findViewById(R.id.editMac)
         editHost = findViewById(R.id.editHost)
         editPort = findViewById(R.id.editPort)
+        spinBrand = findViewById(R.id.spinBrand)
+        txtBrandInfo = findViewById(R.id.txtBrandInfo)
         spinModule = findViewById(R.id.spinModule)
         txtModuleInfo = findViewById(R.id.txtModuleInfo)
         txtStatus = findViewById(R.id.txtStatus)
         txtLog = findViewById(R.id.txtConnectLog)
+        btnOpenPsa = findViewById(R.id.btnOpenPsa)
+        btnOpenPsa.setOnClickListener {
+            startActivity(Intent(this, PsaActivity::class.java))
+        }
 
         WorkLog.init(this)
         getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_LAST_MAC, null)?.let {
@@ -86,30 +99,12 @@ class ConnectActivity : BaseScreenActivity() {
                 layoutWifi.visibility = if (pos == CONN_WIFI) View.VISIBLE else View.GONE
                 layoutBt.visibility = if (pos == CONN_WIFI || pos == CONN_DEMO) View.GONE else View.VISIBLE
                 if (pos == CONN_BT || pos == CONN_BLE) refreshBonded()
+                refreshPsaButton()
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
 
-        spinModule.adapter = SpinnerAdapters.of(this, VehicleCatalog.MODULES.map { it.title })
-        spinModule.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                val m = VehicleCatalog.MODULES[pos]
-                txtModuleInfo.text = "${m.description} · ATSH ${m.requestHeader}"
-                if (ObdSession.elmConnected) {
-                    thread {
-                        try {
-                            obd.selectModule(m)
-                            ObdSession.markConnected(ObdSession.connLabel, m.title)
-                            runOnUi { txtStatus.text = "✅ ${m.title}" }
-                        } catch (e: Exception) {
-                            runOnUi { txtLog.text = "Ошибка смены блока: ${e.message}" }
-                        }
-                    }
-                }
-            }
-            override fun onNothingSelected(p: AdapterView<*>?) {}
-        }
-        txtModuleInfo.text = VehicleCatalog.MODULES.first().description
+        setupBrandAndModules()
 
         spinDevice.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -125,6 +120,7 @@ class ConnectActivity : BaseScreenActivity() {
             ObdSession.disconnect()
             txtStatus.text = "Не подключено"
             txtLog.text = "Отключено"
+            refreshPsaButton()
         }
 
         requestPerms()
@@ -135,10 +131,104 @@ class ConnectActivity : BaseScreenActivity() {
         refreshStatusUi()
     }
 
+    private fun setupBrandAndModules() {
+        brands = BrandCatalog.all(this)
+        suppressBrand = true
+        spinBrand.adapter = SpinnerAdapters.of(this, brands.map { it.title })
+        val lastId = BrandCatalog.lastBrandId(this)
+        val brandIdx = brands.indexOfFirst { it.id == lastId }.takeIf { it >= 0 } ?: 0
+        spinBrand.setSelection(brandIdx)
+        suppressBrand = false
+
+        spinBrand.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (suppressBrand || pos !in brands.indices) return
+                val brand = brands[pos]
+                BrandCatalog.setLastBrandId(this@ConnectActivity, brand.id)
+                if (ObdSession.elmConnected) ObdSession.brandId = brand.id
+                txtBrandInfo.text = brand.description
+                bindModules(brand, preferModuleId = brandModules.getOrNull(spinModule.selectedItemPosition)?.id)
+                refreshPsaButton()
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
+        spinModule.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (suppressModule || pos !in brandModules.indices) return
+                val m = brandModules[pos]
+                txtModuleInfo.text = "${m.description} · ATSH ${m.requestHeader}"
+                if (ObdSession.elmConnected) {
+                    thread {
+                        try {
+                            obd.selectModule(m)
+                            ObdSession.markConnected(
+                                ObdSession.connLabel,
+                                m.title,
+                                moduleIdValue = m.id,
+                                brandIdValue = selectedBrand()?.id
+                            )
+                            runOnUi { txtStatus.text = "✅ ${m.title}" }
+                        } catch (e: Exception) {
+                            runOnUi { txtLog.text = "Ошибка смены блока: ${e.message}" }
+                        }
+                    }
+                }
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
+        bindModules(brands[brandIdx])
+    }
+
+    private fun bindModules(brand: BrandGroup, preferModuleId: String? = null) {
+        brandModules = brand.modules.ifEmpty { VehicleCatalog.MODULES }
+        txtBrandInfo.text = brand.description
+        suppressModule = true
+        spinModule.adapter = SpinnerAdapters.of(this, brandModules.map { it.title })
+        val idx = preferModuleId?.let { id ->
+            brandModules.indexOfFirst { it.id == id }.takeIf { it >= 0 }
+        } ?: 0
+        spinModule.setSelection(idx)
+        suppressModule = false
+        val m = brandModules[idx]
+        txtModuleInfo.text = "${m.description} · ATSH ${m.requestHeader}"
+    }
+
+    private fun selectedModule(): EcuModule =
+        brandModules.getOrElse(spinModule.selectedItemPosition) { VehicleCatalog.MODULES.first() }
+
+    private fun selectedBrand(): BrandGroup? =
+        brands.getOrNull(spinBrand.selectedItemPosition)
+
     private fun refreshStatusUi() {
         if (ObdSession.elmConnected) {
             txtStatus.text = "✅ ${ObdSession.ecuLabel}"
         }
+        refreshPsaButton()
+    }
+
+    /** Предложение открыть PSA. Отказ оставляет универсальное OBD-подключение. */
+    private fun offerPsaWindow() {
+        if (isFinishing || isDestroyed) return
+        ObdDialogs.appCompatBuilder(this)
+            .setTitle(R.string.connect_psa_offer_title)
+            .setMessage(R.string.connect_psa_offer_message)
+            .setPositiveButton(R.string.connect_psa_offer_yes) { _, _ ->
+                startActivity(Intent(this, PsaActivity::class.java))
+            }
+            .setNegativeButton(R.string.connect_psa_offer_no, null)
+            .setCancelable(true)
+            .create()
+            .also { ObdDialogs.ensureReadable(it) }
+            .show()
+    }
+
+    /** Кнопка PSA — после BT/BLE/Demo и марке PSA. */
+    private fun refreshPsaButton() {
+        val btLike = spinConnType.selectedItemPosition in listOf(CONN_BT, CONN_BLE, CONN_DEMO)
+        val show = ObdSession.elmConnected && btLike && PsaOemCatalog.isPsaSession()
+        btnOpenPsa.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun hasPerms(): Boolean = if (Build.VERSION.SDK_INT >= 31) {
@@ -209,7 +299,8 @@ class ConnectActivity : BaseScreenActivity() {
                 }
                 runOnUi { txtStatus.text = "Подключение..."; txtLog.text = "..." }
                 val transport = buildTransport(type)
-                val mod = VehicleCatalog.MODULES[spinModule.selectedItemPosition]
+                val mod = selectedModule()
+                val brand = selectedBrand()
                 obd.setTransport(transport)
                 obd.selectModule(mod)
                 obd.connect()
@@ -219,27 +310,54 @@ class ConnectActivity : BaseScreenActivity() {
                     }
                 }
                 val detect = try {
-                    obd.detectEcu(this@ConnectActivity)
+                    obd.detectEcu(this@ConnectActivity, preferredProfileId = brand?.ecuProfileId)
                 } catch (e: Exception) {
                     DebugLog.w("detectEcu: ${e.message}")
                     null
+                }
+                var brandId = brand?.id ?: "generic"
+                detect?.vin?.let { vin ->
+                    BrandCatalog.matchByVin(this@ConnectActivity, vin)?.let { matched ->
+                        brandId = matched.id
+                        if (brand?.id != matched.id) {
+                            BrandCatalog.setLastBrandId(this@ConnectActivity, matched.id)
+                            runOnUi {
+                                val idx = brands.indexOfFirst { it.id == matched.id }
+                                if (idx >= 0) {
+                                    suppressBrand = true
+                                    spinBrand.setSelection(idx)
+                                    suppressBrand = false
+                                    bindModules(matched, preferModuleId = mod.id)
+                                }
+                            }
+                        }
+                    }
                 }
                 ObdSession.markConnected(
                     spinConnType.selectedItem.toString(),
                     mod.title,
                     vinValue = detect?.vin,
-                    profileValue = detect?.profile?.title
+                    profileValue = detect?.profile?.title,
+                    moduleIdValue = mod.id,
+                    brandIdValue = brandId
                 )
                 ObdSession.markDetect(detect?.vin, detect?.profile)
                 runOnUi {
                     txtStatus.text = if (type == CONN_DEMO) "🎭 Демо · ${mod.title}" else "✅ ${mod.title}"
                     txtLog.text = buildString {
-                        append("OK · ATSH ${mod.requestHeader}\n")
+                        append("OK · ${brand?.title ?: "—"} · ATSH ${mod.requestHeader}\n")
                         detect?.notes?.forEach { append(it).append('\n') }
                         if (detect?.profile != null) {
                             append("PID профиля: ${detect.profile.pids.size}\n")
                         }
                         if (type == CONN_DEMO) append("Демо DTC: P0171 P0300 P0420")
+                        if (PsaOemCatalog.isPsaSession() && type != CONN_WIFI) {
+                            append("\nPSA: можно открыть окно PSA или остаться в OBD")
+                        }
+                    }
+                    refreshPsaButton()
+                    if (PsaOemCatalog.isPsaSession() && type in listOf(CONN_BT, CONN_BLE, CONN_DEMO)) {
+                        offerPsaWindow()
                     }
                 }
             } catch (e: Exception) {
@@ -258,7 +376,10 @@ class ConnectActivity : BaseScreenActivity() {
         thread {
             try {
                 runOnUi { txtLog.text = "Определение ЭБУ..." }
-                val result = obd.detectEcu(this@ConnectActivity)
+                val result = obd.detectEcu(
+                    this@ConnectActivity,
+                    preferredProfileId = selectedBrand()?.ecuProfileId
+                )
                 ObdSession.markDetect(result.vin, result.profile)
                 runOnUi {
                     txtLog.text = buildString {

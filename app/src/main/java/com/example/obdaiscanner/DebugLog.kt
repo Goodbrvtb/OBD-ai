@@ -7,7 +7,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 
 /**
  * Кольцевой debug-лог: Logcat + слушатели UI + файл (переживает рестарт процесса).
@@ -27,6 +29,8 @@ object DebugLog {
     private val timeFmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
     private var persistDir: File? = null
     private val writesSinceFlush = AtomicInteger(0)
+    private val persistQueued = AtomicBoolean(false)
+    private val persistLock = Any()
 
     fun initPersistence(context: Context) {
         persistDir = context.applicationContext.filesDir
@@ -63,10 +67,30 @@ object DebugLog {
 
     fun persistNow() {
         val dir = persistDir ?: return
-        try {
-            File(dir, PERSIST_FILE).writeText(snapshot(), Charsets.UTF_8)
-            writesSinceFlush.set(0)
-        } catch (_: Exception) {
+        val text = snapshot()
+        synchronized(persistLock) {
+            try {
+                File(dir, PERSIST_FILE).writeText(text, Charsets.UTF_8)
+                writesSinceFlush.set(0)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /**
+     * Сброс на диск вне вызывающего потока.
+     * sendCommand держит lock адаптера и логирует TX/RX — синхронная запись файла
+     * в этот момент подвешивает и опрос, и «Подготовить контекст».
+     */
+    private fun persistAsync() {
+        if (persistDir == null) return
+        if (!persistQueued.compareAndSet(false, true)) return
+        thread(name = "debug-persist", isDaemon = true) {
+            try {
+                persistNow()
+            } finally {
+                persistQueued.set(false)
+            }
         }
     }
 
@@ -79,7 +103,7 @@ object DebugLog {
             Log.e(TAG, msg, t)
             t.stackTrace.take(12).forEach { write("E", "  at $it") }
         }
-        persistNow()
+        persistAsync()
     }
 
     fun tx(cmd: String) = d("TX >> $cmd")
@@ -105,7 +129,7 @@ object DebugLog {
             }
         }
         if (writesSinceFlush.incrementAndGet() >= PERSIST_EVERY) {
-            persistNow()
+            persistAsync()
         }
     }
 }

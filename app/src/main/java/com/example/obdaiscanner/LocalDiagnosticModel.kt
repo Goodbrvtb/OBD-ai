@@ -73,6 +73,7 @@ class LocalDiagnosticModel(context: Context) {
                 hypotheses = o.getJSONArray("hypotheses").toStringList()
             )
         }
+        mergeExtraDtcs(context, dtcMap)
         dtcs = dtcMap
 
         val hypMap = mutableMapOf<String, HypInfo>()
@@ -135,8 +136,7 @@ class LocalDiagnosticModel(context: Context) {
         return dtcs[code]?.severity ?: 0
     }
 
-    private fun getStringFallback(code: String): String =
-        "код отсутствует в локальной базе"
+    private fun getStringFallback(code: String): String = UNKNOWN_DTC_TITLE
 
     fun infer(dtcCodes: List<String>, sensors: Map<String, Double>): Result {
         val scores = mutableMapOf<String, Double>()
@@ -306,6 +306,34 @@ class LocalDiagnosticModel(context: Context) {
         (0 until length()).map { getString(it) }
 
     companion object {
+        const val UNKNOWN_DTC_TITLE = "код отсутствует в локальной базе"
         private const val ASSET = "diagnostic_model.json"
+        private const val EXTRA_DTC = "dtc/brand_extra.json"
+        private const val PSA_DTC = "dtc/psa.json"
+    }
+
+    private fun mergeExtraDtcs(context: Context, into: MutableMap<String, DtcInfo>) {
+        loadDtcFile(context, EXTRA_DTC, into)
+        loadDtcFile(context, PSA_DTC, into)
+    }
+
+    private fun loadDtcFile(context: Context, asset: String, into: MutableMap<String, DtcInfo>) {
+        try {
+            val raw = context.assets.open(asset).bufferedReader().use { it.readText() }
+            val obj = JSONObject(raw)
+            obj.keys().forEach { code ->
+                val key = code.uppercase()
+                if (into.containsKey(key)) return@forEach
+                val o = obj.getJSONObject(code)
+                into[key] = DtcInfo(
+                    title = o.getString("title"),
+                    severity = o.optInt("severity", 50),
+                    causes = o.getJSONArray("causes").toStringList(),
+                    hypotheses = o.getJSONArray("hypotheses").toStringList()
+                )
+            }
+        } catch (e: Exception) {
+            DebugLog.w("DTC $asset: ${e.message}")
+        }
     }
 }

@@ -111,14 +111,117 @@ object ObdParsers {
         return vin.takeIf { it.length >= 8 }
     }
 
-    /** Из ответа ATDPN вытащить код протокола (цифра/hex). */
+    data class ReadinessReport(
+        val milOn: Boolean,
+        val dtcCount: Int,
+        val lines: List<String>
+    )
+
+    /**
+     * Mode 01 PID 01 — MIL + readiness monitors.
+     * Байты B/C/D: availability/completeness (spark vs compression).
+     */
+    fun parseReadiness(rawHex: String): ReadinessReport? {
+        val hex = rawHex.replace(" ", "").uppercase()
+        val idx = hex.indexOf("4101")
+        if (idx < 0 || hex.contains("NODATA")) return null
+        if (idx + 4 + 8 > hex.length) return null
+        val a = hex.substring(idx + 4, idx + 6).toIntOrNull(16) ?: return null
+        val b = hex.substring(idx + 6, idx + 8).toIntOrNull(16) ?: 0
+        val c = hex.substring(idx + 8, idx + 10).toIntOrNull(16) ?: 0
+        val d = hex.substring(idx + 10, idx + 12).toIntOrNull(16) ?: 0
+        val mil = (a and 0x80) != 0
+        val count = a and 0x7F
+        val diesel = (b and 0x08) != 0
+        val lines = mutableListOf<String>()
+        lines += "MIL: ${if (mil) "ГОРИТ" else "выкл"} · DTC: $count"
+        lines += if (diesel) "Тип: дизель" else "Тип: бензин"
+        fun mon(name: String, availBit: Int, doneBit: Int, availByte: Int, doneByte: Int) {
+            val avail = (availByte and availBit) != 0
+            if (!avail) return
+            val done = (doneByte and doneBit) == 0 // 0 = complete
+            lines += "• $name: ${if (done) "готов" else "не готов"}"
+        }
+        // Common (byte B): misfire, fuel, components — avail bits 0..2, complete inverted in same byte often
+        mon("Пропуски", 0x01, 0x10, b, b)
+        mon("Топливная система", 0x02, 0x20, b, b)
+        mon("Компоненты", 0x04, 0x40, b, b)
+        if (!diesel) {
+            mon("Катализатор", 0x01, 0x10, c, c)
+            mon("Подогрев катализатора", 0x02, 0x20, c, c)
+            mon("EVAP", 0x04, 0x40, c, c)
+            mon("Вторичный воздух", 0x08, 0x80, c, c)
+            mon("A/C refrigerant", 0x01, 0x10, d, d)
+            mon("Лямбда (O2)", 0x02, 0x20, d, d)
+            mon("Подогрев лямбды", 0x04, 0x40, d, d)
+            mon("EGR/VVT", 0x08, 0x80, d, d)
+        } else {
+            mon("NMHC cat", 0x01, 0x10, c, c)
+            mon("NOx/SCR", 0x02, 0x20, c, c)
+            mon("Boost", 0x04, 0x40, c, c)
+            mon("Exhaust gas", 0x08, 0x80, c, c)
+            mon("PM filter", 0x01, 0x10, d, d)
+            mon("EGR/VVT", 0x02, 0x20, d, d)
+        }
+        if (lines.size <= 2) lines += "Детали мониторов: ЭБУ не отдал биты / ATH?"
+        return ReadinessReport(mil, count, lines)
+    }
+
+    /** Краткий разбор Mode 06: сколько тидов ответило. */
+    fun summarizeMode06(rawHex: String): String {
+        val hex = rawHex.replace(" ", "").uppercase()
+        if (hex.contains("NODATA") || hex.contains("ERROR")) {
+            return "Mode 06: нет данных (ЭБУ не поддерживает или нужен другой протокол)"
+        }
+        val idx = hex.indexOf("46")
+        if (idx < 0) return "Mode 06: ответ без SID 46\n$hex".take(200)
+        val payload = hex.substring(idx + 2)
+        val pairs = payload.length / 2
+        return "Mode 06: получен ответ (~$pairs байт данных)\n" +
+            payload.chunked(32).joinToString("\n") { it.chunked(2).joinToString(" ") }.take(400)
+    }
+
+    /** Mode 02: DTC, вызвавший freeze frame + несколько PID. */
+    fun parseFreezeFrame(
+        dtcRaw: String,
+        pidValues: List<Pair<String, String>>
+    ): String {
+        val hex = dtcRaw.replace(" ", "").uppercase()
+        val trigger = if (hex.contains("4202")) {
+            val i = hex.indexOf("4202") + 4
+            if (i + 4 <= hex.length) {
+                val two = hex.substring(i, i + 4).toIntOrNull(16) ?: 0
+                if (two == 0) "нет кадра"
+                else decodeDtc(two)
+            } else "—"
+        } else if (hex.contains("NODATA")) {
+            "нет данных"
+        } else {
+            "—"
+        }
+        return buildString {
+            appendLine("Freeze Frame")
+            appendLine("DTC-триггер: $trigger")
+            if (pidValues.isEmpty()) {
+                appendLine("Нет PID снимка (NO DATA / нет сохранённого кадра)")
+            } else {
+                pidValues.forEach { (name, v) -> appendLine("• $name: $v") }
+            }
+        }.trim()
+    }
+
+    /**
+     * Из ответа ATDPN вытащить код протокола ELM (1 цифра/буква: 1–9, A–C).
+     * «0» / «A0» и прочий мусор клонов до BUS INIT — не фиксируем (иначе soft-reconnect шлёт ATSPA0).
+     */
     fun parseProtocolNumber(raw: String): String? {
         val s = raw.replace(" ", "").uppercase()
             .replace("OK", "")
             .replace(">", "")
             .trim()
         if (s.isEmpty() || s.contains("ERROR") || s == "?") return null
-        val m = Regex("[0-9A-F]{1,2}").find(s) ?: return null
-        return m.value
+        // один валидный код протокола; не жадничаем к двум hex-цифрам («A0»)
+        val m = Regex("^[\\s\\S]*?([1-9A-C])(?:[^0-9A-C]|$)").find(s) ?: return null
+        return m.groupValues[1]
     }
 }

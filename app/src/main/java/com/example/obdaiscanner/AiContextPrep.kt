@@ -171,13 +171,102 @@ object AiContextPrep {
     }
 
     /**
+     * Контекст для экрана PSA: OEM Mode 21 + Mode 01 + DTC/MIL (+ опционально лог).
+     * Не использует общий scanFoundSensors(), чтобы не потерять OEM-срезы.
+     */
+    fun preparePsa(obd: ObdManager?, includeWorkLog: Boolean = false): Pack {
+        val notes = mutableListOf<String>()
+        var dtcs = emptyList<String>()
+        var pending = emptyList<String>()
+        var milOn = false
+        var milCount = 0
+        var sensors = linkedMapOf<String, Double>()
+
+        if (obd != null) {
+            try {
+                obd.preparePsaOemBus()
+            } catch (e: Exception) {
+                notes += "Шина PSA: ${e.message}"
+            }
+            try {
+                val mil = obd.readMilStatus()
+                milOn = mil.first
+                milCount = mil.second
+                dtcs = obd.readDtcs()
+                pending = obd.readPendingDtcs()
+                ObdSession.milOn = milOn
+                ObdSession.milCount = milCount
+                ObdSession.lastDtcs = dtcs
+                ObdSession.lastPendingDtcs = pending
+                notes += "DTC с адаптера"
+            } catch (e: Exception) {
+                dtcs = ObdSession.lastDtcs
+                pending = ObdSession.lastPendingDtcs
+                milOn = ObdSession.milOn
+                milCount = ObdSession.milCount
+                notes += "DTC из кэша (${e.message})"
+            }
+            try {
+                // Активный OEM-профиль выбирается на экране PSA (autoSelect / spinner)
+                val oem = obd.readPidsGrouped(PsaOemCatalog.OEM_21CB, timeoutMs = 2500)
+                val mode01 = obd.readPidsGrouped(PsaOemCatalog.MODE01_CORE, timeoutMs = 1500)
+                val found = if (oem.isNotEmpty()) oem + mode01 else mode01
+                found.forEach {
+                    sensors[it.def.name] = it.value
+                    ObdSession.putSensor(it.def.name, it.value, it.def.unit)
+                }
+                ObdSession.lastFoundSensors = found
+                notes += "PSA [${PsaOemCatalog.activeProfileId}]: OEM=${oem.size}, Mode01=${mode01.size}"
+            } catch (e: Exception) {
+                sensors.putAll(ObdSession.sensorSnapshot())
+                notes += "Скан PSA не удался (${e.message}) — кэш (${sensors.size})"
+            }
+        } else {
+            dtcs = ObdSession.lastDtcs
+            pending = ObdSession.lastPendingDtcs
+            milOn = ObdSession.milOn
+            milCount = ObdSession.milCount
+            sensors.putAll(ObdSession.sensorSnapshot())
+            notes += "Нет подключения — кэш сессии"
+        }
+
+        var workLog = ""
+        var workLogLabel = ""
+        var workLogSessionId: String? = null
+        if (includeWorkLog) {
+            val loaded = loadWorkLog(null)
+            workLog = loaded.first
+            workLogLabel = loaded.second
+            workLogSessionId = loaded.third
+            notes += "Лог: $workLogLabel"
+        }
+
+        val opts = Options(includeDtcs = true, includeSensors = true, includeWorkLog = includeWorkLog)
+        return Pack(
+            options = opts,
+            dtcs = dtcs,
+            pendingDtcs = pending,
+            milOn = milOn,
+            milCount = milCount,
+            sensors = sensors,
+            workLog = workLog,
+            workLogLabel = workLogLabel,
+            preparedAtMs = System.currentTimeMillis(),
+            notes = notes,
+            workLogSessionId = workLogSessionId
+        )
+    }
+
+    /**
      * Активный сбор: с адаптера (если подключён) + лог.
      * Вызывать в фоне.
      */
     fun prepare(
         obd: ObdManager?,
         options: Options,
-        workLogSession: WorkLog.SessionInfo?
+        workLogSession: WorkLog.SessionInfo?,
+        frozenWorkLog: Triple<String, String, String?>? = null,
+        useSessionCache: Boolean = false
     ): Pack {
         if (!options.any()) throw IllegalStateException("Отметьте хотя бы один источник")
         val notes = mutableListOf<String>()
@@ -188,9 +277,10 @@ object AiContextPrep {
         var sensors = emptyMap<String, Double>()
         var workLog = ""
         var workLogLabel = ""
+        val liveAdapter = obd != null && !useSessionCache
 
         if (options.includeDtcs) {
-            if (obd != null) {
+            if (liveAdapter && obd != null) {
                 try {
                     val mil = obd.readMilStatus()
                     milOn = mil.first
@@ -218,16 +308,19 @@ object AiContextPrep {
                 pending = ObdSession.lastPendingDtcs
                 milOn = ObdSession.milOn
                 milCount = ObdSession.milCount
-                notes += if (dtcs.isEmpty() && !milOn) {
-                    "Нет подключения и сохранённых DTC — сначала подключитесь или откройте экран «Ошибки»"
-                } else {
-                    "Нет подключения — DTC из кэша сессии"
+                notes += when {
+                    useSessionCache ->
+                        "DTC на момент нажатия: лог пишется, адаптер не читаем повторно"
+                    dtcs.isEmpty() && !milOn ->
+                        "Нет подключения и сохранённых DTC — сначала подключитесь или откройте экран «Ошибки»"
+                    else ->
+                        "Нет подключения — DTC из кэша сессии"
                 }
             }
         }
 
         if (options.includeSensors) {
-            if (obd != null) {
+            if (liveAdapter && obd != null) {
                 try {
                     val found = obd.scanFoundSensors()
                     ObdSession.lastFoundSensors = found
@@ -241,21 +334,28 @@ object AiContextPrep {
                 }
             } else {
                 sensors = ObdSession.sensorSnapshot()
-                notes += if (sensors.isEmpty()) {
-                    "Нет подключения и показаний — подключитесь или откройте «Датчики»"
-                } else {
-                    "Нет подключения — показания из кэша (${sensors.size})"
+                notes += when {
+                    useSessionCache ->
+                        "Датчики на момент нажатия (${sensors.size}): лог пишется, повторный скан не запускаем"
+                    sensors.isEmpty() ->
+                        "Нет подключения и показаний — подключитесь или откройте «Датчики»"
+                    else ->
+                        "Нет подключения — показания из кэша (${sensors.size})"
                 }
             }
         }
 
         var workLogSessionId: String? = null
         if (options.includeWorkLog) {
-            val loaded = loadWorkLog(workLogSession)
-            workLog = loaded.first
+            val loaded = frozenWorkLog ?: loadWorkLog(workLogSession)
+            workLog = truncateLog(loaded.first)
             workLogLabel = loaded.second
             workLogSessionId = loaded.third
-            notes += if (workLog.isBlank()) "Лог работы пуст ($workLogLabel)" else "Лог работы: $workLogLabel"
+            notes += when {
+                workLog.isBlank() -> "Лог работы пуст ($workLogLabel)"
+                frozenWorkLog != null -> "Лог зафиксирован на момент нажатия: $workLogLabel"
+                else -> "Лог работы: $workLogLabel"
+            }
         }
 
         return Pack(

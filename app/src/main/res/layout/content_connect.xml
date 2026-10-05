@@ -48,8 +48,16 @@
         </LinearLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Блок ЭБУ" android:textColor="#90CAF9" android:textStyle="bold"
+            android:text="Концерн / марка" android:textColor="#90CAF9" android:textStyle="bold"
             android:layout_marginTop="12dp"/>
+        <Spinner android:id="@+id/spinBrand" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+        <TextView android:id="@+id/txtBrandInfo" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="#AAAAAA" android:textSize="12sp"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Блок ЭБУ" android:textColor="#90CAF9" android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
         <Spinner android:id="@+id/spinModule" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"/>
         <TextView android:id="@+id/txtModuleInfo" android:layout_width="match_parent"
@@ -64,6 +72,11 @@
         <Button android:id="@+id/btnDisconnect" android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Отключить" android:backgroundTint="#C62828" android:textColor="#FFF"/>
+        <Button android:id="@+id/btnOpenPsa" android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="@string/connect_open_psa"
+            android:backgroundTint="#6A1B9A" android:textColor="#FFF"/>
 
         <TextView android:id="@+id/txtStatus" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="12dp"

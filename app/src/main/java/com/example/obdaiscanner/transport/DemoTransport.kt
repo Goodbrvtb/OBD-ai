@@ -98,11 +98,14 @@ class DemoTransport : ObdTransport {
             c == "0140" -> frame("4140FED00000")
             c == "0101" -> {
                 val a = if (milOn && !dtcCleared) 0x83 else 0x00 // MIL + 3 DTC
-                frame("4101" + "%02X".format(a) + "000000")
+                // B: misfire/fuel/comp available+ready; C/D: типичные spark-мониторы
+                frame("4101" + "%02X".format(a) + "070F0E")
             }
             c == "03" -> {
-                if (dtcCleared) frame("430000")
-                else frame("43017103000420") // P0171, P0300, P0420
+                // 43 + count(03) + P0171 P0300 P0420 — count-байт обязателен,
+                // иначе парсер может принять 01 за число кодов.
+                if (dtcCleared) frame("4300")
+                else frame("4303017103000420")
             }
             c == "07" -> {
                 if (dtcCleared) frame("470000")
@@ -113,12 +116,48 @@ class DemoTransport : ObdTransport {
                 milOn = false
                 frame("44")
             }
+            c == "0A" -> {
+                if (dtcCleared) frame("4A0000")
+                else frame("4A0171") // permanent P0171
+            }
+            c == "0202" -> {
+                if (dtcCleared) frame("42020000")
+                else frame("42020171") // freeze trigger P0171
+            }
+            c == "020C" -> frame("420C0C80") // ~800 RPM in freeze
+            c == "020D" -> frame("420D00")
+            c == "0205" -> frame("42055A") // 50°C
+            c == "020B" -> frame("420B28")
+            c == "0211" -> frame("421120")
+            c == "06" || c == "0600" -> frame("46010100000000")
+            c == "0801" || c == "0802" -> frame("48" + c.removePrefix("08") + "00")
+            c == "0904" -> frame("490444454D4F43414C") // DEMOCAL
+            c == "0906" -> frame("4906A1B2C3D4")
+            c == "14FFFFFF" || c.startsWith("14") -> frame("54")
+            c.startsWith("31") -> frame("71" + c.removePrefix("31").take(4) + "00")
+            c.startsWith("2E") -> frame("6E" + c.removePrefix("2E").take(4))
+            c == "1003" -> frame("5003")
+            c == "1001" -> frame("5001")
+            c == "10C0" -> frame("50C0")
+            c.startsWith("2F") -> {
+                val rest = c.removePrefix("2F")
+                val did = rest.take(4).padEnd(4, '0')
+                val ctrl = rest.drop(4).take(2).ifBlank { "00" }
+                frame("6F$did$ctrl")
+            }
             c == "0902" -> vinFrame()
             c == "22F187" -> frame("62F1874544433137") // "EDC17" ascii-ish demo
             c == "22F190" -> frame("62F190564633") // start of VIN VF3…
             c == "22F191" -> frame("62F19144454D4F") // "DEMO"
             c == "22F19E" -> frame("62F19E43414C31")
+            c == "22F080" -> frame("62F0804544433137433130") // EDC17C10
+            c == "22F0FE" -> frame("62F0FE44454D4F")
+            c == "2180" || c == "21FE" -> frame("61" + c.substring(2) + "4544433137")
+            c == "21CB8001" || c == "21CB" -> frame(oem21CbFrame())
             c.startsWith("01") && c.length == 4 -> pidMode01(c)
+            // PSA OEM: длинные заглушки под полный каталог (реальные срезы — в 21CB)
+            c.startsWith("21") && c.length >= 4 -> frame(oemGenericFrame(c))
+            c.startsWith("22") && c.length >= 6 -> frame(udsGenericFrame(c))
             c.startsWith("22") -> "NO DATA"
             else -> {
                 if (c.startsWith("AT")) "OK" else "NO DATA"
@@ -153,6 +192,47 @@ class DemoTransport : ObdTransport {
         "726" -> "72E"
         "720" -> "728"
         else -> "7E8"
+    }
+
+    private fun oemGenericFrame(cmd: String): String {
+        val sid = "61" + cmd.removePrefix("21").take(2).padEnd(2, '0')
+        val chars = CharArray(120) { '0' }
+        sid.forEachIndexed { i, ch -> if (i < chars.size) chars[i] = ch }
+        // немного «живых» байт, чтобы автовыбор профиля не видел сплошные нули
+        putHex(chars, 12, "%04X".format(800 + tick % 200))
+        putHex(chars, 24, "0BB8")
+        putHex(chars, 36, "0032")
+        return String(chars)
+    }
+
+    private fun udsGenericFrame(cmd: String): String {
+        val did = cmd.removePrefix("22").take(4).padEnd(4, '0')
+        val payload = "62$did" + "%04X".format(1000 + tick % 500) + "0000"
+        return frame(payload)
+    }
+
+    private fun putHex(chars: CharArray, start: Int, hex: String) {
+        hex.forEachIndexed { i, ch ->
+            if (start + i in chars.indices) chars[start + i] = ch
+        }
+    }
+
+    /** Синтетический кадр 21CB… с полями под PsaOemCatalog. */
+    private fun oem21CbFrame(): String {
+        val chars = CharArray(96) { '0' }
+        putHex(chars, 0, "61CB")
+        putHex(chars, 24, "0BB8") // soot 3.000 g/l
+        putHex(chars, 28, "1E")   // cinder 30%
+        putHex(chars, 36, "0032") // ΔP 50 mbar
+        putHex(chars, 40, "05DC") // tank 1500 ml
+        putHex(chars, 44, "0320") // remain 800 ml
+        putHex(chars, 48, "0014") // deposits 20 g
+        putHex(chars, 56, "012C") // temp 300 °C
+        putHex(chars, 61, "1")    // REGEN on
+        putHex(chars, 62, "01F4") // last regen 500 km
+        putHex(chars, 66, "0258") // avg10 600 km
+        putHex(chars, 74, "00C350") // filter life 50000 km
+        return String(chars)
     }
 
     private fun vinFrame(): String {

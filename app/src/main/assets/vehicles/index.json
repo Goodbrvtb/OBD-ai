@@ -1,0 +1,9 @@
+{
+  "brands": [
+    "generic.json",
+    "psa.json",
+    "vw.json",
+    "audi.json",
+    "vaz.json"
+  ]
+}

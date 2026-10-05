@@ -260,11 +260,12 @@ class SensorsActivity : BaseScreenActivity() {
                     }
                     if (gotAny) failStreak = 0 else {
                         failStreak++
-                        if (failStreak >= 3) {
+                        // NODATA по PID ≠ мёртвый BT: soft-reconnect только если сокет уже мёртв
+                        if (failStreak >= 3 && !obd.isConnected) {
                             if (!reconnectTried && obd.trySoftReconnect()) {
                                 reconnectTried = true
                                 failStreak = 0
-                                WorkLog.append("Опрос: soft-reconnect после пустых ответов")
+                                WorkLog.append("Опрос: soft-reconnect после потери сокета")
                             } else {
                                 ObdSession.markLinkLost("Адаптер не отвечает (опрос датчиков)")
                                 runOnUi {
@@ -275,6 +276,9 @@ class SensorsActivity : BaseScreenActivity() {
                                 }
                                 return@thread
                             }
+                        } else if (failStreak == 3 && obd.isConnected) {
+                            DebugLog.w("Опрос: 3 пустых цикла, BT жив — продолжаем без reconnect")
+                            failStreak = 0
                         }
                     }
                     cycle++

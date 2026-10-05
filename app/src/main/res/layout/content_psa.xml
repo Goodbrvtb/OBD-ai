@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/obd_surface"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/txtPsaHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/obd_on_surface"
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:text="@string/psa_header_default"/>
+
+    <TextView
+        android:id="@+id/txtPsaHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/obd_muted"
+        android:textSize="12sp"
+        android:text="@string/psa_hint"/>
+
+    <Spinner
+        android:id="@+id/spinPsaProfile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <Button
+            android:id="@+id/btnPsaScan"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/psa_scan"
+            android:textSize="12sp"/>
+
+        <Button
+            android:id="@+id/btnPsaPoll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="@string/psa_poll"
+            android:textSize="12sp"/>
+
+        <Button
+            android:id="@+id/btnPsaStop"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="@string/psa_stop"
+            android:textSize="12sp"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="4dp">
+
+        <Button
+            android:id="@+id/btnPsaDtc"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/psa_dtc"
+            android:textSize="12sp"/>
+
+        <Button
+            android:id="@+id/btnPsaOemProbe"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="@string/psa_oem_probe"
+            android:textSize="12sp"/>
+
+        <Button
+            android:id="@+id/btnPsaAi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="@string/psa_ai"
+            android:textSize="12sp"
+            android:backgroundTint="#1565C0"
+            android:textColor="#FFF"/>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnPsaClearDtc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/psa_clear"
+        android:textSize="12sp"
+        android:backgroundTint="#C62828"
+        android:textColor="#FFF"/>
+
+    <TextView
+        android:id="@+id/txtPsaStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/obd_warn"
+        android:textSize="12sp"
+        android:fontFamily="monospace"
+        android:text=""/>
+
+    <ScrollView
+        android:id="@+id/scrollPsaAi"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.4"
+        android:layout_marginTop="6dp"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/txtPsaAi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/obd_on_surface"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:padding="8dp"
+            android:background="#1AFFFFFF"/>
+    </ScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/listPsa"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.6"
+        android:layout_marginTop="8dp"/>
+
+    <TextView
+        android:id="@+id/txtPsaEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.6"
+        android:gravity="center"
+        android:textColor="@color/obd_muted"
+        android:text="@string/psa_empty"
+        android:visibility="gone"/>
+</LinearLayout>

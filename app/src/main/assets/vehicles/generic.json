@@ -1,0 +1,90 @@
+{
+  "id": "generic",
+  "title": "Универсальный (OBD-II)",
+  "description": "Стандартные адреса ISO 15765-4. Подходит для старта на любой марке.",
+  "vinPrefixes": [],
+  "ecuProfileId": "generic_uds",
+  "modules": [
+    {
+      "id": "ecm",
+      "title": "Двигатель (ECM)",
+      "description": "Силовой агрегат, Mode 01/03. Заголовок 7E0.",
+      "requestHeader": "7E0",
+      "responseFilter": "7E8",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "broadcast",
+      "title": "Все ЭБУ (broadcast 7DF)",
+      "description": "Функциональный запрос ко всем блокам.",
+      "requestHeader": "7DF",
+      "responseFilter": "",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "tcm",
+      "title": "АКПП / CVT (TCM)",
+      "description": "Трансмиссия 7E1.",
+      "requestHeader": "7E1",
+      "responseFilter": "7E9",
+      "pidSet": "tcm",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "abs",
+      "title": "ABS / ESP",
+      "description": "Типичный адрес 760.",
+      "requestHeader": "760",
+      "responseFilter": "768",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "abs_alt",
+      "title": "ABS (альт. 7B0)",
+      "description": "Альтернативный адрес ABS/ESP.",
+      "requestHeader": "7B0",
+      "responseFilter": "7B8",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "srs",
+      "title": "Подушки (SRS)",
+      "description": "Часто 780. Доступ ограничен.",
+      "requestHeader": "780",
+      "responseFilter": "788",
+      "pidSet": "srs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "bcm",
+      "title": "Кузов (BCM)",
+      "description": "Типичный 726.",
+      "requestHeader": "726",
+      "responseFilter": "72E",
+      "pidSet": "bcm",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "hybrid",
+      "title": "Гибрид / HV-батарея",
+      "description": "Часто 7E2/7E3.",
+      "requestHeader": "7E2",
+      "responseFilter": "7EA",
+      "pidSet": "hybrid",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "gateway",
+      "title": "Шлюз / приборка",
+      "description": "Адрес 720.",
+      "requestHeader": "720",
+      "responseFilter": "728",
+      "pidSet": "gateway",
+      "supportsMode03Dtc": false
+    }
+  ]
+}

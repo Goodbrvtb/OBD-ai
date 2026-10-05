@@ -1,0 +1,99 @@
+{
+  "id": "psa",
+  "title": "PSA / Stellantis",
+  "description": "Peugeot, Citroën, DS, Opel (после PSA). Diesel DCM/EDC/MED, АКПП AM6/AL4, BSI, ESP Bosch.",
+  "vinPrefixes": ["VF3", "VF7", "VR3", "VR7", "UU1", "W0L", "W0V", "1C4", "VS7"],
+  "ecuProfileId": "psa_diesel",
+  "modules": [
+    {
+      "id": "ecm",
+      "title": "Двигатель (ECM)",
+      "description": "EDC17 / MED17 / DCM / SID. Mode 01 + Mode 22 identity.",
+      "requestHeader": "7E0",
+      "responseFilter": "7E8",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "broadcast",
+      "title": "Broadcast 7DF",
+      "description": "Функциональный опрос всех блоков.",
+      "requestHeader": "7DF",
+      "responseFilter": "",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "tcm",
+      "title": "АКПП AM6 / AT6 / AL4",
+      "description": "Коробка 7E1. На части кузовов — OEM-протокол.",
+      "requestHeader": "7E1",
+      "responseFilter": "7E9",
+      "pidSet": "tcm",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "tcm_alt",
+      "title": "АКПП (альт. 6A9)",
+      "description": "Альтернативный адрес КПП на ряде PSA.",
+      "requestHeader": "6A9",
+      "responseFilter": "629",
+      "pidSet": "tcm",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "abs",
+      "title": "ABS / ESP (6B0)",
+      "description": "Типичный Bosch ESP на PSA.",
+      "requestHeader": "6B0",
+      "responseFilter": "690",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "abs_alt",
+      "title": "ABS / ESP (760)",
+      "description": "Запасной адрес, если 6B0 даёт NO DATA.",
+      "requestHeader": "760",
+      "responseFilter": "768",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "bsi",
+      "title": "BSI / кузов",
+      "description": "Блок комфорта BSI. Часто 752.",
+      "requestHeader": "752",
+      "responseFilter": "75A",
+      "pidSet": "bcm",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "srs",
+      "title": "Подушки (SRS)",
+      "description": "Airbag. Доступ через ELM часто ограничен.",
+      "requestHeader": "780",
+      "responseFilter": "788",
+      "pidSet": "srs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "eps",
+      "title": "ЭУР (DAE)",
+      "description": "Электроусилитель. Адрес ориентировочный.",
+      "requestHeader": "6B5",
+      "responseFilter": "695",
+      "pidSet": "srs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "hybrid",
+      "title": "Гибрид / HV",
+      "description": "Hybrid / PHEV силовая электроника.",
+      "requestHeader": "7E2",
+      "responseFilter": "7EA",
+      "pidSet": "hybrid",
+      "supportsMode03Dtc": true
+    }
+  ]
+}

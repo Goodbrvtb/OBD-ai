@@ -1,0 +1,110 @@
+{
+  "id": "vaz_bosch",
+  "title": "ВАЗ / Lada (Bosch)",
+  "description": "Lada Granta/Vesta/XRAY: Mode 01 + UDS identity. OEM Mode 22 ограничен.",
+  "requestHeader": "7E0",
+  "responseFilter": "7E8",
+  "vinPrefixes": ["XTA", "X960", "X9L", "X9F", "XTT", "Z8T"],
+  "detectCommands": ["22F187", "22F190"],
+  "pids": [
+    {
+      "command": "0105",
+      "name": "Темп. охл. жидкости",
+      "unit": "°C",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 1,
+      "offset": -40,
+      "signed": false,
+      "hint": "Частые жалобы на термостат / датчик ОЖ."
+    },
+    {
+      "command": "010C",
+      "name": "Обороты двигателя",
+      "unit": "RPM",
+      "bytes": 2,
+      "decode": "MODE01",
+      "scale": 0.25,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "010B",
+      "name": "MAP",
+      "unit": "кПа",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "Многие моторы ВАЗ на MAP."
+    },
+    {
+      "command": "0111",
+      "name": "Положение дросселя",
+      "unit": "%",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 0.3921568627,
+      "offset": 0,
+      "signed": false,
+      "hint": "Загрязнение дросселя — частая причина плавающих ХХ."
+    },
+    {
+      "command": "0142",
+      "name": "Напряжение бортсети",
+      "unit": "В",
+      "bytes": 2,
+      "decode": "MODE01",
+      "scale": 0.001,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "0106",
+      "name": "STFT банк 1",
+      "unit": "%",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 0.78125,
+      "offset": -100,
+      "signed": false,
+      "hint": "Бедная/богатая смесь по корректору."
+    },
+    {
+      "command": "0107",
+      "name": "LTFT банк 1",
+      "unit": "%",
+      "bytes": 1,
+      "decode": "MODE01",
+      "scale": 0.78125,
+      "offset": -100,
+      "signed": false,
+      "hint": ""
+    },
+    {
+      "command": "22F187",
+      "name": "ECU SW id (F187)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "На части ЭБУ NO DATA — нормально."
+    },
+    {
+      "command": "22F190",
+      "name": "VIN UDS (F190)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": ""
+    }
+  ]
+}

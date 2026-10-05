@@ -61,7 +61,7 @@ object AppGuide {
         appendLine("ОБЩИЙ ПОРЯДОК ДИАГНОСТИКИ")
         appendLine("1) Подключение или Демо")
         appendLine("2) Все датчики → Скан / Опрос")
-        appendLine("3) Ошибки (DTC)")
+        appendLine("3) Ошибки (DTC) · Сервис (процедуры блока)")
         appendLine("4) Настройки AI (один раз) → AI / диагностика")
     }
 

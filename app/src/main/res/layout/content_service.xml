@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/obd_surface"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/txtServiceEcu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/obd_on_surface"
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:text="ЭБУ: —"/>
+
+    <TextView
+        android:id="@+id/txtServiceHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/obd_muted"
+        android:textSize="12sp"
+        android:text="@string/service_hint"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/listService"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"/>
+
+    <TextView
+        android:id="@+id/txtServiceEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:textColor="@color/obd_muted"
+        android:text="@string/service_empty"
+        android:visibility="gone"/>
+
+    <TextView
+        android:id="@+id/txtServiceResult"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="160dp"
+        android:scrollbars="vertical"
+        android:layout_marginTop="8dp"
+        android:padding="10dp"
+        android:background="@color/obd_bg"
+        android:textColor="@color/obd_on_surface"
+        android:textSize="12sp"
+        android:fontFamily="monospace"
+        android:text="@string/service_result_placeholder"/>
+</LinearLayout>
