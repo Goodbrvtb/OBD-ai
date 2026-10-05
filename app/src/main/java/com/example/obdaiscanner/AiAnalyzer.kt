@@ -27,10 +27,17 @@ class AiAnalyzer(context: Context) {
             if (pack.options.includeSensors) pack.sensors else emptyMap()
         )
         val base = localModel.format(result)
-        return if (pack.options.includeWorkLog && pack.workLog.isNotBlank()) {
-            base + "\n\n— Лог работы (${pack.workLogLabel}) —\n" +
-                AiContextPrep.truncateLog(pack.workLog, 400)
-        } else base
+        return buildString {
+            append(base)
+            if (pack.options.includeWorkLog && pack.workLog.isNotBlank()) {
+                append("\n\n— Лог работы (${pack.workLogLabel}) —\n")
+                append(AiContextPrep.truncateLog(pack.workLog, 400))
+            }
+            if (pack.options.includeTrip && pack.tripSummary.isNotBlank()) {
+                append("\n\n— Поездка (${pack.tripLabel}) —\n")
+                append(AiContextPrep.truncateLog(pack.tripSummary, 500))
+            }
+        }
     }
 
     /** Короткая сводка правил — вкладывается в промпт LLM как гипотеза. */

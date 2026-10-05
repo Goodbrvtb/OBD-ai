@@ -31,7 +31,9 @@ object AiPromptBuilder {
         includeSensors: Boolean = true,
         pendingDtcs: List<String> = ObdSession.lastPendingDtcs,
         milOn: Boolean = ObdSession.milOn,
-        milCount: Int = ObdSession.milCount
+        milCount: Int = ObdSession.milCount,
+        tripSummary: String = "",
+        tripLabel: String = ""
     ): Prompt = Prompt(
         system = if (compact) SYSTEM_COMPACT else SYSTEM_FULL,
         user = buildUser(
@@ -45,7 +47,9 @@ object AiPromptBuilder {
             includeSensors = includeSensors,
             pendingDtcs = pendingDtcs,
             milOn = milOn,
-            milCount = milCount
+            milCount = milCount,
+            tripSummary = tripSummary,
+            tripLabel = tripLabel
         )
     )
 
@@ -66,7 +70,11 @@ object AiPromptBuilder {
         includeSensors = pack.options.includeSensors,
         pendingDtcs = pack.pendingDtcs,
         milOn = pack.milOn,
-        milCount = pack.milCount
+        milCount = pack.milCount,
+        tripSummary = if (pack.options.includeTrip) {
+            truncateForPrompt(pack.tripSummary, if (compact) 700 else 3_000)
+        } else "",
+        tripLabel = pack.tripLabel
     )
 
     private fun buildUser(
@@ -80,7 +88,9 @@ object AiPromptBuilder {
         includeSensors: Boolean,
         pendingDtcs: List<String>,
         milOn: Boolean,
-        milCount: Int
+        milCount: Int,
+        tripSummary: String,
+        tripLabel: String
     ): String = buildString {
         val ctx = ObdApp.instance
         val vehicle = ctx?.let { VehicleProfiles.load(it).forPrompt() }.orEmpty()
@@ -144,6 +154,13 @@ object AiPromptBuilder {
             if (workLogLabel.isNotBlank()) append(" («").append(workLogLabel).append("»)")
             append(":\n")
             append(workLog.trim()).append('\n')
+        }
+
+        if (tripSummary.isNotBlank()) {
+            append("\nПоездка CSV+GPS")
+            if (tripLabel.isNotBlank()) append(" («").append(tripLabel).append("»)")
+            append(":\n")
+            append(tripSummary.trim()).append('\n')
         }
 
         val sum = localSummary.trim()

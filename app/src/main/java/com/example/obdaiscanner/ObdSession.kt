@@ -106,6 +106,7 @@ object ObdSession {
             q.addLast(Sample(System.currentTimeMillis(), value))
             while (q.size > HISTORY_MAX) q.removeFirst()
         }
+        TripRecorder.onSensorUpdate(name)
     }
 
     /** Потокобезопасная копия текущих показаний (без CME при опросе). */
@@ -230,6 +231,9 @@ object ObdSession {
 
     fun disconnect() {
         stopAllPolling()
+        if (TripRecorder.isRecording()) {
+            TripRecorder.stop()
+        }
         try {
             manager?.clearProfile()
             manager?.disconnect()

@@ -32,12 +32,15 @@ class AiActivity : BaseScreenActivity() {
     private lateinit var chkDtcs: CheckBox
     private lateinit var chkSensors: CheckBox
     private lateinit var chkWorkLog: CheckBox
+    private lateinit var chkTrip: CheckBox
     private lateinit var spinWorkLog: Spinner
+    private lateinit var spinTrip: Spinner
     private lateinit var btnPrepare: Button
     private lateinit var btnCtxAll: Button
     private lateinit var txtContext: TextView
 
     private var workLogSessions: List<WorkLog.SessionInfo> = emptyList()
+    private var tripSessions: List<TripRecorder.TripInfo> = emptyList()
     @Volatile private var preparing = false
 
     private var suppressSpinner = false
@@ -69,7 +72,9 @@ class AiActivity : BaseScreenActivity() {
         chkDtcs = findViewById(R.id.chkAiDtcs)
         chkSensors = findViewById(R.id.chkAiSensors)
         chkWorkLog = findViewById(R.id.chkAiWorkLog)
+        chkTrip = findViewById(R.id.chkAiTrip)
         spinWorkLog = findViewById(R.id.spinAiWorkLogSession)
+        spinTrip = findViewById(R.id.spinAiTrip)
         btnPrepare = findViewById(R.id.btnPrepareContext)
         btnCtxAll = findViewById(R.id.btnAiCtxAll)
         txtContext = findViewById(R.id.txtAiContextSummary)
@@ -108,16 +113,19 @@ class AiActivity : BaseScreenActivity() {
             chkDtcs.isChecked = true
             chkSensors.isChecked = true
             chkWorkLog.isChecked = true
+            chkTrip.isChecked = true
             refreshContextUi()
         }
         val onChk = { _: android.widget.CompoundButton, _: Boolean -> refreshContextUi() }
         chkDtcs.setOnCheckedChangeListener(onChk)
         chkSensors.setOnCheckedChangeListener(onChk)
         chkWorkLog.setOnCheckedChangeListener(onChk)
+        chkTrip.setOnCheckedChangeListener(onChk)
         btnPrepare.setOnClickListener { prepareContext() }
 
         reloadSpinnersFromPrefs()
         reloadWorkLogSessions()
+        reloadTripSessions()
         ObdSession.aiPreparedContext?.let { txtContext.text = it.summary() }
         refreshContextUi()
     }
@@ -126,6 +134,7 @@ class AiActivity : BaseScreenActivity() {
         super.onResume()
         if (!analyzing) reloadSpinnersFromPrefs()
         reloadWorkLogSessions()
+        reloadTripSessions()
         refreshSummary()
         refreshContextUi()
     }
@@ -232,7 +241,9 @@ class AiActivity : BaseScreenActivity() {
         chkDtcs.isEnabled = enabled
         chkSensors.isEnabled = enabled
         chkWorkLog.isEnabled = enabled
+        chkTrip.isEnabled = enabled
         spinWorkLog.isEnabled = enabled && chkWorkLog.isChecked
+        spinTrip.isEnabled = enabled && chkTrip.isChecked
         btnPrepare.isEnabled = enabled
         btnCtxAll.isEnabled = enabled
     }
@@ -240,11 +251,15 @@ class AiActivity : BaseScreenActivity() {
     private fun selectedContextOptions(): AiContextPrep.Options = AiContextPrep.Options(
         includeDtcs = chkDtcs.isChecked,
         includeSensors = chkSensors.isChecked,
-        includeWorkLog = chkWorkLog.isChecked
+        includeWorkLog = chkWorkLog.isChecked,
+        includeTrip = chkTrip.isChecked
     )
 
     private fun selectedWorkLogSession(): WorkLog.SessionInfo? =
         workLogSessions.getOrNull(spinWorkLog.selectedItemPosition)
+
+    private fun selectedTripSession(): TripRecorder.TripInfo? =
+        tripSessions.getOrNull(spinTrip.selectedItemPosition)
 
     private fun reloadWorkLogSessions() {
         workLogSessions = WorkLog.listSessions()
@@ -259,8 +274,22 @@ class AiActivity : BaseScreenActivity() {
         if (labels.isNotEmpty()) spinWorkLog.setSelection(idx.coerceIn(0, labels.lastIndex))
     }
 
+    private fun reloadTripSessions() {
+        tripSessions = TripRecorder.listTrips()
+        val labels = if (tripSessions.isEmpty()) {
+            listOf("Нет поездок CSV")
+        } else {
+            tripSessions.map { it.label() }
+        }
+        val prevId = selectedTripSession()?.id
+        spinTrip.adapter = SpinnerAdapters.of(this, labels)
+        val idx = prevId?.let { id -> tripSessions.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: 0
+        if (labels.isNotEmpty()) spinTrip.setSelection(idx.coerceIn(0, labels.lastIndex))
+    }
+
     private fun refreshContextUi() {
         spinWorkLog.isEnabled = !analyzing && !preparing && chkWorkLog.isChecked
+        spinTrip.isEnabled = !analyzing && !preparing && chkTrip.isChecked
         val opts = selectedContextOptions()
         val prepared = ObdSession.aiPreparedContext
         if (prepared != null) {
@@ -271,7 +300,7 @@ class AiActivity : BaseScreenActivity() {
                 append("Контекст ещё не собран.\n")
                 append("Выбрано: ${opts.label()}\n")
                 append("Нажмите «Подготовить контекст», чтобы считать отмеченные источники ")
-                append("(с адаптера, если подключены, иначе из кэша / лога).")
+                append("(с адаптера, если подключены, иначе из кэша / лога / поездки).")
             }
         }
     }
@@ -292,9 +321,11 @@ class AiActivity : BaseScreenActivity() {
         btnRun.isEnabled = false
         clearError()
         val session = selectedWorkLogSession()
+        val trip = selectedTripSession()
         // Снимок до любых append: пока опрос пишет лог, не перечитываем его и не ждём файл.
         val logBusy = ObdSession.polling
         val frozenLog = if (opts.includeWorkLog) AiContextPrep.loadWorkLog(session) else null
+        val frozenTrip = if (opts.includeTrip) AiContextPrep.loadTrip(trip) else null
         val obd = try {
             ObdSession.requireConnected()
         } catch (_: Exception) {
@@ -303,7 +334,7 @@ class AiActivity : BaseScreenActivity() {
         showProgress(
             10,
             if (logBusy) {
-                "Лог пишется — контекст на момент нажатия, затем проверка…"
+                "Лог/опрос идёт — контекст на момент нажатия, затем проверка…"
             } else {
                 "Подготовка контекста: ${opts.label()}…"
             }
@@ -315,7 +346,9 @@ class AiActivity : BaseScreenActivity() {
                     obd = obd,
                     options = opts,
                     workLogSession = session,
+                    tripSession = trip,
                     frozenWorkLog = frozenLog,
+                    frozenTrip = frozenTrip,
                     useSessionCache = logBusy
                 )
                 ObdSession.aiPreparedContext = pack
@@ -434,6 +467,7 @@ class AiActivity : BaseScreenActivity() {
         val myRun = ++runId
         fun ui(block: () -> Unit) = runOnUiSafe { if (myRun == runId) block() }
         val workLogSession = selectedWorkLogSession()
+        val tripSession = selectedTripSession()
 
         thread(name = "ai-run") {
             try {
@@ -442,11 +476,12 @@ class AiActivity : BaseScreenActivity() {
                 val pack = AiContextPrep.sliceForAnalysis(
                     options = opts,
                     prepared = ObdSession.aiPreparedContext,
-                    workLogSession = workLogSession
+                    workLogSession = workLogSession,
+                    tripSession = tripSession
                 )
                 DebugLog.i(
                     "AI-run pack dtc=${pack.dtcs.size} sensors=${pack.sensors.size} " +
-                        "logChars=${pack.workLog.length}"
+                        "logChars=${pack.workLog.length} tripChars=${pack.tripSummary.length}"
                 )
                 DebugLog.persistNow()
                 if (myRun != runId) return@thread

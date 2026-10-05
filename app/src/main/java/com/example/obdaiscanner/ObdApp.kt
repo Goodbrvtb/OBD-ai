@@ -15,6 +15,8 @@ class ObdApp : Application() {
         super.onCreate()
         instance = this
         WorkLog.init(this)
+        TripRecorder.init(this)
+        GpsFeed.init(this)
         DebugLog.initPersistence(this)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->

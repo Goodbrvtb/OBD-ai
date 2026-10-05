@@ -28,7 +28,8 @@ class AiTextAndContextTest {
             options = AiContextPrep.Options(
                 includeDtcs = true,
                 includeSensors = true,
-                includeWorkLog = true
+                includeWorkLog = true,
+                includeTrip = true
             ),
             dtcs = listOf("P0171"),
             pendingDtcs = listOf("P0171"),
@@ -39,7 +40,10 @@ class AiTextAndContextTest {
             workLogLabel = "test",
             preparedAtMs = 1L,
             notes = emptyList(),
-            workLogSessionId = "s_test"
+            workLogSessionId = "s_test",
+            tripSummary = "Поездка t_x\nДистанция GPS: ~1.2 км",
+            tripLabel = "trip",
+            tripSessionId = "t_test"
         )
 
         val dtcOnly = AiContextPrep.sliceForAnalysis(
@@ -50,6 +54,7 @@ class AiTextAndContextTest {
         assertThat(dtcOnly.dtcs).containsExactly("P0171")
         assertThat(dtcOnly.sensors).isEmpty()
         assertThat(dtcOnly.workLog).isEmpty()
+        assertThat(dtcOnly.tripSummary).isEmpty()
 
         val sensorsOnly = AiContextPrep.sliceForAnalysis(
             AiContextPrep.Options(includeDtcs = false, includeSensors = true, includeWorkLog = false),
@@ -58,6 +63,19 @@ class AiTextAndContextTest {
         )
         assertThat(sensorsOnly.dtcs).isEmpty()
         assertThat(sensorsOnly.sensors).hasSize(2)
+
+        val tripOnly = AiContextPrep.sliceForAnalysis(
+            AiContextPrep.Options(
+                includeDtcs = false,
+                includeSensors = false,
+                includeWorkLog = false,
+                includeTrip = true
+            ),
+            prepared,
+            workLogSession = null
+        )
+        assertThat(tripOnly.tripSummary).contains("Дистанция GPS")
+        assertThat(tripOnly.dtcs).isEmpty()
     }
 
     @Test
@@ -78,6 +96,51 @@ class AiTextAndContextTest {
         val notes = pack.notes.joinToString("\n")
         assertThat(notes).contains("момент нажатия")
         assertThat(notes).contains("Лог зафиксирован на момент нажатия")
+    }
+
+    @Test
+    fun prepare_frozenTrip() {
+        val pack = AiContextPrep.prepare(
+            obd = null,
+            options = AiContextPrep.Options(
+                includeDtcs = false,
+                includeSensors = false,
+                includeWorkLog = false,
+                includeTrip = true
+            ),
+            workLogSession = null,
+            frozenTrip = Triple("сводка поездки\nGPS ок", "trip label", "t_1"),
+            useSessionCache = true
+        )
+        assertThat(pack.tripSummary).contains("сводка поездки")
+        assertThat(pack.tripSessionId).isEqualTo("t_1")
+        assertThat(pack.notes.joinToString()).contains("Поездка зафиксирована")
+    }
+
+    @Test
+    fun buildFromPack_includesTripBlock() {
+        val pack = AiContextPrep.Pack(
+            options = AiContextPrep.Options(
+                includeDtcs = false,
+                includeSensors = false,
+                includeWorkLog = false,
+                includeTrip = true
+            ),
+            dtcs = emptyList(),
+            pendingDtcs = emptyList(),
+            milOn = false,
+            milCount = 0,
+            sensors = emptyMap(),
+            workLog = "",
+            workLogLabel = "",
+            preparedAtMs = 1L,
+            notes = emptyList(),
+            tripSummary = "Дистанция GPS: ~2.0 км\nМакс. GPS-скорость: 90 км/ч",
+            tripLabel = "demo trip"
+        )
+        val prompt = AiPromptBuilder.buildFromPack(pack)
+        assertThat(prompt.user).contains("Поездка CSV+GPS")
+        assertThat(prompt.user).contains("Дистанция GPS")
     }
 
     @Test

@@ -12,6 +12,7 @@
     <string name="home_ai">AI / диагностика</string>
     <string name="home_section_psa">PSA / Stellantis</string>
     <string name="home_work_log">Лог работы</string>
+    <string name="home_trip">Поездка CSV</string>
     <string name="home_debug_log">Debug-лог</string>
     <string name="home_settings">Настройки</string>
     <string name="home_about">О приложении</string>
@@ -30,6 +31,7 @@
     <string name="screen_dtc">Ошибки (DTC)</string>
     <string name="screen_service">Сервисные процедуры</string>
     <string name="screen_psa">PSA</string>
+    <string name="screen_trip">Поездка CSV + GPS</string>
     <string name="screen_settings">Настройки</string>
     <string name="psa_header_default">PSA</string>
     <string name="psa_header_line">PSA · %1$s · %2$s · %3$s</string>

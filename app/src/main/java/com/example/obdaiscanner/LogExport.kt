@@ -5,14 +5,18 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 
-/** Экспорт текста лога через системный диалог «Сохранить как». */
+/** Экспорт текста лога / CSV через системный диалог «Сохранить как». */
 object LogExport {
     const val REQ_EXPORT = 91
 
-    fun startSaveDialog(activity: Activity, defaultFileName: String) {
+    fun startSaveDialog(
+        activity: Activity,
+        defaultFileName: String,
+        mimeType: String = "text/plain"
+    ) {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
-            type = "text/plain"
+            type = mimeType
             putExtra(Intent.EXTRA_TITLE, defaultFileName)
         }
         activity.startActivityForResult(intent, REQ_EXPORT)

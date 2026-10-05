@@ -116,6 +116,9 @@ class HomeActivity : AppCompatActivity() {
                 Tile(R.string.home_work_log, android.R.drawable.ic_menu_sort_by_size) {
                     startActivity(Intent(this, WorkLogActivity::class.java))
                 },
+                Tile(R.string.home_trip, android.R.drawable.ic_menu_directions) {
+                    startActivity(Intent(this, TripActivity::class.java))
+                },
                 Tile(R.string.home_debug_log, android.R.drawable.ic_menu_recent_history) {
                     startActivity(Intent(this, DebugLogActivity::class.java))
                 }
