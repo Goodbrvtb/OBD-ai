@@ -143,6 +143,25 @@
                         android:textColor="@color/obd_on_surface" android:textColorHint="@color/obd_muted"/>
                 </LinearLayout>
 
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/hint_vehicle_fuel" android:textColor="@color/obd_muted"
+                    android:textSize="12sp" android:layout_marginTop="4dp"/>
+                <RadioGroup android:id="@+id/rgVehicleFuel" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="horizontal">
+                    <RadioButton android:id="@+id/rbFuelUnknown" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/fuel_unknown"
+                        android:textColor="@color/obd_on_surface" android:checked="true"/>
+                    <RadioButton android:id="@+id/rbFuelPetrol" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/fuel_petrol"
+                        android:textColor="@color/obd_on_surface"/>
+                    <RadioButton android:id="@+id/rbFuelDiesel" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/fuel_diesel"
+                        android:textColor="@color/obd_on_surface"/>
+                </RadioGroup>
+
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="horizontal" android:layout_marginTop="6dp">
                     <Button android:id="@+id/btnVehicleNew" android:layout_width="0dp"

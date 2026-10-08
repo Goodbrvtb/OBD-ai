@@ -34,10 +34,20 @@ object DiagnosticHints {
         return if (dpfLike) DPF_EGR_BLOCK else ""
     }
 
+    /** Дизель из профиля пользователя → блок DPF/EGR даже без соответствующих PID/DTC. */
+    fun forFuelType(fuelType: String): String =
+        if (VehicleProfile.normalizeFuelType(fuelType) == VehicleProfile.FUEL_DIESEL) DPF_EGR_BLOCK
+        else ""
+
     fun appendToPrompt(base: StringBuilder, dtcs: List<String>, sensors: Map<String, Double>) {
-        val block = listOf(forDtcs(dtcs), forSensors(sensors)).firstOrNull { it.isNotBlank() }.orEmpty()
+        val fuel = ObdApp.instance?.let { VehicleProfiles.active(it).fuelType }.orEmpty()
+        val block = listOf(forFuelType(fuel), forDtcs(dtcs), forSensors(sensors))
+            .firstOrNull { it.isNotBlank() }.orEmpty()
         if (block.isNotBlank()) {
             base.append('\n').append(block).append('\n')
+        }
+        ObdApp.instance?.let { VehicleProfiles.active(it) }?.fuelLabelRu()?.takeIf { it.isNotBlank() }?.let {
+            base.append("Топливо (профиль): ").append(it).append('\n')
         }
         ObdSession.profileLabel.takeIf { it.isNotBlank() && it != "—" }?.let {
             base.append("Профиль ЭБУ: ").append(it).append('\n')

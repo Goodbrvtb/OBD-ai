@@ -47,13 +47,13 @@ object AppPrefs {
     }
 
     fun pollTimeoutMs(ctx: Context): Long = when (pollSpeed(ctx)) {
-        SPEED_TURBO -> 350L
+        SPEED_TURBO -> 500L
         SPEED_FAST -> 500L
         else -> 900L
     }
 
     fun pollPauseMs(ctx: Context): Long = when (pollSpeed(ctx)) {
-        SPEED_TURBO -> 0L
+        SPEED_TURBO -> 25L
         SPEED_FAST -> 15L
         else -> 60L
     }

@@ -37,6 +37,11 @@ object ObdSession {
 
     @Volatile
     var profileLabel: String = "—"
+
+    /** PSA ECU ASCII из 21FE/2180/22F080/22F0FE (EDC17C10, DCM…). */
+    @Volatile
+    var psaEcuIdentity: String = "—"
+
     @Volatile
     var pollOwner: PollOwner = PollOwner.None
         private set
@@ -246,6 +251,7 @@ object ObdSession {
         brandId = "generic"
         vin = null
         profileLabel = "—"
+        psaEcuIdentity = "—"
         clearSensorHistory()
         DebugLog.i("ObdSession: отключено")
         WorkLog.endSession()

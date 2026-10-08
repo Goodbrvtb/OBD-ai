@@ -45,6 +45,15 @@ object AiContextPrep {
             return buildString {
                 append("Собрано в ").append(df.format(Date(preparedAtMs)))
                 append(" · ").append(options.label()).append('\n')
+                ObdApp.instance?.let { ctx ->
+                    val v = VehicleProfiles.active(ctx)
+                    if (!v.isEmpty()) {
+                        append("Авто: ").append(v.label()).append('\n')
+                    }
+                    v.fuelLabelRu().takeIf { it.isNotBlank() }?.let {
+                        append("Топливо: ").append(it).append('\n')
+                    }
+                }
                 if (options.includeDtcs) {
                     append("DTC: ").append(if (dtcs.isEmpty()) "нет" else dtcs.joinToString(", "))
                     if (pendingDtcs.isNotEmpty()) append(" · ожид. ").append(pendingDtcs.joinToString(", "))
@@ -299,6 +308,7 @@ object AiContextPrep {
             workLogSessionId = loaded.third
             notes += "Лог: $workLogLabel"
         }
+        appendVehicleFuelNote(notes)
 
         val opts = Options(includeDtcs = true, includeSensors = true, includeWorkLog = includeWorkLog)
         return Pack(
@@ -433,6 +443,7 @@ object AiContextPrep {
                 else -> "Поездка: $tripLabel"
             }
         }
+        appendVehicleFuelNote(notes)
 
         return Pack(
             options = options,
@@ -450,6 +461,16 @@ object AiContextPrep {
             tripLabel = tripLabel,
             tripSessionId = tripSessionId
         )
+    }
+
+    private fun appendVehicleFuelNote(notes: MutableList<String>) {
+        val ctx = ObdApp.instance ?: return
+        val v = VehicleProfiles.active(ctx)
+        val fuel = v.fuelLabelRu()
+        when {
+            fuel.isNotBlank() -> notes += "Профиль авто: ${v.label()} · топливо $fuel"
+            !v.isEmpty() -> notes += "Профиль авто: ${v.label()} · топливо не указано"
+        }
     }
 
     /** text, label, sessionId */

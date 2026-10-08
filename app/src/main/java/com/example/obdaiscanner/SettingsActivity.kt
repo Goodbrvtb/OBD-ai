@@ -474,6 +474,11 @@ class SettingsActivity : BaseScreenActivity() {
         editVehicleModel.setText(p.model)
         editVehicleDisp.setText(p.displacementL)
         editVehicleYear.setText(p.year)
+        when (p.fuelType) {
+            VehicleProfile.FUEL_PETROL -> findViewById<RadioButton>(R.id.rbFuelPetrol).isChecked = true
+            VehicleProfile.FUEL_DIESEL -> findViewById<RadioButton>(R.id.rbFuelDiesel).isChecked = true
+            else -> findViewById<RadioButton>(R.id.rbFuelUnknown).isChecked = true
+        }
     }
 
     private fun clearVehicleForm() {
@@ -481,6 +486,13 @@ class SettingsActivity : BaseScreenActivity() {
         editVehicleModel.setText("")
         editVehicleDisp.setText("")
         editVehicleYear.setText("")
+        findViewById<RadioButton>(R.id.rbFuelUnknown).isChecked = true
+    }
+
+    private fun readVehicleFuelType(): String = when (findViewById<RadioGroup>(R.id.rgVehicleFuel).checkedRadioButtonId) {
+        R.id.rbFuelPetrol -> VehicleProfile.FUEL_PETROL
+        R.id.rbFuelDiesel -> VehicleProfile.FUEL_DIESEL
+        else -> VehicleProfile.FUEL_UNKNOWN
     }
 
     private fun readVehicleForm(): VehicleProfile = VehicleProfile(
@@ -488,7 +500,8 @@ class SettingsActivity : BaseScreenActivity() {
         make = editVehicleMake.text.toString(),
         model = editVehicleModel.text.toString(),
         displacementL = editVehicleDisp.text.toString(),
-        year = editVehicleYear.text.toString()
+        year = editVehicleYear.text.toString(),
+        fuelType = readVehicleFuelType()
     )
 
     private fun saveCurrentVehicleForm(makeActive: Boolean, toastOk: Boolean) {

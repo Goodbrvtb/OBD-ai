@@ -26,7 +26,13 @@
     <string name="home_vin_line">VIN: %1$s</string>
     <string name="home_profile_line">Профиль: %1$s</string>
     <string name="btn_disconnect">Отключить</string>
+    <string name="btn_connect_home">Подключить</string>
+    <string name="btn_connecting_home">Подключение…</string>
     <string name="toast_disconnected">Отключено</string>
+    <string name="toast_connecting">Подключение к адаптеру…</string>
+    <string name="toast_connect_need_setup">Нет сохранённого MAC — откройте «Подключение»</string>
+    <string name="toast_connect_ok">Подключено</string>
+    <string name="toast_connect_fail">Не удалось подключить: %1$s</string>
     <string name="screen_sensors">Все датчики</string>
     <string name="screen_dtc">Ошибки (DTC)</string>
     <string name="screen_service">Сервисные процедуры</string>
@@ -35,7 +41,9 @@
     <string name="screen_settings">Настройки</string>
     <string name="psa_header_default">PSA</string>
     <string name="psa_header_line">PSA · %1$s · %2$s · %3$s</string>
-    <string name="psa_hint">Полный OEM-каталог PSA (десятки профилей ЭБУ). Скан: автовыбор профиля + опрос PID. ATSH7DF без ATCRA. AI: DTC + OEM + Mode 01.</string>
+    <string name="psa_identity_line">ЭБУ: %1$s · карта %2$s</string>
+    <string name="psa_hint">Полный OEM-каталог PSA. Скан: identify 21FE/2180/22F080/FE → имя ЭБУ (EDC/DCM/MED) + автовыбор карты. ATSH7DF без ATCRA. AI: DTC + OEM + Mode 01.</string>
+    <string name="psa_scan_identity">ЭБУ %1$s (%2$s) · карта %3$s</string>
     <string name="psa_scan">Скан OEM</string>
     <string name="psa_profile_auto">Авто · %1$s</string>
     <string name="psa_poll">Опрос</string>
@@ -101,6 +109,10 @@
     <string name="hint_vehicle_model">Модель (например 308)</string>
     <string name="hint_vehicle_disp">Объём, л (например 1.6)</string>
     <string name="hint_vehicle_year">Год</string>
+    <string name="hint_vehicle_fuel">Топливо</string>
+    <string name="fuel_unknown">не указано</string>
+    <string name="fuel_petrol">бензин</string>
+    <string name="fuel_diesel">дизель</string>
     <string name="settings_cloud_consent">Разрешить отправку данных диагностики в облачный AI</string>
     <string name="settings_send_full_vin">Отправлять полный VIN в облако (по умолчанию только WMI***)</string>
     <string name="home_vehicle_line">Авто: %1$s</string>

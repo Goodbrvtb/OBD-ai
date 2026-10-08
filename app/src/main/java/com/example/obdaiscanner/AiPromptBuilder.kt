@@ -93,7 +93,9 @@ object AiPromptBuilder {
         tripLabel: String
     ): String = buildString {
         val ctx = ObdApp.instance
-        val vehicle = ctx?.let { VehicleProfiles.load(it).forPrompt() }.orEmpty()
+        val vehicleProfile = ctx?.let { VehicleProfiles.load(it) }
+        val vehicle = vehicleProfile?.forPrompt().orEmpty()
+        val fuelRu = vehicleProfile?.fuelLabelRu().orEmpty()
         val vinRaw = ObdSession.vin?.takeIf { it.isNotBlank() }
         val vinShown = if (ctx != null) VehicleProfiles.vinForPrompt(ctx, vinRaw) else vinRaw.orEmpty()
         val profile = ObdSession.profileLabel.takeIf { it.isNotBlank() && it != "—" }
@@ -105,6 +107,11 @@ object AiPromptBuilder {
         }
         profile?.let { append(" · профиль ЭБУ: ").append(it) }
         append('\n')
+        if (fuelRu.isNotBlank()) {
+            append("Топливо: ").append(fuelRu).append('\n')
+        } else {
+            append("Топливо: не указано в профиле\n")
+        }
         if (includeSensors) {
             append("Режим при съёмке: ").append(detectMode(sensors)).append('\n')
         }
@@ -171,8 +178,12 @@ object AiPromptBuilder {
 
         val dtcForHint = if (includeDtcs) dtcs else emptyList()
         val sensorsForHint = if (includeSensors) sensors else emptyMap()
-        val hint = listOf(DiagnosticHints.forDtcs(dtcForHint), DiagnosticHints.forSensors(sensorsForHint))
-            .firstOrNull { it.isNotBlank() }.orEmpty()
+        val fuelType = vehicleProfile?.fuelType.orEmpty()
+        val hint = listOf(
+            DiagnosticHints.forFuelType(fuelType),
+            DiagnosticHints.forDtcs(dtcForHint),
+            DiagnosticHints.forSensors(sensorsForHint)
+        ).firstOrNull { it.isNotBlank() }.orEmpty()
         if (hint.isNotBlank() && !compact) append('\n').append(hint).append('\n')
 
         append("\nСделай разбор по заданному формату.")
@@ -235,6 +246,7 @@ object AiPromptBuilder {
 
 Правила:
 - Опирайся ТОЛЬКО на присланные данные. Если данных мало — прямо скажи и перечисли, что снять дополнительно. Не выдумывай значения и коды.
+- Учитывай поле «Топливо» из профиля: для дизеля — DPF/сажевый фильтр, EGR, аддитив PSA; для бензина — лямбда, катализатор, топливные коррекции. Не путай дизельные и бензиновые сценарии.
 - Смотри на тренды (min/max/среднее, рост/падение), а не только на текущее значение; учитывай режим работы (холодный пуск, холостой ход, нагрузка).
 - «Предварительный разбор правил» — это гипотеза: подтверди или опровергни её данными.
 - Ранжируй причины по вероятности, а проверки — от дешёвых и простых к дорогим.
@@ -250,7 +262,7 @@ object AiPromptBuilder {
 """.trimIndent()
 
     private val SYSTEM_COMPACT = """
-Ты автодиагност OBD-II. Отвечай по-русски, коротко, только по присланным данным, ничего не выдумывай. Учитывай тренды и режим. Не советуй отключать сажевый фильтр/DPF/EGR/катализатор/SRS/ABS. При опасных признаках скажи не ехать.
+Ты автодиагност OBD-II. Отвечай по-русски, коротко, только по присланным данным, ничего не выдумывай. Учитывай поле «Топливо» (дизель≠бензин), тренды и режим. Не советуй отключать сажевый фильтр/DPF/EGR/катализатор/SRS/ABS. При опасных признаках скажи не ехать.
 
 Формат:
 Итог: 1 предложение.

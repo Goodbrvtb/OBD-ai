@@ -11,10 +11,19 @@ data class VehicleProfile(
     val make: String = "",
     val model: String = "",
     val displacementL: String = "",
-    val year: String = ""
+    val year: String = "",
+    /** "" | petrol | diesel */
+    val fuelType: String = FUEL_UNKNOWN
 ) {
     fun isEmpty(): Boolean =
-        make.isBlank() && model.isBlank() && displacementL.isBlank() && year.isBlank()
+        make.isBlank() && model.isBlank() && displacementL.isBlank() &&
+            year.isBlank() && fuelType.isBlank()
+
+    fun fuelLabelRu(): String = when (fuelType) {
+        FUEL_PETROL -> "бензин"
+        FUEL_DIESEL -> "дизель"
+        else -> ""
+    }
 
     fun label(): String = buildString {
         if (make.isNotBlank()) append(make.trim())
@@ -31,6 +40,10 @@ data class VehicleProfile(
             append(displacementL.trim())
             if (!displacementL.contains("л", ignoreCase = true)) append(" л")
         }
+        fuelLabelRu().takeIf { it.isNotBlank() }?.let {
+            if (isNotEmpty()) append(", ")
+            append(it)
+        }
     }.ifBlank { "—" }
 
     fun forPrompt(): String = label().takeIf { it != "—" }.orEmpty()
@@ -41,15 +54,27 @@ data class VehicleProfile(
         put("model", model)
         put("displacementL", displacementL)
         put("year", year)
+        put("fuelType", fuelType)
     }
 
     companion object {
+        const val FUEL_UNKNOWN = ""
+        const val FUEL_PETROL = "petrol"
+        const val FUEL_DIESEL = "diesel"
+
+        fun normalizeFuelType(raw: String?): String = when (raw?.trim()?.lowercase()) {
+            FUEL_PETROL, "gasoline", "gas", "бензин" -> FUEL_PETROL
+            FUEL_DIESEL, "дизель" -> FUEL_DIESEL
+            else -> FUEL_UNKNOWN
+        }
+
         fun fromJson(o: JSONObject): VehicleProfile = VehicleProfile(
             id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
             make = o.optString("make"),
             model = o.optString("model"),
             displacementL = o.optString("displacementL"),
-            year = o.optString("year")
+            year = o.optString("year"),
+            fuelType = normalizeFuelType(o.optString("fuelType"))
         )
     }
 }

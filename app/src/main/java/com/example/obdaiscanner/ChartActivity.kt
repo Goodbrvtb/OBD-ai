@@ -99,7 +99,7 @@ class ChartActivity : BaseScreenActivity() {
         ObdSession.claimPoll(PollOwner.Chart)
         val gen = ++pollGen
         WorkLog.append("График: быстрый опрос ${def.name} (${def.command})")
-        val timeout = AppPrefs.pollTimeoutMs(this).coerceAtMost(450L)
+        val timeout = AppPrefs.pollTimeoutMs(this)
         thread(name = "obd-chart") {
             var failStreak = 0
             var reconnectTried = false
@@ -112,6 +112,9 @@ class ChartActivity : BaseScreenActivity() {
                             WorkLog.append("График: soft-reconnect OK")
                             continue
                         }
+                        WorkLog.append(
+                            "График link-lost: isConnected=${obd.isConnected} failStreak=$failStreak owner=Chart"
+                        )
                         ObdSession.markLinkLost("Связь потеряна на экране графика")
                         runOnUi {
                             if (gen == pollGen) {
@@ -132,11 +135,17 @@ class ChartActivity : BaseScreenActivity() {
                         }
                     } else {
                         failStreak++
-                        if (failStreak >= 5) {
+                        // NODATA по PID ≠ мёртвый BT: soft-reconnect только если сокет уже мёртв
+                        if (failStreak >= 5 && !obd.isConnected) {
                             if (!reconnectTried && obd.trySoftReconnect()) {
                                 reconnectTried = true
                                 failStreak = 0
+                                WorkLog.append("График: soft-reconnect после потери сокета")
                             } else {
+                                WorkLog.append(
+                                    "График link-lost: NODATA streak isConnected=${obd.isConnected} " +
+                                        "failStreak=$failStreak cmd=${def.command} owner=Chart"
+                                )
                                 ObdSession.markLinkLost("Адаптер не отвечает (график)")
                                 runOnUi {
                                     if (gen == pollGen) {
@@ -146,6 +155,9 @@ class ChartActivity : BaseScreenActivity() {
                                 }
                                 return@thread
                             }
+                        } else if (failStreak == 5 && obd.isConnected) {
+                            DebugLog.w("График: 5× NODATA, BT жив — продолжаем без reconnect")
+                            failStreak = 0
                         }
                     }
                     Thread.sleep(AppPrefs.pollPauseMs(this@ChartActivity))
@@ -156,12 +168,20 @@ class ChartActivity : BaseScreenActivity() {
                         if (gen == pollGen) txtValue.text = "Ошибка: ${e.message}"
                     }
                     if (failStreak >= 5) {
-                        if (!reconnectTried && obd.trySoftReconnect()) {
+                        if (!obd.isConnected && !reconnectTried && obd.trySoftReconnect()) {
                             reconnectTried = true
                             failStreak = 0
-                        } else {
+                            WorkLog.append("График: soft-reconnect после ошибки")
+                        } else if (!obd.isConnected) {
+                            WorkLog.append(
+                                "График link-lost: ex=${e.message} isConnected=${obd.isConnected} " +
+                                    "failStreak=$failStreak owner=Chart"
+                            )
                             ObdSession.markLinkLost("Ошибка графика: ${e.message}")
                             return@thread
+                        } else {
+                            DebugLog.w("График: ошибки при живом BT — продолжаем без reconnect")
+                            failStreak = 0
                         }
                     }
                     Thread.sleep(200)

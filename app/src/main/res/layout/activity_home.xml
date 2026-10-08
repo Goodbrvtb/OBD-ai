@@ -99,13 +99,13 @@
                     android:visibility="gone"/>
 
                 <Button
-                    android:id="@+id/btnDisconnect"
+                    android:id="@+id/btnConnToggle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:backgroundTint="@color/obd_btn_danger"
+                    android:backgroundTint="@color/obd_btn_primary"
                     android:textColor="@android:color/white"
-                    android:text="@string/btn_disconnect"/>
+                    android:text="@string/btn_connect_home"/>
             </LinearLayout>
 
             <LinearLayout

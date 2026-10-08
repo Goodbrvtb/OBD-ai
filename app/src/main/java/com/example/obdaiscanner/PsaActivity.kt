@@ -86,19 +86,25 @@ class PsaActivity : BaseScreenActivity() {
 
     private fun bindProfileSpinner() {
         oemProfiles = PsaOemCatalog.profileList(this)
-        val labels = oemProfiles.map { it.title }
+        val labels = oemProfiles.map { PsaOemCatalog.displayTitle(it) }
         spinProfile.adapter = SpinnerAdapters.of(this, labels.ifEmpty { listOf("—") })
         val idx = oemProfiles.indexOfFirst { it.id == PsaOemCatalog.activeProfileId }.coerceAtLeast(0)
         suppressProfile = true
         if (labels.isNotEmpty()) spinProfile.setSelection(idx)
-        suppressProfile = false
+        spinProfile.post { suppressProfile = false }
         spinProfile.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 if (suppressProfile || pos !in oemProfiles.indices) return
+                val prevId = PsaOemCatalog.activeProfileId
                 PsaOemCatalog.setActiveProfile(this@PsaActivity, oemProfiles[pos].id)
-                active = emptyList()
-                oemOk = null
-                txtStatus.text = "Профиль: ${oemProfiles[pos].title}"
+                // Ручная смена карты: полный каталог (не Mode01-core), значения «—» до скана/опроса
+                if (oemProfiles[pos].id != prevId || active.isEmpty()) {
+                    active = PsaOemCatalog.allSensors(this@PsaActivity)
+                    oemOk = null
+                    synchronized(latest) { latest.clear() }
+                    txtStatus.text = "Карта: ${PsaOemCatalog.displayTitle(oemProfiles[pos])}"
+                    render("Карта")
+                }
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
@@ -109,7 +115,7 @@ class PsaActivity : BaseScreenActivity() {
         if (idx >= 0 && spinProfile.selectedItemPosition != idx) {
             suppressProfile = true
             spinProfile.setSelection(idx)
-            suppressProfile = false
+            spinProfile.post { suppressProfile = false }
         }
     }
 
@@ -119,12 +125,21 @@ class PsaActivity : BaseScreenActivity() {
     }
 
     private fun refreshHeader() {
-        txtHeader.text = getString(
-            R.string.psa_header_line,
-            ObdSession.ecuLabel,
-            ObdSession.brandId,
-            ObdSession.profileLabel
-        )
+        val identity = ObdSession.psaEcuIdentity.takeIf { it.isNotBlank() && it != "—" }
+        txtHeader.text = if (identity != null) {
+            getString(
+                R.string.psa_identity_line,
+                identity,
+                PsaOemCatalog.activeProfileId
+            )
+        } else {
+            getString(
+                R.string.psa_header_line,
+                ObdSession.ecuLabel,
+                ObdSession.brandId,
+                ObdSession.profileLabel
+            )
+        }
     }
 
     private fun stopPoll(message: String?) {
@@ -147,12 +162,15 @@ class PsaActivity : BaseScreenActivity() {
         txtStatus.setText(R.string.psa_scanning)
         thread {
             try {
-                val chosen = PsaOemCatalog.autoSelectProfile(this@PsaActivity, obd)
+                val selected = PsaOemCatalog.selectProfile(this@PsaActivity, obd)
+                val chosen = selected.profile
+                val identity = selected.identity
                 val oemDefs = chosen.pids
                 val oem = obd.readPidsGrouped(oemDefs, timeoutMs = 2500)
                 oemOk = oem.isNotEmpty()
                 val mode01 = obd.readPidsGrouped(PsaOemCatalog.MODE01_CORE, timeoutMs = 1500)
                 val found = if (oem.isNotEmpty()) oem + mode01 else mode01
+                val fullList = PsaOemCatalog.allSensors(this@PsaActivity)
                 synchronized(latest) {
                     latest.clear()
                     found.forEach {
@@ -160,17 +178,27 @@ class PsaActivity : BaseScreenActivity() {
                         ObdSession.putSensor(it.def.name, it.value, it.def.unit)
                     }
                 }
-                active = found.map { it.def }
+                // Полный каталог профиля: без ответа — «—» в UI
+                active = fullList.ifEmpty { found.map { it.def } }
                 ObdSession.lastFoundSensors = found
                 WorkLog.append(
-                    "PSA скан [${chosen.id}]: OEM=${oem.size}/${oemDefs.size} Mode01=${mode01.size}"
+                    "PSA скан [${chosen.id}] ЭБУ=${identity.label}/${identity.family} " +
+                        "via ${identity.sourceCmd}: OEM=${oem.size}/${oemDefs.size} " +
+                        "Mode01=${mode01.size} каталог=${active.size}"
                 )
                 runOnUi {
+                    rebindProfileSpinnerLabels()
                     syncSpinnerToActive()
+                    val idLine = getString(
+                        R.string.psa_scan_identity,
+                        identity.label,
+                        identity.family,
+                        chosen.id
+                    )
                     txtStatus.text = if (oem.isNotEmpty()) {
-                        "${chosen.title}\n" + getString(R.string.psa_scan_ok_oem, oem.size, mode01.size)
+                        "$idLine\n" + getString(R.string.psa_scan_ok_oem, oem.size, mode01.size)
                     } else {
-                        getString(R.string.psa_scan_ok_mode01, mode01.size)
+                        "$idLine\n" + getString(R.string.psa_scan_ok_mode01, mode01.size)
                     }
                     render("Скан")
                 }
@@ -187,10 +215,10 @@ class PsaActivity : BaseScreenActivity() {
             toast("Уже идёт опрос")
             return
         }
+        // Всегда полный каталог активной карты (как после скана), не ужимать до Mode01
         val defs = when {
             active.isNotEmpty() -> active
-            oemOk == true -> PsaOemCatalog.allSensors(this)
-            else -> PsaOemCatalog.MODE01_CORE
+            else -> PsaOemCatalog.allSensors(this).ifEmpty { PsaOemCatalog.MODE01_CORE }
         }.also { active = it }
         if (defs.isEmpty()) {
             toast(getString(R.string.psa_empty))
@@ -198,36 +226,47 @@ class PsaActivity : BaseScreenActivity() {
         }
         ObdSession.claimPoll(PollOwner.Sensors)
         val gen = ++pollGeneration
-        WorkLog.append("PSA опрос: ${defs.size} PID")
+        val timeout = AppPrefs.pollTimeoutMs(this).coerceAtLeast(1500L)
+        val pause = AppPrefs.pollPauseMs(this)
+        WorkLog.append("PSA опрос FAP-style: ${defs.size} PID, pause=${pause}ms")
+        runOnUi { render("LIVE") }
         thread(name = "psa-poll") {
-            try {
-                obd.preparePsaOemBus()
-            } catch (_: Exception) {
-            }
             var lastUi = 0L
-            while (ObdSession.isPolling(PollOwner.Sensors) && ObdSession.elmConnected && gen == pollGeneration) {
-                try {
-                    if (!obd.isConnected) {
-                        ObdSession.markLinkLost("Связь потеряна (PSA)")
-                        runOnUi { txtStatus.setText(R.string.psa_link_lost) }
-                        return@thread
-                    }
-                    val batch = obd.readPidsGrouped(defs, timeoutMs = 2000)
-                    synchronized(latest) {
-                        batch.forEach {
-                            latest[it.def.name] = it.value
-                            ObdSession.putSensor(it.def.name, it.value, it.def.unit)
+            SensorPollLoop.run(
+                obd,
+                SensorPollLoop.Options(
+                    owner = PollOwner.Sensors,
+                    defs = defs,
+                    timeoutMs = timeout,
+                    pauseMs = pause,
+                    prepare = { obd.preparePsaOemBus() },
+                    logTag = "PSA",
+                    isAlive = { gen == pollGeneration }
+                )
+            ) { event ->
+                when (event) {
+                    is SensorPollLoop.Event.Batch -> {
+                        synchronized(latest) {
+                            event.readings.forEach {
+                                latest[it.def.name] = it.value
+                                ObdSession.putSensor(it.def.name, it.value, it.def.unit)
+                            }
+                        }
+                        val now = SystemClock.uptimeMillis()
+                        if (now - lastUi >= 150) {
+                            lastUi = now
+                            runOnUi { if (gen == pollGeneration) render("LIVE") }
                         }
                     }
-                    val now = SystemClock.uptimeMillis()
-                    if (now - lastUi >= 150) {
-                        lastUi = now
-                        runOnUi { if (gen == pollGeneration) render("LIVE") }
+                    is SensorPollLoop.Event.LinkLost -> {
+                        ObdSession.markLinkLost(event.reason)
+                        runOnUi {
+                            if (gen == pollGeneration) {
+                                txtStatus.setText(R.string.psa_link_lost)
+                                render("Связь")
+                            }
+                        }
                     }
-                    Thread.sleep(80)
-                } catch (e: Exception) {
-                    DebugLog.e("psaPoll", e)
-                    Thread.sleep(250)
                 }
             }
             if (gen == pollGeneration) {
@@ -325,21 +364,47 @@ class PsaActivity : BaseScreenActivity() {
         txtStatus.setText(R.string.psa_probe_running)
         thread {
             try {
-                obd.preparePsaOemBus()
+                val identity = PsaOemCatalog.identifyEcu(obd)
                 val notes = mutableListOf<String>()
-                for (cmd in listOf("22F080", "22F0FE", "2180", "21FE", PsaOemCatalog.OEM_FRAME_CMD)) {
-                    val raw = obd.sendCommand(cmd, 1500)
-                    val up = raw.replace(" ", "").uppercase()
-                    val ok = up.isNotBlank() && !up.contains("NODATA") && !up.contains("ERROR") &&
-                        !up.contains("7F")
-                    notes += if (ok) "OK $cmd → ${up.take(48)}" else "— $cmd → ${up.take(32)}"
+                notes += "ЭБУ: ${identity.label} · ${identity.family} · via ${identity.sourceCmd.ifBlank { "—" }}"
+                for (cmd in PsaOemCatalog.IDENTIFY_CMDS + PsaOemCatalog.OEM_FRAME_CMD) {
+                    val up = identity.rawByCmd[cmd]
+                        ?: obd.sendCommand(cmd, 1500).replace(" ", "").uppercase()
+                    val ascii = PsaOemCatalog.extractAsciiPayload(
+                        up,
+                        PsaOemCatalog.positiveMarker(cmd)
+                    )
+                    val ok = PsaOemCatalog.isPositiveFrame(up)
+                    notes += if (ok) {
+                        "OK $cmd → ${ascii ?: up.take(40)}"
+                    } else {
+                        "— $cmd → ${up.take(32)}"
+                    }
                 }
-                runOnUi { txtStatus.text = notes.joinToString("\n") }
+                runOnUi {
+                    refreshHeader()
+                    txtStatus.text = notes.joinToString("\n")
+                }
             } catch (e: Exception) {
                 DebugLog.e("psaProbe", e)
                 runOnUi { txtStatus.text = "Probe: ${e.message}" }
             }
         }
+    }
+
+    private fun rebindProfileSpinnerLabels() {
+        oemProfiles = PsaOemCatalog.profileList(this)
+        val labels = oemProfiles.map { PsaOemCatalog.displayTitle(it) }
+        val wantIdx = oemProfiles.indexOfFirst { it.id == PsaOemCatalog.activeProfileId }
+            .takeIf { it >= 0 }
+            ?: spinProfile.selectedItemPosition.coerceAtLeast(0)
+        suppressProfile = true
+        spinProfile.adapter = SpinnerAdapters.of(this, labels.ifEmpty { listOf("—") })
+        if (labels.isNotEmpty()) {
+            spinProfile.setSelection(wantIdx.coerceAtMost(labels.lastIndex))
+        }
+        // onItemSelected приходит асинхронно после setAdapter — не сбрасывать active после скана
+        spinProfile.post { suppressProfile = false }
     }
 
     private fun runAi() {
@@ -379,9 +444,10 @@ class PsaActivity : BaseScreenActivity() {
                 synchronized(latest) {
                     pack.sensors.forEach { (k, v) -> latest[k] = v }
                 }
-                active = if (ObdSession.lastFoundSensors.isNotEmpty()) {
-                    ObdSession.lastFoundSensors.map { it.def }
-                } else active
+                if (active.isEmpty()) {
+                    active = PsaOemCatalog.allSensors(this@PsaActivity)
+                        .ifEmpty { ObdSession.lastFoundSensors.map { it.def } }
+                }
                 runOnUi {
                     if (myRun == aiRunId) {
                         txtStatus.text = pack.summary().lines().firstOrNull().orEmpty()
@@ -459,24 +525,32 @@ class PsaActivity : BaseScreenActivity() {
     private fun render(tag: String) {
         refreshHeader()
         val snap = synchronized(latest) { LinkedHashMap(latest) }
-        if (snap.isEmpty()) {
+        val order = when {
+            active.isNotEmpty() -> active
+            snap.isNotEmpty() -> snap.keys.map {
+                PidDef(command = "", name = it, unit = "", bytes = 1)
+            }
+            else -> emptyList()
+        }
+        if (order.isEmpty()) {
             adapter.submit(emptyList())
             showEmpty(true)
             return
         }
         showEmpty(false)
-        val order = if (active.isNotEmpty()) active else snap.keys.map {
-            PidDef(command = "", name = it, unit = "", bytes = 1)
-        }
-        val rows = order.mapNotNull { def ->
-            val v = snap[def.name] ?: return@mapNotNull null
-            val text = when {
-                def.name.contains("REGEN", true) -> if (v > 0) "ДА" else "нет"
-                def.unit == "RPM" || def.name.contains("Обороты") -> "%.0f".format(v)
-                def.scale != 0.0 && def.scale < 0.01 -> "%.3f".format(v)
-                else -> "%.1f".format(v)
+        val rows = order.map { def ->
+            val v = snap[def.name]
+            if (v == null) {
+                SensorsActivity.SensorRow(def, "—", "")
+            } else {
+                val text = when {
+                    def.name.contains("REGEN", true) -> if (v > 0) "ДА" else "нет"
+                    def.unit == "RPM" || def.name.contains("Обороты") -> "%.0f".format(v)
+                    def.scale != 0.0 && def.scale < 0.01 -> "%.3f".format(v)
+                    else -> "%.1f".format(v)
+                }
+                SensorsActivity.SensorRow(def, text, def.unit)
             }
-            SensorsActivity.SensorRow(def, text, def.unit)
         }
         adapter.submit(rows)
         if (tag.isNotBlank()) {

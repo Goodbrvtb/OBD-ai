@@ -18,6 +18,7 @@ class DtcWebSearchTest {
                 model = "308",
                 year = "2014",
                 displacementL = "1.6",
+                fuelType = VehicleProfile.FUEL_DIESEL,
                 brandTitle = "PSA / Stellantis",
                 ecuLabel = "Двигатель (ECM)",
                 profileLabel = "Bosch EDC17"
@@ -26,7 +27,7 @@ class DtcWebSearchTest {
             "недостаточный поток EGR"
         )
         assertThat(q).isEqualTo(
-            "Peugeot 308 2014 1.6 л Двигатель (ECM) Bosch EDC17 P0401 недостаточный поток EGR"
+            "Peugeot 308 2014 1.6 л дизель Двигатель (ECM) Bosch EDC17 P0401 недостаточный поток EGR"
         )
         assertThat(q).doesNotContain("PSA / Stellantis")
         assertThat(q).doesNotContain("VF3")

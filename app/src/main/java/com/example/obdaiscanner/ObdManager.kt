@@ -61,7 +61,7 @@ class ObdManager(var transport: ObdTransport) {
         sendCommand("ATAL")
         sendCommand("ATSP0")
         lockProtocolFromAdapter()
-        sendCommand("ATST32")
+        sendCommand("ATST96")
         selectModule(currentModule)
         activeProfile?.let { applyProfileHeaders(it) }
         DebugLog.i("OBD init done, module=${currentModule.id} proto=${lockedProtocol ?: "?"}")
@@ -235,13 +235,23 @@ class ObdManager(var transport: ObdTransport) {
 
     /**
      * Одна попытка soft-reconnect (не для Demo).
+     * Живой сокет — только recover + re-init AT, без teardown.
+     * Мёртвый — disconnect → sleep → connect → re-init.
      * @return true если транспорт снова жив и init прошёл.
      */
     @Synchronized
     fun trySoftReconnect(): Boolean {
         if (transport is DemoTransport) return false
-        DebugLog.w("OBD soft-reconnect…")
         return try {
+            if (transport.isConnected) {
+                DebugLog.w("OBD soft-reconnect (live socket): recover + reinit")
+                recoverElmPrompt()
+                reinitSessionAfterReconnect()
+                val ok = transport.isConnected
+                DebugLog.i("OBD soft-reconnect live ${if (ok) "OK" else "FAIL"}")
+                return ok
+            }
+            DebugLog.w("OBD soft-reconnect (dead socket)…")
             try {
                 transport.disconnect()
             } catch (_: Exception) {
@@ -249,21 +259,7 @@ class ObdManager(var transport: ObdTransport) {
             // Classic SPP часто не открывается сразу после close()
             Thread.sleep(800)
             transport.connect()
-            sendCommand("ATE0", timeoutMs = 1500)
-            sendCommand("ATL0")
-            sendCommand("ATS0")
-            sendCommand("ATH0")
-            sendCommand("ATAL")
-            val proto = lockedProtocol
-            if (!proto.isNullOrBlank() && proto != "0") {
-                sendCommand("ATSP$proto")
-            } else {
-                sendCommand("ATSP0")
-                lockProtocolFromAdapter()
-            }
-            sendCommand("ATST32")
-            selectModule(currentModule)
-            activeProfile?.let { applyProfileHeaders(it) }
+            reinitSessionAfterReconnect()
             val ok = transport.isConnected
             DebugLog.i("OBD soft-reconnect ${if (ok) "OK" else "FAIL"}")
             ok
@@ -271,6 +267,25 @@ class ObdManager(var transport: ObdTransport) {
             DebugLog.e("softReconnect", e)
             false
         }
+    }
+
+    /** Re-init без ATZ: echo/protocol/timeout/module (после soft-reconnect). */
+    private fun reinitSessionAfterReconnect() {
+        sendCommand("ATE0", timeoutMs = 1500)
+        sendCommand("ATL0")
+        sendCommand("ATS0")
+        sendCommand("ATH0")
+        sendCommand("ATAL")
+        val proto = lockedProtocol
+        if (!proto.isNullOrBlank() && proto != "0") {
+            sendCommand("ATSP$proto")
+        } else {
+            sendCommand("ATSP0")
+            lockProtocolFromAdapter()
+        }
+        sendCommand("ATST96")
+        selectModule(currentModule)
+        activeProfile?.let { applyProfileHeaders(it) }
     }
 
     @JvmName("setTransportCustom")
@@ -301,6 +316,14 @@ class ObdManager(var transport: ObdTransport) {
         return log.toString().trim()
     }
 
+    /** После таймаута/ERROR — drain перед следующей командой (не перед каждым PID). */
+    @Volatile
+    private var drainBeforeNext = false
+
+    /** После пустого ответа / таймаута без «>» — recover prompt перед следующей командой. */
+    @Volatile
+    private var recoverBeforeNext = false
+
     /** Разбудить клон после зависания (нет «>»). */
     private fun recoverElmPrompt() {
         try {
@@ -329,16 +352,31 @@ class ObdManager(var transport: ObdTransport) {
     fun sendCommand(cmd: String, timeoutMs: Long = 2500): String {
         if (!transport.isConnected) {
             DebugLog.w("sendCommand($cmd): not connected")
+            drainBeforeNext = true
             return "ERROR"
         }
         val trimmed = cmd.trim()
+        // Recover/drain только перед «боевой» командой; сам AT-recover не зацикливаем
+        if (recoverBeforeNext && !trimmed.equals("AT", ignoreCase = true)) {
+            recoverBeforeNext = false
+            recoverElmPrompt()
+            if (!transport.isConnected) {
+                drainBeforeNext = true
+                return "ERROR"
+            }
+        }
+        if (drainBeforeNext) {
+            drainBeforeNext = false
+            drainRx()
+        }
         DebugLog.tx(trimmed)
         val t0 = System.currentTimeMillis()
-        drainRx()
         try {
             transport.write((trimmed + "\r").toByteArray(Charsets.US_ASCII))
         } catch (e: Exception) {
             DebugLog.e("sendCommand write", e)
+            drainBeforeNext = true
+            if (!trimmed.equals("AT", ignoreCase = true)) recoverBeforeNext = true
             return "ERROR"
         }
         val sb = StringBuilder()
@@ -365,11 +403,19 @@ class ObdManager(var transport: ObdTransport) {
             } else if (n < 0) break
         }
         val raw = sb.toString()
+        val gotPrompt = raw.contains(">")
         if (raw.isBlank() && !transport.isConnected) {
             DebugLog.w("sendCommand($trimmed): empty + link down")
+            drainBeforeNext = true
             return "ERROR"
         }
         val cleaned = sanitizeResponse(raw, trimmed)
+        // Таймаут без «>» / ERROR → drain+recover перед следующей командой (не трогаем NO DATA с «>»)
+        val needsRecover = !gotPrompt || cleaned.equals("ERROR", ignoreCase = true)
+        if (needsRecover) {
+            drainBeforeNext = true
+            if (!trimmed.equals("AT", ignoreCase = true)) recoverBeforeNext = true
+        }
         DebugLog.rx(cleaned.ifBlank { "(empty raw=${raw.take(80)})" })
         DebugLog.d("cmd ${trimmed}: ${System.currentTimeMillis() - t0} ms")
         return cleaned
@@ -800,13 +846,20 @@ class ObdManager(var transport: ObdTransport) {
 
     /**
      * Пакетное чтение: одна TX на уникальную команду (важно для PSA 21CB8001 —
-     * много датчиков из одного кадра).
+     * много датчиков из одного кадра). Пауза между командами — FAP-стиль.
      */
-    fun readPidsGrouped(defs: List<PidDef>, timeoutMs: Long = 2000): List<SensorReading> {
+    fun readPidsGrouped(
+        defs: List<PidDef>,
+        timeoutMs: Long = 2000,
+        interCmdPauseMs: Long = 0
+    ): List<SensorReading> {
         val byCmd = linkedMapOf<String, MutableList<PidDef>>()
         defs.forEach { byCmd.getOrPut(it.command.uppercase()) { mutableListOf() }.add(it) }
         val out = mutableListOf<SensorReading>()
+        var first = true
         byCmd.forEach { (cmd, group) ->
+            if (!first && interCmdPauseMs > 0) Thread.sleep(interCmdPauseMs)
+            first = false
             val hex = sendCommand(cmd, timeoutMs = timeoutMs).replace(" ", "").uppercase()
             group.forEach { def ->
                 val v = decodePidHex(def, hex) ?: return@forEach

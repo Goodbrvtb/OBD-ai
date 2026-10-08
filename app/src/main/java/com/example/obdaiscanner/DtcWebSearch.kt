@@ -24,6 +24,7 @@ object DtcWebSearch {
         val model: String = "",
         val year: String = "",
         val displacementL: String = "",
+        val fuelType: String = "",
         val brandTitle: String = "",
         val ecuLabel: String = "",
         val profileLabel: String = ""
@@ -37,6 +38,7 @@ object DtcWebSearch {
             model = vehicle.model,
             year = vehicle.year,
             displacementL = vehicle.displacementL,
+            fuelType = vehicle.fuelType,
             brandTitle = brand,
             ecuLabel = ObdSession.ecuLabel,
             profileLabel = ObdSession.profileLabel
@@ -54,6 +56,10 @@ object DtcWebSearch {
         if (disp.isNotEmpty()) {
             appendPiece(disp)
             if (!disp.contains("л", ignoreCase = true)) append(" л")
+        }
+        when (VehicleProfile.normalizeFuelType(parts.fuelType)) {
+            VehicleProfile.FUEL_PETROL -> appendPiece("бензин")
+            VehicleProfile.FUEL_DIESEL -> appendPiece("дизель")
         }
         appendPiece(useful(parts.ecuLabel))
         appendPiece(useful(parts.profileLabel))

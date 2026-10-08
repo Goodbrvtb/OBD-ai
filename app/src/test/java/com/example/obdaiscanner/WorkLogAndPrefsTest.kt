@@ -63,7 +63,8 @@ class WorkLogAndPrefsTest {
 
         AppPrefs.setPollSpeed(app, AppPrefs.SPEED_TURBO)
         assertThat(AppPrefs.pollSpeed(app)).isEqualTo(AppPrefs.SPEED_TURBO)
-        assertThat(AppPrefs.pollTimeoutMs(app)).isEqualTo(350L)
+        assertThat(AppPrefs.pollTimeoutMs(app)).isEqualTo(500L)
+        assertThat(AppPrefs.pollPauseMs(app)).isEqualTo(25L)
 
         AppPrefs.prefs(app).edit().putString(AppPrefs.KEY_LAST_MAC, "AA:BB:CC:DD:EE:FF").apply()
         assertThat(AppPrefs.prefs(app).getString(AppPrefs.KEY_LAST_MAC, null))
@@ -72,5 +73,23 @@ class WorkLogAndPrefsTest {
         // restore defaults for isolation
         AppPrefs.setFontSp(app, AppPrefs.FONT_DEFAULT)
         AppPrefs.setPollSpeed(app, AppPrefs.SPEED_FAST)
+    }
+
+    @Test
+    fun vehicleProfile_fuelType_roundTrip() {
+        val p = VehicleProfile(
+            make = "Peugeot",
+            model = "308",
+            displacementL = "1.6",
+            year = "2014",
+            fuelType = VehicleProfile.FUEL_DIESEL
+        )
+        assertThat(p.fuelLabelRu()).isEqualTo("дизель")
+        assertThat(p.label()).contains("дизель")
+        val restored = VehicleProfile.fromJson(p.toJson())
+        assertThat(restored.fuelType).isEqualTo(VehicleProfile.FUEL_DIESEL)
+        assertThat(VehicleProfile.normalizeFuelType("бензин")).isEqualTo(VehicleProfile.FUEL_PETROL)
+        VehicleProfiles.save(app, p)
+        assertThat(VehicleProfiles.active(app).fuelType).isEqualTo(VehicleProfile.FUEL_DIESEL)
     }
 }
