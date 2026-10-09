@@ -4,6 +4,26 @@
   "description": "A3/A4/A6/Q-серия. Та же UDS-карта VAG, что и VW; MLB/MQB адреса.",
   "vinPrefixes": ["WAU", "TRU", "WA1", "WUA", "93A", "99A"],
   "ecuProfileId": "audi_vag",
+  "models": [
+    {
+      "id": "mlb",
+      "title": "A4 / A5 / Q5 (MLB)",
+      "platform": "MLB",
+      "engines": [
+        { "id": "tfsi_med17", "title": "Бензин TFSI — MED17", "ecuProfileId": "audi_vag", "fuel": "petrol", "protocolId": 6 },
+        { "id": "tdi_edc17", "title": "Дизель TDI — EDC17", "ecuProfileId": "audi_vag", "fuel": "diesel", "protocolId": 6 }
+      ]
+    },
+    {
+      "id": "mqb_a3",
+      "title": "A3 / Q3 (MQB)",
+      "platform": "MQB",
+      "engines": [
+        { "id": "tfsi_med17", "title": "Бензин TFSI — MED17", "ecuProfileId": "audi_vag", "fuel": "petrol", "protocolId": 6 },
+        { "id": "tdi_edc17", "title": "Дизель TDI — EDC17", "ecuProfileId": "audi_vag", "fuel": "diesel", "protocolId": 6 }
+      ]
+    }
+  ],
   "modules": [
     {
       "id": "ecm",
@@ -16,8 +36,8 @@
     },
     {
       "id": "broadcast",
-      "title": "Broadcast 7DF",
-      "description": "Функциональный OBD-запрос.",
+      "title": "Все ЭБУ (broadcast 7DF)",
+      "description": "Функциональный запрос ко всем блокам.",
       "requestHeader": "7DF",
       "responseFilter": "",
       "pidSet": "engine",

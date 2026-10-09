@@ -3,6 +3,7 @@ package com.example.obdaiscanner
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.example.obdaiscanner.transport.DemoTransport
+import com.example.obdaiscanner.transport.ObdTransport
 import com.google.common.truth.Truth.assertThat
 import org.junit.After
 import org.junit.Before
@@ -46,6 +47,11 @@ class ObdManagerDemoIntegrationTest {
         val rpm = manager.readPid(rpmDef)
         assertThat(rpm).isNotNull()
         assertThat(rpm!!).isGreaterThan(0.0)
+    }
+
+    @Test
+    fun readFuelType_demoReturnsPetrol() {
+        assertThat(manager.readFuelType()).isEqualTo("petrol")
     }
 
     @Test
@@ -106,6 +112,74 @@ class ObdManagerDemoIntegrationTest {
         manager.selectModule(VehicleCatalog.moduleById("ecm"))
         val rpm = manager.readPid(VehicleCatalog.findPid("010C")!!)
         assertThat(rpm).isNotNull()
+    }
+
+    @Test
+    fun effectivePids_keepsSeveralSensorsPerCommand() {
+        manager.selectModule(VehicleCatalog.moduleById("broadcast"))
+        val pid0101 = manager.effectivePids().filter { it.command == "0101" }
+        assertThat(pid0101.map { it.name })
+            .containsExactly("MIL (Check Engine)", "Ошибок в памяти")
+    }
+
+    @Test
+    fun effectivePids_profileMode01_doesNotDuplicateModuleRow() {
+        manager.selectModule(VehicleCatalog.moduleById("ecm"))
+        manager.applyProfile(EcuProfiles.byId(app, "psa_diesel"))
+        val coolant = manager.effectivePids().filter { it.command == "0105" }
+        assertThat(coolant).hasSize(1)
+        assertThat(coolant.first().name).isEqualTo("Темп. охл. жидкости")
+    }
+
+    @Test
+    fun scanFoundSensors_bitmaskCatalog_findsDemoSensors() {
+        manager.selectModule(VehicleCatalog.moduleById("broadcast"))
+        val found = manager.scanFoundSensors()
+        assertThat(found.size).isAtLeast(15)
+        assertThat(found.map { it.def.name })
+            .containsAtLeast("Обороты двигателя", "Темп. охл. жидкости")
+        // датчики, которых нет в bitmask демо-ЭБУ, в список не попадают
+        assertThat(found.map { it.def.command }).doesNotContain("0164")
+    }
+
+    @Test
+    fun discoverSupportedPids_withoutBitmask_probesWholeCatalog() {
+        val silent = ObdManager(ScriptedTransport(mapOf("0100" to "NO DATA", "010C" to "410C1F40")))
+        silent.connect()
+        val commands = silent.discoverSupportedPids().map { it.command.uppercase() }
+        // bitmask недоступен — фильтровать нечем, значит берём весь каталог Mode 01
+        assertThat(commands).contains("010C")
+        assertThat(commands.size).isAtLeast(100)
+    }
+
+    /** Транспорт с заданными ответами: всё, что не описано, отвечает NO DATA. */
+    private class ScriptedTransport(private val answers: Map<String, String>) : ObdTransport {
+        private val rx = ArrayDeque<Byte>()
+        override var isConnected: Boolean = false
+            private set
+
+        override fun connect() {
+            isConnected = true
+        }
+
+        override fun disconnect() {
+            isConnected = false
+        }
+
+        override fun write(data: ByteArray) {
+            val cmd = String(data, Charsets.US_ASCII).trim()
+            val reply = answers.entries.firstOrNull { cmd.equals(it.key, ignoreCase = true) }?.value
+                ?: if (cmd.startsWith("AT")) "OK" else "NO DATA"
+            (reply + "\r\r>").toByteArray(Charsets.US_ASCII).forEach { rx.addLast(it) }
+        }
+
+        override fun read(buffer: ByteArray, timeoutMs: Long): Int {
+            if (!isConnected) return -1
+            var n = 0
+            while (n < buffer.size && rx.isNotEmpty()) buffer[n++] = rx.removeFirst()
+            if (n == 0) Thread.sleep(5)
+            return n
+        }
     }
 
     @Test

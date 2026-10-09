@@ -39,14 +39,27 @@ class ObdManager(var transport: ObdTransport) {
 
     /** Объединённый список PID текущего блока + профиля. */
     fun effectivePids(): List<PidDef> {
-        val byCmd = linkedMapOf<String, PidDef>()
-        currentModule.pids.forEach { byCmd[it.command.uppercase()] = it }
-        profilePids.forEach { byCmd.putIfAbsent(it.command.uppercase(), it) }
-        return byCmd.values.toList()
+        // Ключ — команда + имя: один ответ может давать несколько датчиков
+        // (MIL и число ошибок из PID 0101, несколько полей кадра 21CB…).
+        val seen = HashSet<String>()
+        val out = mutableListOf<PidDef>()
+        currentModule.pids.forEach { if (seen.add(it.key())) out += it }
+        val moduleCommands = currentModule.pids.mapTo(HashSet()) { it.command.uppercase() }
+        profilePids.forEach {
+            // Mode 01 профиля повторяет каталог блока другими словами — не дублируем ряд
+            if (it.decode == PidDef.Decode.MODE01 && it.command.uppercase() in moduleCommands) {
+                return@forEach
+            }
+            if (seen.add(it.key())) out += it
+        }
+        return out
     }
 
-    /** Подключение + инициализация адаптера. Блокирующий вызов — в фоновом потоке. */
-    fun connect(context: Context? = null) {
+    /**
+     * Подключение + инициализация адаптера. Блокирующий вызов — в фоновом потоке.
+     * @param protocolOverride номер протокола от выбранного мотора; null — из настроек приложения
+     */
+    fun connect(context: Context? = null, protocolOverride: Int? = null) {
         DebugLog.i("OBD connect via ${transport.javaClass.simpleName}")
         transport.connect()
         val demo = transport is DemoTransport
@@ -59,7 +72,7 @@ class ObdManager(var transport: ObdTransport) {
         sendCommand("ATS0")
         sendCommand("ATH0")
         sendCommand("ATAL")
-        applyProtocol(context)
+        applyProtocol(context, protocolOverride)
         sendCommand("ATST96")
         selectModule(currentModule)
         activeProfile?.let { applyProfileHeaders(it) }
@@ -70,18 +83,18 @@ class ObdManager(var transport: ObdTransport) {
      * Протокол из настроек приложения либо автоопределение адаптером.
      * Без [context] (демо-режим, тесты) используется ATSP0.
      */
-    private fun applyProtocol(context: Context?) {
+    private fun applyProtocol(context: Context?, protocolOverride: Int? = null) {
         if (context == null) {
             sendCommand("ATSP0")
             lockProtocolFromAdapter()
             return
         }
-        val chosen = ProtocolCatalog.byId(context, AppPrefs.elmProtocolId(context))
+        val chosen = ProtocolCatalog.byId(context, protocolOverride ?: AppPrefs.elmProtocolId(context))
         sendCommand(chosen.selectCommand())
         if (chosen.isAuto) {
             lockProtocolFromAdapter()
         } else {
-            DebugLog.i("ELM protocol: ручной выбор — ${chosen.label}")
+            DebugLog.i("ELM protocol: ${if (protocolOverride != null) "из выбора мотора" else "ручной выбор"} — ${chosen.label}")
             lockProtocolFromAdapter(fallback = chosen.id.toString())
         }
     }
@@ -541,6 +554,19 @@ class ObdManager(var transport: ObdTransport) {
         return ObdParsers.parseVinPayload(raw)
     }
 
+    /**
+     * Тип топлива (Mode 01 PID 0x51): "petrol", "diesel" или null.
+     * Помогает сузить выбор мотора, когда пользователь его не знает.
+     */
+    fun readFuelType(): String? {
+        val raw = try {
+            sendCommand("0151", timeoutMs = 2000)
+        } catch (_: Exception) {
+            return null
+        }
+        return ObdParsers.fuelTypeFromPid51(raw)
+    }
+
     data class ServiceResult(
         val ok: Boolean,
         val title: String,
@@ -847,6 +873,9 @@ class ObdManager(var transport: ObdTransport) {
         if (proc.warning.isBlank()) "" else "\n\n⚠ ${proc.warning}"
 
     companion object {
+        /** Меньше этого числа найденных датчиков — bitmask считаем недостоверным и сканируем всё. */
+        private const val MIN_FOUND_BEFORE_FULL_RETRY = 3
+
         val PIDS: LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>> =
             LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>>().apply {
                 VehicleCatalog.ENGINE_PIDS.forEach { pid ->
@@ -1015,16 +1044,23 @@ class ObdManager(var transport: ObdTransport) {
 
         if (supportedIds.isNotEmpty()) {
             DebugLog.i("Support bitmask PIDs: ${supportedIds.size} шт.")
-            fun addIfSupported(def: PidDef) {
-                if (!def.command.startsWith("01") || def.command.length != 4) return
-                val id = def.command.substring(2).toIntOrNull(16) ?: return
-                if (id in supportedIds) candidates.add(def)
-            }
-            VehicleCatalog.ENGINE_PIDS.forEach(::addIfSupported)
-            currentModule.pids.forEach(::addIfSupported)
         }
+        // Bitmask нет (ЭБУ не отвечает на 01 00) — фильтровать Mode 01 нечем, пробуем всё.
+        val hasBitmask = supportedIds.isNotEmpty()
 
         effectivePids().forEach { def ->
+            // Mode 01: единственный достоверный признак поддержки — bitmask 01 00/20/40/60/80.
+            // Каталог теперь покрывает весь SAE J1979, поэтому без фильтра скан долго
+            // ждал бы таймаут по каждому неотвечающему PID.
+            if (def.decode == PidDef.Decode.MODE01 && def.command.length == 4) {
+                val id = def.command.substring(2).toIntOrNull(16)
+                if (hasBitmask && id != null && id !in supportedIds) {
+                    DebugLog.d("discover skip ${def.command} (нет в bitmask)")
+                    return@forEach
+                }
+                candidates.add(def)
+                return@forEach
+            }
             // identity Mode 22 (F187/F190/…) — на клонах лавина NODATA
             val cmd = def.command.uppercase()
             if (def.decode == PidDef.Decode.MODE22 && cmd.startsWith("22F1")) {
@@ -1050,8 +1086,24 @@ class ObdManager(var transport: ObdTransport) {
     fun scanFoundSensors(): List<SensorReading> {
         DebugLog.i("scanFoundSensors module=${currentModule.id}")
         val candidates = discoverSupportedPids()
+        var found = probeAll(candidates)
+        // Дешёвые клоны иногда врут в bitmask: если по нему почти ничего не ответило,
+        // пробуем весь каталог — иначе покажем пустой список датчиков.
+        if (found.size < MIN_FOUND_BEFORE_FULL_RETRY) {
+            val full = effectivePids().filter {
+                it.decode != PidDef.Decode.MODE22 || profileCanFilter
+            }
+            val retry = probeAll(full)
+            DebugLog.w("bitmask дал ${found.size}, полный каталог — ${retry.size}")
+            if (retry.size > found.size) found = retry
+        }
+        DebugLog.i("scanFoundSensors: ${found.size} из ${candidates.size}")
+        return found
+    }
+
+    private fun probeAll(defs: List<PidDef>): MutableList<SensorReading> {
         val found = mutableListOf<SensorReading>()
-        candidates.forEach { def ->
+        defs.forEach { def ->
             val v = readPid(def)
             if (v != null) {
                 found += SensorReading(def, v)
@@ -1060,7 +1112,6 @@ class ObdManager(var transport: ObdTransport) {
                 DebugLog.d("SKIP ${def.command} ${def.name}")
             }
         }
-        DebugLog.i("scanFoundSensors: ${found.size} из ${candidates.size}")
         return found
     }
 }

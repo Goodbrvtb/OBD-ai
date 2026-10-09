@@ -50,10 +50,43 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="Концерн / марка" android:textColor="#90CAF9" android:textStyle="bold"
             android:layout_marginTop="12dp"/>
-        <Spinner android:id="@+id/spinBrand" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:layout_marginTop="4dp">
+            <Spinner android:id="@+id/spinBrand" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+            <Button android:id="@+id/btnSearchBrand" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:text="@string/search_action" android:textSize="13sp"
+                android:backgroundTint="@color/obd_section_chip" android:textColor="@android:color/white"/>
+        </LinearLayout>
         <TextView android:id="@+id/txtBrandInfo" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:textColor="#AAAAAA" android:textSize="12sp"/>
+
+        <LinearLayout android:id="@+id/rowModel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/pick_model" android:textColor="#90CAF9" android:textStyle="bold"
+                android:layout_marginTop="12dp"/>
+            <Spinner android:id="@+id/spinModel" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+            <TextView android:id="@+id/txtModelInfo" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="#AAAAAA" android:textSize="12sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/rowEngine" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/pick_engine" android:textColor="#90CAF9" android:textStyle="bold"
+                android:layout_marginTop="12dp"/>
+            <Spinner android:id="@+id/spinEngine" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+            <TextView android:id="@+id/txtEngineInfo" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="#AAAAAA" android:textSize="12sp"/>
+        </LinearLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="Блок ЭБУ" android:textColor="#90CAF9" android:textStyle="bold"

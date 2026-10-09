@@ -39,6 +39,14 @@ class LocalDiagnosticModel(context: Context) {
 
     private data class HypInfo(val label: String, val checks: List<String>)
 
+    /** Расшифровка, выводимая из номера кода. */
+    private data class RuleInfo(
+        val title: String,
+        val severity: Int,
+        val causes: List<String>,
+        val hypotheses: List<String>
+    )
+
     private data class SensorRule(
         val sensor: String,
         val pids: List<String>,
@@ -108,35 +116,107 @@ class LocalDiagnosticModel(context: Context) {
     /** Расшифровка одного DTC для экрана ошибок. */
     fun describeDtc(codeRaw: String): String {
         val code = codeRaw.uppercase().trim()
-        val info = dtcs[code]
-        return if (info != null) {
-            buildString {
-                append("$code — ${info.title}\n")
-                append("Тяжесть: ${info.severity}/100\n")
-                append("Возможные причины:\n")
-                info.causes.forEach { append("  • $it\n") }
-                if (info.hypotheses.isNotEmpty()) {
-                    append("Связанные гипотезы: ")
-                    append(info.hypotheses.mapNotNull { hypotheses[it]?.label }.joinToString(", "))
+        dtcs[code]?.let { return renderDtc(code, it) }
+        describeByRule(code)?.let { rule ->
+            return buildString {
+                append("$code — ${rule.title}\n")
+                append("Тяжесть: ${rule.severity}/100\n")
+                if (rule.causes.isNotEmpty()) {
+                    append("Возможные причины:\n")
+                    rule.causes.forEach { append("  • $it\n") }
                 }
+                if (rule.hypotheses.isNotEmpty()) {
+                    append("Связанные гипотезы: ")
+                    append(rule.hypotheses.mapNotNull { hypotheses[it]?.label }.joinToString(", "))
+                    append("\n")
+                }
+                append("Расшифровка по структуре кода (SAE J2012); полного описания в базе нет.")
             }.trim()
+        }
+        val system = systemByCode(code)
+        return if (system != null) {
+            "$code — $system. Точной расшифровки в локальной базе нет, смотрите каталог DTC / облачный AI."
         } else {
             "$code — код отсутствует в локальной базе. Смотрите каталог DTC / облачный AI."
         }
     }
 
+    private fun renderDtc(code: String, info: DtcInfo): String = buildString {
+        append("$code — ${info.title}\n")
+        append("Тяжесть: ${info.severity}/100\n")
+        append("Возможные причины:\n")
+        info.causes.forEach { append("  • $it\n") }
+        if (info.hypotheses.isNotEmpty()) {
+            append("Связанные гипотезы: ")
+            append(info.hypotheses.mapNotNull { hypotheses[it]?.label }.joinToString(", "))
+        }
+    }.trim()
+
     /** Короткий заголовок для списка DTC. */
     fun dtcTitle(codeRaw: String): String {
         val code = codeRaw.uppercase().trim()
-        return dtcs[code]?.title ?: getStringFallback(code)
+        dtcs[code]?.let { return it.title }
+        describeByRule(code)?.let { return it.title }
+        return systemByCode(code)?.let { "нет расшифровки — $it" } ?: UNKNOWN_DTC_TITLE
     }
 
     fun dtcSeverity(codeRaw: String): Int {
         val code = codeRaw.uppercase().trim()
-        return dtcs[code]?.severity ?: 0
+        dtcs[code]?.let { return it.severity }
+        return describeByRule(code)?.severity ?: 0
     }
 
     private fun getStringFallback(code: String): String = UNKNOWN_DTC_TITLE
+
+    /**
+     * Расшифровка по номеру кода — то, что читается однозначно и не требует словаря:
+     * пропуски зажигания и цепи форсунок пронумерованы по цилиндрам.
+     */
+    private fun describeByRule(code: String): RuleInfo? {
+        val hex = (if (code.length >= 5 && code[0] == 'P') code.substring(1, 5).toIntOrNull(16) else null)
+            ?: return null
+        return when (hex) {
+            0x0300 -> RuleInfo(
+                "Пропуски зажигания: случайные или в нескольких цилиндрах", 75,
+                listOf("свечи и катушки", "подсос воздуха", "форсунки", "компрессия", "топливо"),
+                listOf("ignition", "compression")
+            )
+            in 0x0301..0x0312 -> {
+                val cylinder = hex - 0x0300
+                RuleInfo(
+                    "Пропуски зажигания: цилиндр $cylinder", 75,
+                    listOf("свеча или катушка цилиндра $cylinder", "форсунка", "компрессия", "подсос у впуска"),
+                    listOf("ignition", "compression")
+                )
+            }
+            in 0x0201..0x0212 -> {
+                val cylinder = hex - 0x0200
+                RuleInfo(
+                    "Цепь форсунки цилиндра $cylinder", 70,
+                    listOf("форсунка", "проводка и разъём", "ЭБУ"),
+                    listOf("fuel_delivery")
+                )
+            }
+            else -> null
+        }
+    }
+
+    /** Раздел диагностики по префиксу кода — для кодов без описания в словарях. */
+    private fun systemByCode(code: String): String? = when {
+        code.startsWith("P00") || code.startsWith("P01") -> "топливно-воздушное измерение"
+        code.startsWith("P02") -> "топливная система и форсунки"
+        code.startsWith("P03") -> "зажигание и пропуски воспламенения"
+        code.startsWith("P04") -> "системы снижения токсичности"
+        code.startsWith("P05") -> "скорость, холостой ход, питание"
+        code.startsWith("P06") -> "электроника ЭБУ"
+        code.startsWith("P07") || code.startsWith("P08") || code.startsWith("P09") -> "трансмиссия"
+        code.startsWith("P2") || code.startsWith("P3") -> "наддув, впуск, нейтрализация выхлопа"
+        code.startsWith("U") -> "сеть и связь блоков"
+        code.startsWith("B") -> "кузовное оборудование"
+        code.startsWith("C") -> "ходовая часть, тормоза, ABS"
+        else -> null
+    }
+
 
     fun infer(dtcCodes: List<String>, sensors: Map<String, Double>): Result {
         val scores = mutableMapOf<String, Double>()
@@ -159,14 +239,29 @@ class LocalDiagnosticModel(context: Context) {
                     val w = info.severity / info.hypotheses.size.coerceAtLeast(1).toDouble()
                     info.hypotheses.forEach { h -> add(h, w, "DTC $code") }
                 } else {
-                    // префиксные эвристики для неизвестных кодов
-                    dtcLines += "$code — нет в модели (общий профиль)"
-                    when {
-                        code.startsWith("P03") -> add("ignition", 40.0, "DTC $code (пропуски)")
-                        code.startsWith("P01") && code >= "P0170" -> add("fuel_trim", 35.0, "DTC $code")
-                        code.startsWith("P04") -> add("evap", 30.0, "DTC $code / EVAP-кат")
-                        code.startsWith("P05") -> add("charging", 30.0, "DTC $code")
-                        else -> add("fuel_trim", 15.0, "DTC $code (неизвестный)")
+                    val rule = describeByRule(code)
+                    if (rule != null) {
+                        dtcLines += "$code — ${rule.title} (тяж. ${rule.severity})"
+                        if (rule.causes.isNotEmpty()) {
+                            dtcLines += "  причины: ${rule.causes.joinToString(", ")}"
+                        }
+                        val w = rule.severity / rule.hypotheses.size.coerceAtLeast(1).toDouble()
+                        rule.hypotheses.forEach { h -> add(h, w, "DTC $code") }
+                    } else {
+                        // кода нет ни в словаре, ни в правилах — работают префиксные эвристики
+                        val system = systemByCode(code)
+                        dtcLines += if (system != null) {
+                            "$code — нет в модели ($system)"
+                        } else {
+                            "$code — нет в модели (общий профиль)"
+                        }
+                        when {
+                            code.startsWith("P03") -> add("ignition", 40.0, "DTC $code (пропуски)")
+                            code.startsWith("P01") && code >= "P0170" -> add("fuel_trim", 35.0, "DTC $code")
+                            code.startsWith("P04") -> add("evap", 30.0, "DTC $code / EVAP-кат")
+                            code.startsWith("P05") -> add("charging", 30.0, "DTC $code")
+                            else -> add("fuel_trim", 15.0, "DTC $code (неизвестный)")
+                        }
                     }
                 }
             }
@@ -308,14 +403,29 @@ class LocalDiagnosticModel(context: Context) {
     companion object {
         const val UNKNOWN_DTC_TITLE = "код отсутствует в локальной базе"
         private const val ASSET = "diagnostic_model.json"
-        private const val EXTRA_DTC = "dtc/brand_extra.json"
-        private const val PSA_DTC = "dtc/psa.json"
+        private const val DTC_INDEX = "dtc/index.json"
+        private val FALLBACK_DTC_FILES = listOf("dtc/brand_extra.json", "dtc/psa.json")
     }
 
+    /**
+     * Дополняющие словари по списку из dtc/index.json: файлы читаются по порядку,
+     * первое совпадение выигрывает — сначала брендовые уточнения, затем общий OBD-II.
+     * Новый словарь = строка в индексе, правки кода не нужны.
+     */
     private fun mergeExtraDtcs(context: Context, into: MutableMap<String, DtcInfo>) {
-        loadDtcFile(context, EXTRA_DTC, into)
-        loadDtcFile(context, PSA_DTC, into)
+        val files = try {
+            val raw = context.assets.open(DTC_INDEX).bufferedReader().use { it.readText() }
+            val arr = JSONObject(raw).getJSONArray("files")
+            (0 until arr.length()).map { arr.getString(it) }
+        } catch (e: Exception) {
+            DebugLog.w("DTC index: ${e.message}")
+            FALLBACK_DTC_FILES
+        }
+        files.forEach { name ->
+            loadDtcFile(context, if (name.startsWith("dtc/")) name else "dtc/$name", into)
+        }
     }
+
 
     private fun loadDtcFile(context: Context, asset: String, into: MutableMap<String, DtcInfo>) {
         try {

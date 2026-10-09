@@ -1,0 +1,67 @@
+{
+  "id": "renault",
+  "title": "Renault",
+  "description": "Renault: легковые, коммерческие, дизельные.",
+  "vinPrefixes": [
+    "VF1",
+    "VF6",
+    "VF8"
+  ],
+  "ecuProfileId": "renault_uds",
+  "modules": [
+    {
+      "id": "ecm",
+      "title": "Двигатель (ECM)",
+      "description": "Основной блок: Mode 01/03. Стандартная адресация 7E0/7E8.",
+      "requestHeader": "7E0",
+      "responseFilter": "7E8",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "broadcast",
+      "title": "Все ЭБУ (broadcast 7DF)",
+      "description": "Функциональный запрос ко всем блокам.",
+      "requestHeader": "7DF",
+      "responseFilter": "",
+      "pidSet": "engine",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "tcm",
+      "title": "АКПП / CVT / робот (TCM)",
+      "description": "Коробка передач, 7E1/7E9. На части моделей адрес расширенный.",
+      "requestHeader": "7E1",
+      "responseFilter": "7E9",
+      "pidSet": "tcm",
+      "supportsMode03Dtc": true
+    },
+    {
+      "id": "abs",
+      "title": "ABS / ESP",
+      "description": "Тормозная система, 7E2/7EA. Набор PID урезан на многих марках.",
+      "requestHeader": "7E2",
+      "responseFilter": "7EA",
+      "pidSet": "abs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "srs",
+      "title": "Подушки (SRS)",
+      "description": "Airbag, 7E3/7EB. Доступ через ELM327 часто ограничен.",
+      "requestHeader": "7E3",
+      "responseFilter": "7EB",
+      "pidSet": "srs",
+      "supportsMode03Dtc": false
+    },
+    {
+      "id": "bcm",
+      "title": "BCM / кузов",
+      "description": "Кузовной блок, 7E5/7ED. На многих марках требуется расширенный адрес.",
+      "requestHeader": "7E5",
+      "responseFilter": "7ED",
+      "pidSet": "bcm",
+      "supportsMode03Dtc": false
+    }
+  ]
+}

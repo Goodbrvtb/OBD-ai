@@ -204,9 +204,9 @@ class SensorsActivity : BaseScreenActivity() {
                     }
                 }
                 // Сохраняем полный каталог + свежие значения
-                val byCmd = found.associate { it.def.command.uppercase() to it.value }
+                val snapshot = synchronized(latest) { LinkedHashMap(latest) }
                 ObdSession.lastFoundSensors = catalog.map { def ->
-                    ObdManager.SensorReading(def, byCmd[def.command.uppercase()] ?: Double.NaN)
+                    ObdManager.SensorReading(def, snapshot[def.name] ?: Double.NaN)
                 }
                 activePids = catalog
                 WorkLog.append("Перескан датчиков: ответили ${found.size} из ${catalog.size}")
@@ -237,6 +237,8 @@ class SensorsActivity : BaseScreenActivity() {
             append(header).append(" · ").append(ObdSession.ecuLabel)
             if (pids.isNotEmpty()) append(" · ").append(withValue).append('/').append(pids.size)
             if (ObdSession.isPolling(PollOwner.Sensors)) append(" · LIVE")
+            val candidates = pids.count { it.candidate }
+            if (candidates > 0) append(" · ⚠ OEM: $candidates не проверено")
         }
         val order = when {
             pids.isNotEmpty() -> pids
@@ -268,13 +270,21 @@ class SensorsActivity : BaseScreenActivity() {
 
     private fun formatValue(name: String, v: Double): String {
         if (!v.isFinite()) return "—"
-        val cmd = activePids.firstOrNull { it.name == name }?.command.orEmpty()
+        val def = activePids.firstOrNull { it.name == name }
+        val cmd = def?.command.orEmpty()
+        val unit = def?.unit.orEmpty()
         return when {
             cmd == "010C" || name.contains("Обороты", ignoreCase = true) -> "%.0f".format(v)
             cmd == "010D" || name.contains("Скорость", ignoreCase = true) -> "%.0f".format(v)
-            cmd == "0105" || cmd == "010F" || cmd == "0146" || cmd == "015C" -> "%.0f".format(v)
+            unit in INT_UNITS -> "%.0f".format(v)
+            unit == "%" -> "%.1f".format(v)
             else -> "%.2f".format(v)
         }
+    }
+
+    private companion object {
+        /** Единицы, которые в UI читаются только целыми. */
+        val INT_UNITS = setOf("°C", "км/ч", "Па", "кПа", "Н·м", "мин", "шт.")
     }
 
     private fun startPoll(manual: Boolean) {

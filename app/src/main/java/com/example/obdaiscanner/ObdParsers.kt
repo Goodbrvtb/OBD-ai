@@ -224,4 +224,22 @@ object ObdParsers {
         val m = Regex("^[\\s\\S]*?([1-9A-C])(?:[^0-9A-C]|$)").find(s) ?: return null
         return m.groupValues[1]
     }
+
+    /**
+     * Тип топлива из ответа Mode 01 PID 0x51 (SAE J1979).
+     * Возвращает "petrol", "diesel" или null, если ответа нет или тип неоднозначный.
+     * Гибриды с бензиновым/дизельным ДВС определяются по топливу двигателя,
+     * а газ и электро — нет: сужать по ним список моторов нельзя.
+     */
+    fun fuelTypeFromPid51(raw: String): String? {
+        val hex = raw.replace(" ", "").uppercase()
+        val idx = hex.indexOf("4151")
+        if (idx < 0 || idx + 6 > hex.length) return null
+        val code = hex.substring(idx + 4, idx + 6).toIntOrNull(16) ?: return null
+        return when (code) {
+            4, 19, 23 -> "diesel"
+            1, 9, 17 -> "petrol"
+            else -> null
+        }
+    }
 }

@@ -54,7 +54,8 @@ object EcuProfiles {
         scale: Double = 1.0,
         offset: Double = 0.0,
         signed: Boolean = false,
-        hint: String = ""
+        hint: String = "",
+        candidate: Boolean = false
     ): PidDef = PidDef(
         command = command.uppercase(),
         name = name,
@@ -62,6 +63,7 @@ object EcuProfiles {
         bytes = bytes.coerceAtLeast(1),
         decode = decode,
         hint = hint,
+        candidate = candidate,
         formula = { raw -> decodeBytes(raw, bytes, scale, offset, signed) }
     )
 
@@ -140,7 +142,8 @@ object EcuProfiles {
                 scale = o.optDouble("scale", 1.0),
                 offset = o.optDouble("offset", 0.0),
                 signed = o.optBoolean("signed", false),
-                hint = o.optString("hint", "")
+                hint = o.optString("hint", ""),
+                candidate = o.optBoolean("candidate", false)
             )
         }
         return EcuProfile(

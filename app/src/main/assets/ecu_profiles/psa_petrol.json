@@ -1,0 +1,104 @@
+{
+  "id": "psa_petrol",
+  "title": "PSA / Stellantis petrol",
+  "description": "Профиль для бензиновых ЭБУ PSA: стандартные DID идентификации (F190/F187/F18C/F191). Без дизельных подсказок по DPF — при NO DATA остаётся Mode 01.",
+  "requestHeader": "7E0",
+  "responseFilter": "7E8",
+  "vinPrefixes": [],
+  "detectCommands": [
+    "22F190",
+    "22F187",
+    "22F18C",
+    "22F191"
+  ],
+  "pids": [
+    {
+      "command": "22F190",
+      "name": "VIN по UDS (F190)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "Идентификация автомобиля через Mode 22. Дополняет 0902."
+    },
+    {
+      "command": "22F187",
+      "name": "ПО ЭБУ (F187)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "Идентификатор программного обеспечения блока."
+    },
+    {
+      "command": "22F18C",
+      "name": "Серийный номер ЭБУ (F18C)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "Серийный номер блока для истории работ."
+    },
+    {
+      "command": "22F191",
+      "name": "Аппаратная версия (F191)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "Идентификатор аппаратной части блока."
+    },
+    {
+      "command": "22F188",
+      "name": "Версия ПО ЭБУ (F188)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F188 — версия/номер ПО производителя."
+    },
+    {
+      "command": "22F18B",
+      "name": "Дата выпуска ЭБУ (F18B)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F18B — дата производства блока (BCD)."
+    },
+    {
+      "command": "22F194",
+      "name": "ПО поставщика ЭБУ (F194)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F194 — номер ПО поставщика (Bosch/Continental/…)."
+    },
+    {
+      "command": "22F197",
+      "name": "Название системы / тип двигателя (F197)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F197 — системное имя или тип двигателя."
+    }
+  ]
+}

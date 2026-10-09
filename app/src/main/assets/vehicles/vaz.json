@@ -4,6 +4,34 @@
   "description": "Granta, Vesta, XRAY, Largus. Bosch ME17/M86 и аналоги, ABS Bosch, SRS.",
   "vinPrefixes": ["XTA", "X960", "X9L", "X9F", "XTT", "Z8T"],
   "ecuProfileId": "vaz_bosch",
+  "models": [
+    {
+      "id": "vesta",
+      "title": "Vesta / XRAY / Largus (2015+)",
+      "platform": "Lada B / C",
+      "engines": [
+        { "id": "me17", "title": "1.6 / 1.8 16V — Bosch ME17.9.71 и М86", "ecuProfileId": "vaz_bosch", "fuel": "petrol", "protocolId": 6 }
+      ]
+    },
+    {
+      "id": "granta",
+      "title": "Granta / Kalina 2 / Priora (2011+)",
+      "platform": "2190",
+      "engines": [
+        { "id": "me17", "title": "16V — Bosch ME17.9.71", "ecuProfileId": "vaz_bosch", "fuel": "petrol", "protocolId": 6 },
+        { "id": "m797", "title": "8V / 16V — Bosch M7.9.7 (Евро-2/3)", "ecuProfileId": "vaz_bosch", "fuel": "petrol", "protocolId": 5, "note": "KWP2000 (fast init) вместо CAN." }
+      ]
+    },
+    {
+      "id": "samara",
+      "title": "2110–2115 / Kalina 1 (2004–2013)",
+      "platform": "2110",
+      "engines": [
+        { "id": "m797", "title": "Bosch M7.9.7", "ecuProfileId": "vaz_bosch", "fuel": "petrol", "protocolId": 5, "note": "KWP2000 (fast init)." },
+        { "id": "janvar", "title": "Январь 5.1 / 7.2 (Евро-2)", "ecuProfileId": "vaz_bosch", "fuel": "petrol", "protocolId": 5, "note": "KWP2000, встречаются блоки с 5 baud init." }
+      ]
+    }
+  ],
   "modules": [
     {
       "id": "ecm",
@@ -16,8 +44,8 @@
     },
     {
       "id": "broadcast",
-      "title": "Broadcast 7DF",
-      "description": "Функциональный опрос.",
+      "title": "Все ЭБУ (broadcast 7DF)",
+      "description": "Функциональный запрос ко всем блокам.",
       "requestHeader": "7DF",
       "responseFilter": "",
       "pidSet": "engine",

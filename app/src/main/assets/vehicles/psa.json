@@ -4,6 +4,26 @@
   "description": "Peugeot, Citroën, DS, Opel (после PSA). Diesel DCM/EDC/MED, АКПП AM6/AL4, BSI, ESP Bosch.",
   "vinPrefixes": ["VF3", "VF7", "VR3", "VR7", "UU1", "W0L", "W0V", "1C4", "VS7"],
   "ecuProfileId": "psa_diesel",
+  "models": [
+    {
+      "id": "emp2",
+      "title": "308 / 3008 / 508 (EMP2, 2013+)",
+      "platform": "EMP2",
+      "engines": [
+        { "id": "hdi_edc17", "title": "Дизель 1.6 / 2.0 HDi — EDC17", "ecuProfileId": "psa_diesel", "fuel": "diesel", "protocolId": 6 },
+        { "id": "thp_med17", "title": "Бензин 1.6 THP — MED17.4.2", "ecuProfileId": "psa_petrol", "fuel": "petrol", "protocolId": 6 }
+      ]
+    },
+    {
+      "id": "pf2",
+      "title": "308 / C4 / C5 / Berlingo (PF2/PF3, 2004–2013)",
+      "platform": "PF2 / PF3",
+      "engines": [
+        { "id": "hdi_edc16", "title": "Дизель 1.6 HDi — EDC16C34", "ecuProfileId": "psa_diesel", "fuel": "diesel", "protocolId": 6 },
+        { "id": "petrol_me7", "title": "Бензин 1.6 / 2.0 — ME7.4.4", "ecuProfileId": "psa_petrol", "fuel": "petrol", "protocolId": 6 }
+      ]
+    }
+  ],
   "modules": [
     {
       "id": "ecm",
@@ -16,8 +36,8 @@
     },
     {
       "id": "broadcast",
-      "title": "Broadcast 7DF",
-      "description": "Функциональный опрос всех блоков.",
+      "title": "Все ЭБУ (broadcast 7DF)",
+      "description": "Функциональный запрос ко всем блокам.",
       "requestHeader": "7DF",
       "responseFilter": "",
       "pidSet": "engine",

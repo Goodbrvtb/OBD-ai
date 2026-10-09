@@ -129,6 +129,14 @@
     <string name="settings_debug_tx">Писать Debug TX/RX</string>
     <string name="settings_elm_protocol">Протокол ELM327</string>
     <string name="settings_elm_protocol_hint">«Авто» — адаптер определяет протокол сам (ATSP0). Выбор вручную помогает, когда авто не находится: обычно это CAN 500 кбод, KWP2000 или ISO 9141-2</string>
+    <string name="search_action">Поиск</string>
+    <string name="pick_model">Модель / платформа</string>
+    <string name="pick_engine">Мотор / ЭБУ</string>
+    <string name="engine_auto_hint">Профиль и протокол определяются по VIN и ответам ЭБУ.</string>
+    <string name="engine_verify_hint">Семейство ЭБУ выбирается вручную и автоматически не подтверждается — при NO DATA вернитесь к «Авто».</string>
+    <string name="search_hint">Название марки или id (например, vaz)</string>
+    <string name="search_brand">Поиск марки</string>
+    <string name="cancel_action">Отмена</string>
     <string name="settings_last_mac">Последний MAC</string>
     <string name="settings_save">Сохранить</string>
     <string name="settings_clear_logs">Очистить логи (Debug + Работа)</string>

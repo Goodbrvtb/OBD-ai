@@ -34,8 +34,20 @@ class AssetsSmokeTest {
     }
 
     @Test
-    fun vehicleAndEcuIndexes() {
-        val vehicles = JSONObject(read("vehicles/index.json")).getJSONArray("brands")
+    fun dtcIndex_filesExistAndParse() {
+        val files = JSONObject(read("dtc/index.json")).getJSONArray("files")
+        assertThat(files.length()).isAtLeast(3)
+        var total = 0
+        for (i in 0 until files.length()) {
+            val table = JSONObject(read("dtc/" + files.getString(i)))
+            assertThat(table.length()).isGreaterThan(0)
+            total += table.length()
+        }
+        assertThat(total).isAtLeast(300)
+    }
+
+    @Test
+    fun vehicleAndEcuIndexes() {        val vehicles = JSONObject(read("vehicles/index.json")).getJSONArray("brands")
         assertThat(vehicles.length()).isAtLeast(5)
         for (i in 0 until vehicles.length()) {
             val name = vehicles.getString(i)

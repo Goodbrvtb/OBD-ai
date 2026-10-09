@@ -104,4 +104,20 @@ class ObdParsersTest {
         assertThat(ObdParsers.summarizeMode06("NO DATA")).contains("нет данных")
         assertThat(ObdParsers.summarizeMode06("46010100000000")).contains("Mode 06")
     }
+
+    @Test
+    fun fuelTypeFromPid51_mapsStandardValues() {
+        assertThat(ObdParsers.fuelTypeFromPid51("41 51 01")).isEqualTo("petrol")
+        assertThat(ObdParsers.fuelTypeFromPid51("41510400")).isEqualTo("diesel")
+        assertThat(ObdParsers.fuelTypeFromPid51("41 51 13")).isEqualTo("diesel")
+        assertThat(ObdParsers.fuelTypeFromPid51("415109")).isEqualTo("petrol")
+        // 0x11 / 0x13 — гибриды, но ДВС у них бензиновый и дизельный соответственно
+        assertThat(ObdParsers.fuelTypeFromPid51("415111")).isEqualTo("petrol")
+        assertThat(ObdParsers.fuelTypeFromPid51("415113")).isEqualTo("diesel")
+        // газ, электричество и мусор список моторов не сужают
+        assertThat(ObdParsers.fuelTypeFromPid51("415105")).isNull()
+        assertThat(ObdParsers.fuelTypeFromPid51("415108")).isNull()
+        assertThat(ObdParsers.fuelTypeFromPid51("NO DATA")).isNull()
+        assertThat(ObdParsers.fuelTypeFromPid51("")).isNull()
+    }
 }

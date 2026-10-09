@@ -50,6 +50,12 @@ class ConnectActivity : BaseScreenActivity() {
     private lateinit var editPort: EditText
     private lateinit var spinBrand: Spinner
     private lateinit var txtBrandInfo: TextView
+    private lateinit var spinModel: Spinner
+    private lateinit var rowModel: View
+    private lateinit var txtModelInfo: TextView
+    private lateinit var spinEngine: Spinner
+    private lateinit var rowEngine: View
+    private lateinit var txtEngineInfo: TextView
     private lateinit var spinModule: Spinner
     private lateinit var txtModuleInfo: TextView
     private lateinit var txtStatus: TextView
@@ -58,8 +64,15 @@ class ConnectActivity : BaseScreenActivity() {
     private var bondedList: List<BluetoothDevice> = emptyList()
     private var brands: List<BrandGroup> = emptyList()
     private var brandModules: List<EcuModule> = emptyList()
+    private var models: List<CarModel> = emptyList()
+    private var engines: List<EngineOption> = emptyList()
+
+    /** Подсказка о определённом типе топлива — показывается под списком моторов. */
+    private var fuelNote: String = ""
     @Volatile private var suppressBrand = false
     @Volatile private var suppressModule = false
+    @Volatile private var suppressModel = false
+    @Volatile private var suppressEngine = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +88,12 @@ class ConnectActivity : BaseScreenActivity() {
         editPort = findViewById(R.id.editPort)
         spinBrand = findViewById(R.id.spinBrand)
         txtBrandInfo = findViewById(R.id.txtBrandInfo)
+        spinModel = findViewById(R.id.spinModel)
+        rowModel = findViewById(R.id.rowModel)
+        txtModelInfo = findViewById(R.id.txtModelInfo)
+        spinEngine = findViewById(R.id.spinEngine)
+        rowEngine = findViewById(R.id.rowEngine)
+        txtEngineInfo = findViewById(R.id.txtEngineInfo)
         spinModule = findViewById(R.id.spinModule)
         txtModuleInfo = findViewById(R.id.txtModuleInfo)
         txtStatus = findViewById(R.id.txtStatus)
@@ -105,6 +124,7 @@ class ConnectActivity : BaseScreenActivity() {
         }
 
         setupBrandAndModules()
+        setupBrandSearch()
 
         spinDevice.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -132,7 +152,7 @@ class ConnectActivity : BaseScreenActivity() {
     }
 
     private fun setupBrandAndModules() {
-        brands = BrandCatalog.all(this)
+        brands = BrandCatalog.sortedForUi(this)
         suppressBrand = true
         spinBrand.adapter = SpinnerAdapters.of(this, brands.map { it.title })
         val lastId = BrandCatalog.lastBrandId(this)
@@ -148,6 +168,7 @@ class ConnectActivity : BaseScreenActivity() {
                 if (ObdSession.elmConnected) ObdSession.brandId = brand.id
                 txtBrandInfo.text = brand.description
                 bindModules(brand, preferModuleId = brandModules.getOrNull(spinModule.selectedItemPosition)?.id)
+                bindModels(brand)
                 refreshPsaButton()
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
@@ -188,7 +209,124 @@ class ConnectActivity : BaseScreenActivity() {
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
 
+        spinModel.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (suppressModel || pos !in models.indices) return
+                bindEngines(models[pos])
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
+        spinEngine.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (suppressEngine || pos !in engines.indices) return
+                txtEngineInfo.text = engineInfoText(engines[pos])
+            }
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+
         bindModules(brands[brandIdx])
+        bindModels(brands[brandIdx])
+    }
+
+    /** Второй уровень: модели марки. Нет моделей — уровень скрыт, сразу выбор блока. */
+    private fun bindModels(brand: BrandGroup) {
+        fuelNote = ""
+        models = BrandCatalog.modelChoices(brand)
+        rowModel.visibility = if (models.isEmpty()) View.GONE else View.VISIBLE
+        if (models.isEmpty()) {
+            engines = emptyList()
+            rowEngine.visibility = View.GONE
+            txtModelInfo.text = ""
+            txtEngineInfo.text = ""
+            return
+        }
+        suppressModel = true
+        spinModel.adapter = SpinnerAdapters.of(this, models.map { it.title })
+        spinModel.setSelection(0)
+        suppressModel = false
+        bindEngines(models[0])
+    }
+
+    /** Третий уровень: моторы модели. Нет моторов — уровень скрыт, работает «Авто». */
+    private fun bindEngines(model: CarModel) {
+        engines = BrandCatalog.engineChoices(model)
+        rowEngine.visibility = if (engines.isEmpty()) View.GONE else View.VISIBLE
+        txtModelInfo.text =
+            if (!model.isAuto && model.platform.isNotBlank()) "Платформа: ${model.platform}" else ""
+        if (engines.isEmpty()) {
+            txtEngineInfo.text = ""
+            return
+        }
+        suppressEngine = true
+        spinEngine.adapter = SpinnerAdapters.of(this, engines.map { it.title })
+        spinEngine.setSelection(0)
+        suppressEngine = false
+        txtEngineInfo.text = engineInfoText(engines[0])
+    }
+
+    private fun engineInfoText(engine: EngineOption): String {
+        val base = if (engine.isAuto) {
+            getString(R.string.engine_auto_hint)
+        } else {
+            listOfNotNull(
+                engine.note.takeIf { it.isNotBlank() },
+                getString(R.string.engine_verify_hint)
+            ).joinToString(" ")
+        }
+        return listOfNotNull(fuelNote.takeIf { it.isNotBlank() }, base).joinToString(" ")
+    }
+
+    /**
+     * Подстановка мотора по типу топлива (Mode 01 PID 0x51). Если подходит ровно один мотор,
+     * выбираем его; если несколько — только подсказываем, выбор остаётся за пользователем.
+     */
+    private fun applyFuelSuggestion(fuel: String?) {
+        if (fuel.isNullOrBlank()) {
+            fuelNote = ""
+            refreshEngineInfo()
+            return
+        }
+        val label = if (fuel == "diesel") "дизель" else "бензин"
+        val model = models.getOrNull(spinModel.selectedItemPosition)
+        if (engines.size <= 1 || model == null || model.isAuto) {
+            fuelNote = ""
+            refreshEngineInfo()
+            return
+        }
+        val suggested = BrandCatalog.suggestEngine(model, fuel)
+        fuelNote = when {
+            suggested != null -> "Определено: $label — выбран «${suggested.title}»."
+            else -> "Определено: $label."
+        }
+        val idx = suggested?.let { s -> engines.indexOfFirst { it.id == s.id } } ?: -1
+        if (idx >= 0) {
+            spinEngine.setSelection(idx)
+        } else {
+            refreshEngineInfo()
+        }
+    }
+
+    private fun refreshEngineInfo() {
+        val engine = selectedEngine()
+        txtEngineInfo.text = if (engine != null) engineInfoText(engine) else ""
+    }
+
+    private fun selectedEngine(): EngineOption? = engines.getOrNull(spinEngine.selectedItemPosition)
+
+    /** Поиск по длинному списку марок: выбор в диалоге сразу переключает спиннер. */
+    private fun setupBrandSearch() {
+        findViewById<Button>(R.id.btnSearchBrand).setOnClickListener {
+            SpinnerSearch.show(
+                context = this,
+                title = getString(R.string.search_brand),
+                items = brands,
+                label = { it.title },
+                searchText = { BrandCatalog.searchText(it) }
+            ) { position ->
+                spinBrand.setSelection(position)
+            }
+        }
     }
 
     private fun bindModules(brand: BrandGroup, preferModuleId: String? = null) {
@@ -198,7 +336,8 @@ class ConnectActivity : BaseScreenActivity() {
         spinModule.adapter = SpinnerAdapters.of(this, brandModules.map { it.title })
         val idx = preferModuleId?.let { id ->
             brandModules.indexOfFirst { it.id == id }.takeIf { it >= 0 }
-        } ?: 0
+        } ?: brandModules.indexOfFirst { it.id == BrandCatalog.DEFAULT_MODULE_ID }.takeIf { it >= 0 }
+            ?: 0
         spinModule.setSelection(idx)
         suppressModule = false
         val m = brandModules[idx]
@@ -313,14 +452,20 @@ class ConnectActivity : BaseScreenActivity() {
                 val brand = selectedBrand()
                 obd.setTransport(transport)
                 obd.selectModule(mod)
-                obd.connect(this@ConnectActivity)
+                obd.connect(
+                    this@ConnectActivity,
+                    protocolOverride = BrandCatalog.protocolOverride(selectedEngine())
+                )
                 if (type != CONN_DEMO) {
                     resolveMacOrNull()?.let {
                         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_LAST_MAC, it).apply()
                     }
                 }
                 val detect = try {
-                    obd.detectEcu(this@ConnectActivity, preferredProfileId = brand?.ecuProfileId)
+                    obd.detectEcu(
+                        this@ConnectActivity,
+                        preferredProfileId = BrandCatalog.effectiveProfileId(brand, selectedEngine())
+                    )
                 } catch (e: Exception) {
                     DebugLog.w("detectEcu: ${e.message}")
                     null
@@ -352,6 +497,13 @@ class ConnectActivity : BaseScreenActivity() {
                     brandIdValue = brandId
                 )
                 ObdSession.markDetect(detect?.vin, detect?.profile)
+                val fuel = try {
+                    obd.readFuelType()
+                } catch (_: Exception) {
+                    null
+                }
+                if (fuel != null) WorkLog.append("Топливо (0151): $fuel")
+                runOnUi { applyFuelSuggestion(fuel) }
                 var sensorCount = 0
                 try {
                     ObdSession.sensorsDiscovering = true
@@ -401,16 +553,26 @@ class ConnectActivity : BaseScreenActivity() {
                 runOnUi { txtLog.text = "Определение ЭБУ..." }
                 val result = obd.detectEcu(
                     this@ConnectActivity,
-                    preferredProfileId = selectedBrand()?.ecuProfileId
+                    preferredProfileId = BrandCatalog.effectiveProfileId(
+                        selectedBrand(),
+                        selectedEngine()
+                    )
                 )
                 ObdSession.markDetect(result.vin, result.profile)
+                val fuel = try {
+                    obd.readFuelType()
+                } catch (_: Exception) {
+                    null
+                }
                 runOnUi {
                     txtLog.text = buildString {
                         result.notes.forEach { append(it).append('\n') }
+                        fuel?.let { append("Тип топлива (0151): $it\n") }
                         result.profile?.let {
                             append("Применён: ${it.title} (${it.pids.size} PID)\n")
                         }
                     }
+                    applyFuelSuggestion(fuel)
                     if (result.profile != null) {
                         txtStatus.text = "✅ ${ObdSession.ecuLabel} · ${result.profile.title}"
                     }

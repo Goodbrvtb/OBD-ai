@@ -4,6 +4,27 @@
     "psa_diesel.json",
     "vw_vag.json",
     "audi_vag.json",
-    "vaz_bosch.json"
+    "vaz_bosch.json",
+    "psa_petrol.json",
+    "vag_uds.json",
+    "bmw_uds.json",
+    "mercedes_uds.json",
+    "gm_uds.json",
+    "ford_uds.json",
+    "toyota_uds.json",
+    "nissan_uds.json",
+    "honda_uds.json",
+    "hyundai_kia_uds.json",
+    "renault_uds.json",
+    "stellantis_uds.json",
+    "jlr_uds.json",
+    "volvo_uds.json",
+    "mazda_uds.json",
+    "mitsubishi_uds.json",
+    "subaru_uds.json",
+    "suzuki_uds.json",
+    "ssangyong_uds.json",
+    "china_uds.json",
+    "ru_uds.json"
   ]
 }

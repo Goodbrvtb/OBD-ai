@@ -193,7 +193,7 @@ class HomeActivity : AppCompatActivity() {
                 val brandId = BrandCatalog.lastBrandId(this)
                 val brand = BrandCatalog.byId(this, brandId)
                 val module = brand?.modules?.firstOrNull { it.id == ObdSession.moduleId }
-                    ?: brand?.modules?.firstOrNull()
+                    ?: BrandCatalog.defaultModule(brand)
                     ?: VehicleCatalog.MODULES.first()
                 val obd = ObdSession.ensureManager()
                 obd.setTransport(BtClassicTransport(mac))

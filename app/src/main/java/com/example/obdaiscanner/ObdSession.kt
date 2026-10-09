@@ -23,7 +23,7 @@ object ObdSession {
 
     /** id блока из VehicleCatalog / BrandCatalog (ecm, tcm, abs…). */
     @Volatile
-    var moduleId: String = "ecm"
+    var moduleId: String = BrandCatalog.DEFAULT_MODULE_ID
 
     /** id марки (generic, vaz, psa…). */
     @Volatile
@@ -279,7 +279,7 @@ object ObdSession {
         elmConnected = false
         connLabel = "Не подключено"
         ecuLabel = "—"
-        moduleId = "ecm"
+        moduleId = BrandCatalog.DEFAULT_MODULE_ID
         brandId = "generic"
         vin = null
         profileLabel = "—"

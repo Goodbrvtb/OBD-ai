@@ -64,4 +64,32 @@ class LocalDiagnosticModelTest {
         assertThat(title).isNotEmpty()
         assertThat(title).doesNotContain("отсутствует")
     }
+
+    @Test
+    fun cylinderRules_applyWhenNoDictionaryEntry() {
+        assertThat(model.dtcTitle("P0305")).contains("цилиндр 5")
+        assertThat(model.dtcTitle("P0205")).contains("форсунки цилиндра 5")
+        assertThat(model.dtcSeverity("P0305")).isGreaterThan(0)
+        assertThat(model.describeDtc("P0305")).contains("по структуре кода")
+    }
+
+    @Test
+    fun dictionaryWins_overRulesAndOverlays() {
+        // P0301 есть в диагностической модели — правило не должно её перекрывать
+        assertThat(model.describeDtc("P0301")).doesNotContain("по структуре кода")
+        // брендовое уточнение (VAG) приоритетнее общего словаря OBD-II
+        assertThat(model.dtcTitle("P2293")).startsWith("VAG")
+    }
+
+    @Test
+    fun genericDictionary_loaded() {
+        assertThat(model.dtcTitle("P0103")).contains("MAF")
+        assertThat(model.dtcSeverity("P0103")).isGreaterThan(0)
+    }
+
+    @Test
+    fun codeWithoutDictionaryEntry_getsSectionHint() {
+        assertThat(model.describeDtc("P0999")).contains("трансмиссия")
+        assertThat(model.dtcTitle("P0999")).contains("нет расшифровки")
+    }
 }

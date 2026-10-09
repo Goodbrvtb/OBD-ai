@@ -4,8 +4,22 @@
   "description": "Volkswagen: Mode 01 + UDS identity. Mode 22 OEM DID зависят от ЭБУ — при NO DATA остаётся Mode 01.",
   "requestHeader": "7E0",
   "responseFilter": "7E8",
-  "vinPrefixes": ["WVW", "WV1", "WV2", "WV3", "AAV", "1VW", "3VW", "9BW"],
-  "detectCommands": ["22F187", "22F190", "22F191"],
+  "vinPrefixes": [
+    "WVW",
+    "WV1",
+    "WV2",
+    "WV3",
+    "AAV",
+    "1VW",
+    "3VW",
+    "9BW"
+  ],
+  "detectCommands": [
+    "22F187",
+    "22F190",
+    "22F191",
+    "22F18C"
+  ],
   "pids": [
     {
       "command": "0105",
@@ -105,6 +119,61 @@
       "offset": 0,
       "signed": false,
       "hint": ""
+    },
+    {
+      "command": "22F18C",
+      "name": "Серийный номер ЭБУ (F18C)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F18C — серийный номер блока."
+    },
+    {
+      "command": "22F188",
+      "name": "Версия ПО ЭБУ (F188)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F188 — версия/номер ПО производителя."
+    },
+    {
+      "command": "22F18B",
+      "name": "Дата выпуска ЭБУ (F18B)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F18B — дата производства блока (BCD)."
+    },
+    {
+      "command": "22F194",
+      "name": "ПО поставщика ЭБУ (F194)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F194 — номер ПО поставщика (Bosch/Continental/…)."
+    },
+    {
+      "command": "22F197",
+      "name": "Название системы / тип двигателя (F197)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F197 — системное имя или тип двигателя."
     }
   ]
 }

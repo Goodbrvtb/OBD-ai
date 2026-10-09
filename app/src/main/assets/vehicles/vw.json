@@ -4,6 +4,26 @@
   "description": "Golf, Passat, Polo, Tiguan и др. UDS MQB/PQ: шлюз 710, ABS 713, приборка 714.",
   "vinPrefixes": ["WVW", "WV1", "WV2", "WV3", "AAV", "1VW", "3VW", "9BW"],
   "ecuProfileId": "vw_vag",
+  "models": [
+    {
+      "id": "mqb",
+      "title": "Golf 7 / Tiguan 2 / Octavia 3 (MQB)",
+      "platform": "MQB",
+      "engines": [
+        { "id": "tsi_med17", "title": "Бензин TSI — MED17", "ecuProfileId": "vw_vag", "fuel": "petrol", "protocolId": 6 },
+        { "id": "tdi_edc17", "title": "Дизель TDI — EDC17", "ecuProfileId": "vw_vag", "fuel": "diesel", "protocolId": 6 }
+      ]
+    },
+    {
+      "id": "pq",
+      "title": "Golf 5/6, Passat B6/B7 (PQ35/PQ46)",
+      "platform": "PQ35 / PQ46",
+      "engines": [
+        { "id": "tsi_med17", "title": "Бензин T(F)SI — MED17", "ecuProfileId": "vw_vag", "fuel": "petrol", "protocolId": 6 },
+        { "id": "tdi_edc16", "title": "Дизель TDI — EDC16", "ecuProfileId": "vw_vag", "fuel": "diesel", "protocolId": 6 }
+      ]
+    }
+  ],
   "modules": [
     {
       "id": "ecm",
@@ -16,8 +36,8 @@
     },
     {
       "id": "broadcast",
-      "title": "Broadcast 7DF",
-      "description": "Функциональный OBD-запрос.",
+      "title": "Все ЭБУ (broadcast 7DF)",
+      "description": "Функциональный запрос ко всем блокам.",
       "requestHeader": "7DF",
       "responseFilter": "",
       "pidSet": "engine",

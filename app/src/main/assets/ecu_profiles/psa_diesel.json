@@ -1,11 +1,27 @@
-﻿{
+{
   "id": "psa_diesel",
   "title": "PSA / Stellantis diesel (DPF)",
   "description": "Кандидатный профиль Peugeot/Citroën/DS/Opel diesel: Mode 01 + типичные Mode 22-кандидаты. ATCRA 7E8 включается только после подтверждённого UDS (на клонах ELM без UDS фильтр ломает опрос). Часть DID зависит от EDC17/MED17 — при NO DATA остаётся стандартный Mode 01.",
   "requestHeader": "7E0",
   "responseFilter": "7E8",
-  "vinPrefixes": ["VF3", "VF7", "VR3", "VR7", "UU1", "W0L", "W0V", "1C4"],
-  "detectCommands": ["22F080", "22F0FE", "22F187", "22F190"],
+  "vinPrefixes": [
+    "VF3",
+    "VF7",
+    "VR3",
+    "VR7",
+    "UU1",
+    "W0L",
+    "W0V",
+    "1C4"
+  ],
+  "detectCommands": [
+    "22F080",
+    "22F0FE",
+    "22F187",
+    "22F190",
+    "22F18C",
+    "22F191"
+  ],
   "pids": [
     {
       "command": "0105",
@@ -127,6 +143,72 @@
       "offset": 0,
       "signed": false,
       "hint": "Рост расхода при активной регенерации DPF — нормально кратковременно."
+    },
+    {
+      "command": "22F18C",
+      "name": "Серийный номер ЭБУ (F18C)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F18C — серийный номер блока."
+    },
+    {
+      "command": "22F190",
+      "name": "VIN по UDS (F190)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F190 — VIN. Дополняет Mode 09 PID 0902."
+    },
+    {
+      "command": "22F188",
+      "name": "Версия ПО ЭБУ (F188)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F188 — версия/номер ПО производителя."
+    },
+    {
+      "command": "22F18B",
+      "name": "Дата выпуска ЭБУ (F18B)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F18B — дата производства блока (BCD)."
+    },
+    {
+      "command": "22F194",
+      "name": "ПО поставщика ЭБУ (F194)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F194 — номер ПО поставщика (Bosch/Continental/…)."
+    },
+    {
+      "command": "22F197",
+      "name": "Название системы / тип двигателя (F197)",
+      "unit": "",
+      "bytes": 4,
+      "decode": "MODE22",
+      "scale": 1,
+      "offset": 0,
+      "signed": false,
+      "hint": "ISO 14229 DID F197 — системное имя или тип двигателя."
     }
   ]
 }
