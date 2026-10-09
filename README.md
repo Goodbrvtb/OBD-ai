@@ -25,6 +25,8 @@ Android-приложение для диагностики авто через O
   Список зависит от выбранного блока ЭБУ в «Подключение»
 - Отдельный экран **График** — быстрый опрос одного датчика
 - Размер шрифта (A−/A+) и скорость опроса (обычный / быстрый / турбо) в настройках
+- **Протокол ELM327**: авто (`ATSP0`) или ручной выбор стандартного номера 0–12
+  (CAN 500/250 кбод, KWP2000, ISO 9141-2, J1850, J1939) — в настройках, вкладка «Общие»
 - AI-анализ: правила OBD + подсказки DPF/EGR + **скачиваемая локальная нейросеть** (MediaPipe `.task` или
   llama.cpp `.gguf`, в т.ч. CARpsy) и облачные API (Groq, Gemini, OpenRouter free, Mistral, пресеты «★ Pro»).
   На экране AI — **контекст**: галочки DTC / датчики / лог работы / поездка CSV+GPS (по одному или все), кнопка
@@ -44,6 +46,18 @@ Android-приложение для диагностики авто через O
 ./gradlew :app:connectedDebugAndroidTest
 ```
 Ручная матрица BT/BLE/Wi‑Fi/OEM: [docs/QA_MANUAL_CHECKLIST.md](docs/QA_MANUAL_CHECKLIST.md).
+
+Robolectric 4.14.1 не читает class-файлы Java 25 (`Unsupported class file major version 69`), а Gradle-демон
+проекта работает на JBR 25 (`gradle/gradle-daemon-jvm.properties`). Поэтому тестовая JVM должна быть JDK 17 —
+например, через init-скрипт:
+```groovy
+allprojects {
+    tasks.withType(Test).configureEach {
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    }
+}
+```
+`./gradlew --init-script testjdk.init.gradle :app:testDebugUnitTest`
 
 ## Использование
 1. Главное меню → **Подключение** или **Демо**

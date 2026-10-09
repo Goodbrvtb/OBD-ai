@@ -168,6 +168,16 @@ class ConnectActivity : BaseScreenActivity() {
                                 moduleIdValue = m.id,
                                 brandIdValue = selectedBrand()?.id
                             )
+                            try {
+                                ObdSession.sensorsDiscovering = true
+                                val pids = obd.discoverSupportedPids()
+                                ObdSession.applySupportedPids(pids)
+                                WorkLog.append("Датчики (bitmask): ${pids.size} · ${m.title}")
+                            } catch (e: Exception) {
+                                DebugLog.w("discover after module: ${e.message}")
+                            } finally {
+                                ObdSession.sensorsDiscovering = false
+                            }
                             runOnUi { txtStatus.text = "✅ ${m.title}" }
                         } catch (e: Exception) {
                             runOnUi { txtLog.text = "Ошибка смены блока: ${e.message}" }
@@ -303,7 +313,7 @@ class ConnectActivity : BaseScreenActivity() {
                 val brand = selectedBrand()
                 obd.setTransport(transport)
                 obd.selectModule(mod)
-                obd.connect()
+                obd.connect(this@ConnectActivity)
                 if (type != CONN_DEMO) {
                     resolveMacOrNull()?.let {
                         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_LAST_MAC, it).apply()
@@ -342,6 +352,18 @@ class ConnectActivity : BaseScreenActivity() {
                     brandIdValue = brandId
                 )
                 ObdSession.markDetect(detect?.vin, detect?.profile)
+                var sensorCount = 0
+                try {
+                    ObdSession.sensorsDiscovering = true
+                    val pids = obd.discoverSupportedPids()
+                    ObdSession.applySupportedPids(pids)
+                    sensorCount = pids.size
+                    WorkLog.append("Датчики (bitmask): $sensorCount")
+                } catch (e: Exception) {
+                    DebugLog.w("discoverSupportedPids: ${e.message}")
+                } finally {
+                    ObdSession.sensorsDiscovering = false
+                }
                 runOnUi {
                     txtStatus.text = if (type == CONN_DEMO) "🎭 Демо · ${mod.title}" else "✅ ${mod.title}"
                     txtLog.text = buildString {
@@ -350,6 +372,7 @@ class ConnectActivity : BaseScreenActivity() {
                         if (detect?.profile != null) {
                             append("PID профиля: ${detect.profile.pids.size}\n")
                         }
+                        if (sensorCount > 0) append("Датчики: $sensorCount по bitmask\n")
                         if (type == CONN_DEMO) append("Демо DTC: P0171 P0300 P0420")
                         if (PsaOemCatalog.isPsaSession() && type != CONN_WIFI) {
                             append("\nPSA: можно открыть окно PSA или остаться в OBD")

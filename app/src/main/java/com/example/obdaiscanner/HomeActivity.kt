@@ -198,7 +198,7 @@ class HomeActivity : AppCompatActivity() {
                 val obd = ObdSession.ensureManager()
                 obd.setTransport(BtClassicTransport(mac))
                 obd.selectModule(module)
-                obd.connect()
+                obd.connect(this@HomeActivity)
                 val detect = try {
                     obd.detectEcu(this, preferredProfileId = brand?.ecuProfileId)
                 } catch (e: Exception) {
@@ -221,6 +221,16 @@ class HomeActivity : AppCompatActivity() {
                     brandIdValue = resolvedBrand
                 )
                 ObdSession.markDetect(detect?.vin, detect?.profile)
+                try {
+                    ObdSession.sensorsDiscovering = true
+                    val pids = obd.discoverSupportedPids()
+                    ObdSession.applySupportedPids(pids)
+                    WorkLog.append("Датчики (bitmask): ${pids.size}")
+                } catch (e: Exception) {
+                    DebugLog.w("home discoverSupportedPids: ${e.message}")
+                } finally {
+                    ObdSession.sensorsDiscovering = false
+                }
                 runOnUiThread {
                     connecting = false
                     refreshStatus()

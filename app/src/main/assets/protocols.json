@@ -1,0 +1,18 @@
+{
+  "note": "Стандартные номера протоколов ELM327 (ATSP<n>). Номера выше 12 зависят от прошивки адаптера, поэтому в каталог не входят.",
+  "protocols": [
+    { "id": 0, "label": "Авто — по адаптеру (ATSP0)", "format": "AUTO" },
+    { "id": 1, "label": "SAE J1850 PWM (41.6 кбод)", "format": "J1850" },
+    { "id": 2, "label": "SAE J1850 VPW (10.4 кбод)", "format": "J1850" },
+    { "id": 3, "label": "ISO 9141-2 (5 baud init, 10.4 кбод)", "format": "KWP" },
+    { "id": 4, "label": "ISO 14230-4 KWP (5 baud init, 10.4 кбод)", "format": "KWP" },
+    { "id": 5, "label": "ISO 14230-4 KWP (fast init, 10.4 кбод)", "format": "KWP" },
+    { "id": 6, "label": "ISO 15765-4 CAN (11 бит, 500 кбод)", "format": "CAN11" },
+    { "id": 7, "label": "ISO 15765-4 CAN (29 бит, 500 кбод)", "format": "CAN29" },
+    { "id": 8, "label": "ISO 15765-4 CAN (11 бит, 250 кбод)", "format": "CAN11" },
+    { "id": 9, "label": "ISO 15765-4 CAN (29 бит, 250 кбод)", "format": "CAN29" },
+    { "id": 10, "label": "SAE J1939 CAN (29 бит, 250 кбод)", "format": "J1939" },
+    { "id": 11, "label": "User CAN 1 (11 бит, 125 кбод)", "format": "USER_CAN" },
+    { "id": 12, "label": "User CAN 2 (11 бит, 50 кбод)", "format": "USER_CAN" }
+  ]
+}

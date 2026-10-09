@@ -73,13 +73,14 @@
     <string name="connect_psa_offer_message">Авто определено как PSA. Открыть окно PSA или продолжить в универсальном OBD.</string>
     <string name="connect_psa_offer_yes">Открыть PSA</string>
     <string name="connect_psa_offer_no">Универсальный OBD</string>
-    <string name="btn_scan">Скан</string>
+    <string name="btn_scan">Перескан</string>
     <string name="btn_poll">Опрос</string>
     <string name="btn_stop">Стоп</string>
     <string name="btn_read">Читать</string>
     <string name="btn_clear_dtc">Сброс</string>
     <string name="sensors_hint">График — отдельный экран; тап по строке открывает его</string>
-    <string name="sensors_empty">Нет данных — нажмите «Скан»</string>
+    <string name="sensors_empty">Сначала подключитесь</string>
+    <string name="sensors_discovering">Обнаружение датчиков…</string>
     <string name="sensors_header">Показания</string>
     <string name="dtc_empty">Нажмите «Читать»</string>
     <string name="dtc_reading">Чтение…</string>
@@ -126,6 +127,8 @@
     <string name="settings_speed_fast">Быстрый (основные PID)</string>
     <string name="settings_speed_turbo">Турбо (RPM / скорость / дроссель / MAP / напряжение)</string>
     <string name="settings_debug_tx">Писать Debug TX/RX</string>
+    <string name="settings_elm_protocol">Протокол ELM327</string>
+    <string name="settings_elm_protocol_hint">«Авто» — адаптер определяет протокол сам (ATSP0). Выбор вручную помогает, когда авто не находится: обычно это CAN 500 кбод, KWP2000 или ISO 9141-2</string>
     <string name="settings_last_mac">Последний MAC</string>
     <string name="settings_save">Сохранить</string>
     <string name="settings_clear_logs">Очистить логи (Debug + Работа)</string>

@@ -110,6 +110,17 @@
                     android:layout_marginTop="12dp"/>
 
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_elm_protocol" android:textColor="@color/obd_accent_dim"
+                    android:textStyle="bold" android:layout_marginTop="16dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_elm_protocol_hint" android:textColor="@color/obd_muted"
+                    android:textSize="11sp"/>
+
+                <Spinner android:id="@+id/spinElmProtocol" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/settings_vehicle" android:textColor="@color/obd_accent_dim"
                     android:textStyle="bold" android:layout_marginTop="16dp"/>
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"

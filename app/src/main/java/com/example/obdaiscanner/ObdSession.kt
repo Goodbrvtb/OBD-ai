@@ -104,6 +104,7 @@ object ObdSession {
 
     /** Записать значение датчика: текущее значение + история для трендов. */
     fun putSensor(name: String, value: Double, unit: String = "") {
+        if (!value.isFinite()) return
         synchronized(historyLock) {
             sensorData[name] = value
             if (unit.isNotBlank()) units[name] = unit
@@ -159,7 +160,37 @@ object ObdSession {
     var milOn: Boolean = false
     var milCount: Int = 0
     var lastFoundSensors: List<ObdManager.SensorReading> = emptyList()
+
+    /** Кандидаты All Sensors после bitmask-discover (без обязательного probe). */
+    @Volatile
+    var supportedPids: List<PidDef> = emptyList()
+
+    @Volatile
+    var sensorsDiscovering: Boolean = false
+
     var lastAiReport: String = ""
+
+    /** Сохранить список датчиков после connect/discover (значения ещё могут быть пустыми). */
+    fun applySupportedPids(pids: List<PidDef>) {
+        supportedPids = pids
+        val prevByCmd = lastFoundSensors
+            .filter { it.value.isFinite() }
+            .associate { it.def.command.uppercase() to it.value }
+        lastFoundSensors = pids.map { def ->
+            val prev = prevByCmd[def.command.uppercase()]
+            ObdManager.SensorReading(def, prev ?: Double.NaN)
+        }
+    }
+
+    fun clearSupportedSensors() {
+        supportedPids = emptyList()
+        lastFoundSensors = emptyList()
+        sensorsDiscovering = false
+        synchronized(historyLock) {
+            sensorData.clear()
+        }
+        clearSensorHistory()
+    }
 
     /** Последний собранный контекст для AI (DTC / датчики / лог). */
     @Volatile
@@ -226,6 +257,7 @@ object ObdSession {
         stopAllPolling()
         elmConnected = false
         connLabel = "Связь потеряна"
+        sensorsDiscovering = false
         DebugLog.w("ObdSession: $reason")
         WorkLog.append(reason)
         try {
@@ -252,7 +284,7 @@ object ObdSession {
         vin = null
         profileLabel = "—"
         psaEcuIdentity = "—"
-        clearSensorHistory()
+        clearSupportedSensors()
         DebugLog.i("ObdSession: отключено")
         WorkLog.endSession()
     }

@@ -115,6 +115,8 @@ class SettingsActivity : BaseScreenActivity() {
         editVehicleYear = findViewById(R.id.editVehicleYear)
         setupVehicleProfilesUi()
 
+        setupProtocolSpinner()
+
         findViewById<CheckBox>(R.id.chkCloudConsent).isChecked = VehicleProfiles.cloudConsent(this)
         findViewById<CheckBox>(R.id.chkSendFullVin).isChecked = VehicleProfiles.sendFullVin(this)
 
@@ -518,6 +520,22 @@ class SettingsActivity : BaseScreenActivity() {
 
     private fun refreshFontLabel() {
         txtFontSize.text = "${AppPrefs.fontSp(this).toInt()} sp"
+    }
+
+    /** Выбор протокола ELM327 (ATSP<n>); применяется при следующем подключении. */
+    private fun setupProtocolSpinner() {
+        val spinner = findViewById<Spinner>(R.id.spinElmProtocol)
+        val protocols = ProtocolCatalog.all(this)
+        spinner.adapter = SpinnerAdapters.of(this, protocols.map { it.label })
+        val saved = AppPrefs.elmProtocolId(this)
+        spinner.setSelection(protocols.indexOfFirst { it.id == saved }.coerceAtLeast(0))
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                AppPrefs.setElmProtocolId(this@SettingsActivity, protocols[pos].id)
+            }
+
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
     }
 
     private fun runOnUiSafe(block: () -> Unit) {

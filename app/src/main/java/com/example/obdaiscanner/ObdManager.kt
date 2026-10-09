@@ -46,7 +46,7 @@ class ObdManager(var transport: ObdTransport) {
     }
 
     /** Подключение + инициализация адаптера. Блокирующий вызов — в фоновом потоке. */
-    fun connect() {
+    fun connect(context: Context? = null) {
         DebugLog.i("OBD connect via ${transport.javaClass.simpleName}")
         transport.connect()
         val demo = transport is DemoTransport
@@ -59,17 +59,36 @@ class ObdManager(var transport: ObdTransport) {
         sendCommand("ATS0")
         sendCommand("ATH0")
         sendCommand("ATAL")
-        sendCommand("ATSP0")
-        lockProtocolFromAdapter()
+        applyProtocol(context)
         sendCommand("ATST96")
         selectModule(currentModule)
         activeProfile?.let { applyProfileHeaders(it) }
         DebugLog.i("OBD init done, module=${currentModule.id} proto=${lockedProtocol ?: "?"}")
     }
 
-    private fun lockProtocolFromAdapter() {
+    /**
+     * Протокол из настроек приложения либо автоопределение адаптером.
+     * Без [context] (демо-режим, тесты) используется ATSP0.
+     */
+    private fun applyProtocol(context: Context?) {
+        if (context == null) {
+            sendCommand("ATSP0")
+            lockProtocolFromAdapter()
+            return
+        }
+        val chosen = ProtocolCatalog.byId(context, AppPrefs.elmProtocolId(context))
+        sendCommand(chosen.selectCommand())
+        if (chosen.isAuto) {
+            lockProtocolFromAdapter()
+        } else {
+            DebugLog.i("ELM protocol: ручной выбор — ${chosen.label}")
+            lockProtocolFromAdapter(fallback = chosen.id.toString())
+        }
+    }
+
+    private fun lockProtocolFromAdapter(fallback: String? = null) {
         val raw = sendCommand("ATDPN", timeoutMs = 800)
-        lockedProtocol = ObdParsers.parseProtocolNumber(raw)
+        lockedProtocol = ObdParsers.parseProtocolNumber(raw) ?: fallback
         if (lockedProtocol != null) {
             DebugLog.i("Protocol locked: ATSP${lockedProtocol}")
         } else {
@@ -953,11 +972,11 @@ class ObdManager(var transport: ObdTransport) {
     )
 
     /**
-     * Однократный скан: по битовой маске 01xx (если доступна) + опрос PID блока.
-     * Возвращает только датчики, которые реально ответили.
+     * Быстрое обнаружение: bitmask 01xx + каталог модуля/профиля.
+     * Без per-PID probe — для All Sensors сразу после connect.
      */
-    fun scanFoundSensors(): List<SensorReading> {
-        DebugLog.i("scanFoundSensors module=${currentModule.id}")
+    fun discoverSupportedPids(): List<PidDef> {
+        DebugLog.i("discoverSupportedPids module=${currentModule.id}")
         val candidates = linkedSetOf<PidDef>()
 
         val supportedIds = mutableSetOf<Int>()
@@ -996,32 +1015,41 @@ class ObdManager(var transport: ObdTransport) {
 
         if (supportedIds.isNotEmpty()) {
             DebugLog.i("Support bitmask PIDs: ${supportedIds.size} шт.")
-            VehicleCatalog.ENGINE_PIDS.forEach { def ->
-                if (!def.command.startsWith("01") || def.command.length != 4) return@forEach
-                val id = def.command.substring(2).toIntOrNull(16) ?: return@forEach
+            fun addIfSupported(def: PidDef) {
+                if (!def.command.startsWith("01") || def.command.length != 4) return
+                val id = def.command.substring(2).toIntOrNull(16) ?: return
                 if (id in supportedIds) candidates.add(def)
             }
-            currentModule.pids.forEach { def ->
-                if (!def.command.startsWith("01") || def.command.length != 4) return@forEach
-                val id = def.command.substring(2).toIntOrNull(16) ?: return@forEach
-                if (id in supportedIds) candidates.add(def)
-            }
+            VehicleCatalog.ENGINE_PIDS.forEach(::addIfSupported)
+            currentModule.pids.forEach(::addIfSupported)
         }
 
         effectivePids().forEach { def ->
-            // identity Mode 22 (F187/F190/…) не гоняем в сканe — на клонах дают лавину NODATA
+            // identity Mode 22 (F187/F190/…) — на клонах лавина NODATA
             val cmd = def.command.uppercase()
             if (def.decode == PidDef.Decode.MODE22 && cmd.startsWith("22F1")) {
-                DebugLog.d("scan skip identity $cmd")
+                DebugLog.d("discover skip identity $cmd")
                 return@forEach
             }
             if (def.decode == PidDef.Decode.MODE22 && !profileCanFilter) {
-                DebugLog.d("scan skip Mode22 $cmd (UDS/CRA не подтверждён)")
+                DebugLog.d("discover skip Mode22 $cmd (UDS/CRA не подтверждён)")
                 return@forEach
             }
             candidates.add(def)
         }
 
+        val list = candidates.toList()
+        DebugLog.i("discoverSupportedPids: ${list.size}")
+        return list
+    }
+
+    /**
+     * Полный скан: discover + probe каждого PID.
+     * Возвращает только датчики, которые реально ответили.
+     */
+    fun scanFoundSensors(): List<SensorReading> {
+        DebugLog.i("scanFoundSensors module=${currentModule.id}")
+        val candidates = discoverSupportedPids()
         val found = mutableListOf<SensorReading>()
         candidates.forEach { def ->
             val v = readPid(def)

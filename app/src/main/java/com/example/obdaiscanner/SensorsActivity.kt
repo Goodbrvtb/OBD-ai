@@ -24,6 +24,7 @@ class SensorsActivity : BaseScreenActivity() {
     private val latest = linkedMapOf<String, Double>()
     private val adapter = SensorAdapter { openChart(it) }
     @Volatile private var pollGeneration = 0
+    @Volatile private var autoStarted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,7 +38,7 @@ class SensorsActivity : BaseScreenActivity() {
         applyFont()
 
         findViewById<Button>(R.id.btnScanAll).setOnClickListener { scanAll() }
-        findViewById<Button>(R.id.btnPoll).setOnClickListener { startPoll() }
+        findViewById<Button>(R.id.btnPoll).setOnClickListener { startPoll(manual = true) }
         findViewById<Button>(R.id.btnStopPoll).setOnClickListener { stopPoll("Опрос остановлен") }
         findViewById<Button>(R.id.btnFontMinus).setOnClickListener {
             AppPrefs.bumpFont(this, -AppPrefs.FONT_STEP)
@@ -48,28 +49,107 @@ class SensorsActivity : BaseScreenActivity() {
             applyFont()
         }
 
-        ObdSession.lastFoundSensors.forEach { latest[it.def.name] = it.value }
-        if (ObdSession.lastFoundSensors.isNotEmpty()) {
-            activePids = ObdSession.lastFoundSensors.map { it.def }
-            renderLatest("Последний скан")
-        } else if (ObdSession.sensorData.isNotEmpty()) {
-            latest.putAll(ObdSession.sensorData)
-            renderLatest("Кэш")
-        } else {
-            showEmpty(true)
-        }
+        hydrateFromSession()
         refreshHint()
+        ensureSensorsReady(autoPoll = true)
     }
 
     override fun onResume() {
         super.onResume()
         applyFont()
         refreshHint()
+        if (ObdSession.elmConnected && activePids.isNotEmpty() &&
+            !ObdSession.isPolling(PollOwner.Sensors) &&
+            ObdSession.pollOwner == PollOwner.None &&
+            !autoStarted
+        ) {
+            startPoll(manual = false)
+        }
     }
 
     override fun onStop() {
         stopPoll(null)
+        autoStarted = false
         super.onStop()
+    }
+
+    private fun hydrateFromSession() {
+        latest.clear()
+        ObdSession.lastFoundSensors.forEach { reading ->
+            if (reading.value.isFinite()) latest[reading.def.name] = reading.value
+        }
+        ObdSession.sensorData.forEach { (name, value) ->
+            if (value.isFinite()) latest.putIfAbsent(name, value)
+        }
+        when {
+            ObdSession.supportedPids.isNotEmpty() -> {
+                activePids = ObdSession.supportedPids
+                renderLatest("Датчики")
+            }
+            ObdSession.lastFoundSensors.isNotEmpty() -> {
+                activePids = ObdSession.lastFoundSensors.map { it.def }
+                renderLatest("Последний скан")
+            }
+            ObdSession.sensorData.isNotEmpty() -> {
+                renderLatest("Кэш")
+            }
+            ObdSession.elmConnected -> {
+                txtHeader.text = getString(R.string.sensors_discovering)
+                showEmpty(false)
+                adapter.submit(emptyList())
+            }
+            else -> showEmpty(true)
+        }
+    }
+
+    /** Если список пуст, но ELM подключён — discover в фоне. */
+    private fun ensureSensorsReady(autoPoll: Boolean) {
+        if (!ObdSession.elmConnected) {
+            if (activePids.isEmpty() && latest.isEmpty()) showEmpty(true)
+            return
+        }
+        if (activePids.isNotEmpty()) {
+            if (autoPoll) startPoll(manual = false)
+            return
+        }
+        val obd = ObdSession.manager ?: return
+        if (ObdSession.sensorsDiscovering) {
+            txtHeader.text = getString(R.string.sensors_discovering)
+            return
+        }
+        txtHeader.text = getString(R.string.sensors_discovering)
+        showEmpty(false)
+        ObdSession.sensorsDiscovering = true
+        thread {
+            try {
+                val pids = obd.discoverSupportedPids()
+                ObdSession.applySupportedPids(pids)
+                WorkLog.append("Датчики (bitmask): ${pids.size}")
+                runOnUi {
+                    activePids = pids
+                    hydrateValuesOnly()
+                    renderLatest("Датчики")
+                    if (autoPoll) startPoll(manual = false)
+                }
+            } catch (e: Exception) {
+                DebugLog.e("ensureSensorsReady", e)
+                runOnUi {
+                    txtHeader.text = "Ошибка: ${e.message}"
+                    if (activePids.isEmpty()) showEmpty(true)
+                }
+            } finally {
+                ObdSession.sensorsDiscovering = false
+            }
+        }
+    }
+
+    private fun hydrateValuesOnly() {
+        ObdSession.lastFoundSensors.forEach { reading ->
+            if (reading.value.isFinite()) latest[reading.def.name] = reading.value
+        }
+        ObdSession.sensorData.forEach { (name, value) ->
+            if (value.isFinite()) latest.putIfAbsent(name, value)
+        }
     }
 
     private fun applyFont() {
@@ -99,34 +179,46 @@ class SensorsActivity : BaseScreenActivity() {
     }
 
     private fun openChart(def: PidDef) {
-        ObdSession.lastFoundSensors = activePids.map { ObdManager.SensorReading(it, latest[it.name] ?: 0.0) }
+        ObdSession.lastFoundSensors = activePids.map {
+            ObdManager.SensorReading(it, latest[it.name] ?: Double.NaN)
+        }
         startActivity(Intent(this, ChartActivity::class.java))
     }
 
     private fun scanAll() {
         val obd = requireObdOrToast() ?: return
         stopPoll(null)
-        txtHeader.text = "Сканирование…"
+        txtHeader.text = "Перескан…"
         showEmpty(false)
         thread {
             try {
                 val found = obd.scanFoundSensors()
-                ObdSession.lastFoundSensors = found
+                val catalog = ObdSession.supportedPids.ifEmpty { found.map { it.def } }
+                if (ObdSession.supportedPids.isEmpty()) {
+                    ObdSession.applySupportedPids(catalog)
+                }
                 synchronized(latest) {
-                    latest.clear()
                     found.forEach {
                         latest[it.def.name] = it.value
                         ObdSession.putSensor(it.def.name, it.value, it.def.unit)
                     }
                 }
-                activePids = found.map { it.def }
-                WorkLog.append("Скан датчиков: найдено ${found.size}")
-                runOnUi { renderLatest("Найдено") }
+                // Сохраняем полный каталог + свежие значения
+                val byCmd = found.associate { it.def.command.uppercase() to it.value }
+                ObdSession.lastFoundSensors = catalog.map { def ->
+                    ObdManager.SensorReading(def, byCmd[def.command.uppercase()] ?: Double.NaN)
+                }
+                activePids = catalog
+                WorkLog.append("Перескан датчиков: ответили ${found.size} из ${catalog.size}")
+                runOnUi {
+                    renderLatest("Перескан")
+                    startPoll(manual = false)
+                }
             } catch (e: Exception) {
                 DebugLog.e("scanAll", e)
                 runOnUi {
                     txtHeader.text = "Ошибка: ${e.message}"
-                    showEmpty(true)
+                    if (activePids.isEmpty()) showEmpty(true)
                 }
             }
         }
@@ -140,8 +232,10 @@ class SensorsActivity : BaseScreenActivity() {
     private fun renderLatest(header: String) {
         val pids = activePids
         val snap = synchronized(latest) { LinkedHashMap(latest) }
+        val withValue = pids.count { snap[it.name] != null }
         txtHeader.text = buildString {
             append(header).append(" · ").append(ObdSession.ecuLabel)
+            if (pids.isNotEmpty()) append(" · ").append(withValue).append('/').append(pids.size)
             if (ObdSession.isPolling(PollOwner.Sensors)) append(" · LIVE")
         }
         val order = when {
@@ -154,7 +248,7 @@ class SensorsActivity : BaseScreenActivity() {
         }
         if (order.isEmpty()) {
             adapter.submit(emptyList())
-            showEmpty(true)
+            showEmpty(!ObdSession.elmConnected)
             return
         }
         showEmpty(false)
@@ -173,6 +267,7 @@ class SensorsActivity : BaseScreenActivity() {
     }
 
     private fun formatValue(name: String, v: Double): String {
+        if (!v.isFinite()) return "—"
         val cmd = activePids.firstOrNull { it.name == name }?.command.orEmpty()
         return when {
             cmd == "010C" || name.contains("Обороты", ignoreCase = true) -> "%.0f".format(v)
@@ -182,31 +277,37 @@ class SensorsActivity : BaseScreenActivity() {
         }
     }
 
-    private fun startPoll() {
-        val obd = requireObdOrToast() ?: return
+    private fun startPoll(manual: Boolean) {
+        val obd = if (manual) requireObdOrToast() ?: return else {
+            if (!ObdSession.elmConnected) return
+            ObdSession.manager ?: return
+        }
+        if (ObdSession.pollOwner != PollOwner.None && !ObdSession.isPolling(PollOwner.Sensors)) {
+            if (manual) toast("Опрос занят другим экраном")
+            return
+        }
         if (ObdSession.isPolling(PollOwner.Sensors)) {
-            toast("Уже идёт опрос")
+            if (manual) toast("Уже идёт опрос")
             return
         }
         val all = when {
             activePids.isNotEmpty() -> activePids
+            ObdSession.supportedPids.isNotEmpty() -> {
+                activePids = ObdSession.supportedPids
+                activePids
+            }
             ObdSession.lastFoundSensors.isNotEmpty() -> {
                 activePids = ObdSession.lastFoundSensors.map { it.def }
                 activePids
             }
             else -> {
-                val cmdFilter = AppPrefs.pollCommands(this)
-                    ?: setOf("010C", "010D", "010B", "0110", "0111", "0104", "0105", "0106", "0142")
-                VehicleCatalog.ENGINE_PIDS.filter { it.command in cmdFilter }
-                    .let { base ->
-                        val extra = ObdSession.manager?.profilePids.orEmpty()
-                            .filter { it.command in cmdFilter || it.decode == PidDef.Decode.MODE01 }
-                        (base + extra).distinctBy { it.command }.also { activePids = it }
-                    }
+                if (manual) toast("Нет списка датчиков — подождите обнаружение")
+                ensureSensorsReady(autoPoll = true)
+                return
             }
         }
         if (all.isEmpty()) {
-            toast("Сначала «Скан»")
+            if (manual) toast("Нет датчиков")
             return
         }
 
@@ -215,6 +316,7 @@ class SensorsActivity : BaseScreenActivity() {
         val slow = if (cmdFilter == null) emptyList() else all.filter { it !in fast }
 
         ObdSession.claimPoll(PollOwner.Sensors)
+        autoStarted = true
         val gen = ++pollGeneration
         val timeout = AppPrefs.pollTimeoutMs(this)
         val pause = AppPrefs.pollPauseMs(this)

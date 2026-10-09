@@ -13,6 +13,7 @@ object AppPrefs {
     const val KEY_POLL_SPEED = "poll_speed"
     const val KEY_DEBUG = "debug_log"
     const val KEY_LAST_MAC = "last_mac"
+    const val KEY_ELM_PROTOCOL = "elm_protocol"
 
     const val FONT_MIN = 10f
     const val FONT_MAX = 22f
@@ -44,6 +45,14 @@ object AppPrefs {
 
     fun setPollSpeed(ctx: Context, speed: String) {
         prefs(ctx).edit().putString(KEY_POLL_SPEED, speed).apply()
+    }
+
+    /** Выбранный протокол ELM327 (ATSP<n>); 0 — автоопределение адаптером. */
+    fun elmProtocolId(ctx: Context): Int =
+        prefs(ctx).getInt(KEY_ELM_PROTOCOL, ProtocolCatalog.AUTO)
+
+    fun setElmProtocolId(ctx: Context, id: Int) {
+        prefs(ctx).edit().putInt(KEY_ELM_PROTOCOL, id.coerceAtLeast(ProtocolCatalog.AUTO)).apply()
     }
 
     fun pollTimeoutMs(ctx: Context): Long = when (pollSpeed(ctx)) {
