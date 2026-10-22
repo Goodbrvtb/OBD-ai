@@ -204,7 +204,7 @@ class ObdManager(var transport: ObdTransport) {
             // Не включает profileCanFilter — это не стандартный UDS + фильтр 7E8.
             var psaOemOk = false
             val wantPsaProbe = preferredProfileId?.contains("psa", ignoreCase = true) == true ||
-                vin?.uppercase()?.let { it.startsWith("VF3") || it.startsWith("VF7") || it.startsWith("VR3") || it.startsWith("VR7") } == true
+                PsaOemCatalog.looksLikePsaVin(vin)
             if (wantPsaProbe) {
                 sendCommand("ATAR")
                 sendCommand("ATSH7DF")
@@ -941,12 +941,15 @@ class ObdManager(var transport: ObdTransport) {
 
         when (def.decode) {
             PidDef.Decode.MODE21 -> {
-                // 21xx → 61xx… / 22xxxx → 62xxxx…; индексы OEM от начала положительного ответа
-                val digits = hex.filter { it in '0'..'9' || it in 'A'..'F' }
+                // 21xx → 61xx… / 22xxxx → 62xxxx…; индексы OEM от начала положительного ответа.
+                // Маркер ищем в начале кадра (payload / после CAN-id / после PCI), а не где попало.
+                val digits = hex.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
                 val marker = PsaOemCatalog.positiveMarker(def.command)
-                val base = if (marker.isNotEmpty()) {
-                    digits.indexOf(marker).let { if (it >= 0) it else 0 }
-                } else 0
+                val base = if (marker.isEmpty()) {
+                    0
+                } else {
+                    PsaOemCatalog.payloadStart(digits, marker) ?: return null
+                }
                 val frame = digits.substring(base)
                 if (def.hexEnd <= def.hexStart || def.hexEnd > frame.length) return null
                 val slice = frame.substring(def.hexStart, def.hexEnd)

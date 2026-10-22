@@ -35,7 +35,7 @@ class PsaActivity : BaseScreenActivity() {
     private lateinit var dtcModel: LocalDiagnosticModel
     private var oemProfiles: List<PsaOemCatalog.OemProfile> = emptyList()
     private var suppressProfile = false
-    private val latest = linkedMapOf<String, Double>()
+    private val latest = linkedMapOf<String, ObdManager.SensorReading>()
     private var active: List<PidDef> = emptyList()
     private val adapter = SensorAdapter()
     @Volatile private var pollGeneration = 0
@@ -81,6 +81,12 @@ class PsaActivity : BaseScreenActivity() {
             txtStatus.setText(R.string.psa_need_connect)
         } else if (!PsaOemCatalog.isPsaSession()) {
             txtStatus.setText(R.string.psa_need_brand)
+        } else if (savedInstanceState == null && !ObdSession.isPolling(PollOwner.Sensors) &&
+            (!PsaOemCatalog.lastIdentity.isKnown || ObdSession.lastFoundSensors.isEmpty())
+        ) {
+            // Карта ещё не определена (вошли не из Connect) — определяем сразу.
+            txtStatus.setText(R.string.psa_scanning)
+            scan()
         }
     }
 
@@ -174,7 +180,7 @@ class PsaActivity : BaseScreenActivity() {
                 synchronized(latest) {
                     latest.clear()
                     found.forEach {
-                        latest[it.def.name] = it.value
+                        latest[it.def.key()] = it
                         ObdSession.putSensor(it.def.name, it.value, it.def.unit)
                     }
                 }
@@ -248,7 +254,7 @@ class PsaActivity : BaseScreenActivity() {
                     is SensorPollLoop.Event.Batch -> {
                         synchronized(latest) {
                             event.readings.forEach {
-                                latest[it.def.name] = it.value
+                                latest[it.def.key()] = it
                                 ObdSession.putSensor(it.def.name, it.value, it.def.unit)
                             }
                         }
@@ -442,7 +448,11 @@ class PsaActivity : BaseScreenActivity() {
                     return@thread
                 }
                 synchronized(latest) {
-                    pack.sensors.forEach { (k, v) -> latest[k] = v }
+                    pack.sensors.forEach { (name, v) ->
+                        val def = active.firstOrNull { it.name == name }
+                            ?: PidDef(command = "", name = name, unit = "", bytes = 1)
+                        latest[def.key()] = ObdManager.SensorReading(def, v)
+                    }
                 }
                 if (active.isEmpty()) {
                     active = PsaOemCatalog.allSensors(this@PsaActivity)
@@ -527,9 +537,7 @@ class PsaActivity : BaseScreenActivity() {
         val snap = synchronized(latest) { LinkedHashMap(latest) }
         val order = when {
             active.isNotEmpty() -> active
-            snap.isNotEmpty() -> snap.keys.map {
-                PidDef(command = "", name = it, unit = "", bytes = 1)
-            }
+            snap.isNotEmpty() -> snap.values.map { it.def }
             else -> emptyList()
         }
         if (order.isEmpty()) {
@@ -539,7 +547,7 @@ class PsaActivity : BaseScreenActivity() {
         }
         showEmpty(false)
         val rows = order.map { def ->
-            val v = snap[def.name]
+            val v = snap[def.key()]?.value
             if (v == null) {
                 SensorsActivity.SensorRow(def, "—", "")
             } else {

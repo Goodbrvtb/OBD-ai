@@ -22,6 +22,13 @@ object PsaOemCatalog {
                 val c = it.command.uppercase()
                 c.startsWith("21CB") || c.startsWith("21C9") || c.startsWith("21CA")
             }
+
+        /** Уникальные команды карты в порядке появления (одна TX → много датчиков). */
+        fun commands(): List<String> = pids.asSequence()
+            .map { it.command.uppercase() }
+            .filter { it.startsWith("21") || it.startsWith("22") }
+            .distinct()
+            .toList()
     }
 
     /**
@@ -51,6 +58,25 @@ object PsaOemCatalog {
     val IDENTIFY_CMDS: List<String> = listOf("21FE", "2180", "22F080", "22F0FE")
     private const val ASSET = "psa_oem_catalog.json"
 
+    /** WMI концерна PSA/Stellantis — синхронно с assets/vehicles/psa.json. */
+    val PSA_WMI: List<String> = listOf(
+        "VF3", "VF7", "VR3", "VR7", "UU1", "W0L", "W0V", "1C4", "VS7"
+    )
+
+    /** Бюджет автоподбора: не больше одной сигнатурной команды на карту. */
+    private const val PROBE_BUDGET = 12
+    private const val PROBE_TIMEOUT_MS = 900L
+    /** Ранний выход из пробы: карта уже уверенно опознана. */
+    private const val EARLY_MATCH = 4
+    private const val EARLY_COVERAGE = 0.25
+
+    /** Выученные связки «метка ЭБУ → карта» в пределах сессии. */
+    private val identityCache = HashMap<String, String>()
+
+    /** Когда последний раз читали identity: не долбим ЭБУ одними и теми же DID. */
+    @Volatile private var identityAtMs = 0L
+    private const val IDENTITY_TTL_MS = 3 * 60 * 1000L
+
     @Volatile private var loaded = false
     private var profiles: List<OemProfile> = emptyList()
     var activeProfileId: String = "v"
@@ -58,6 +84,19 @@ object PsaOemCatalog {
     @Volatile
     var lastIdentity: EcuIdentity = EcuIdentity.EMPTY
         private set
+
+    fun clearIdentityCache() {
+        synchronized(identityCache) { identityCache.clear() }
+    }
+
+    /** Сброс выученного состояния при отключении адаптера. */
+    fun resetSession() {
+        clearIdentityCache()
+        identityAtMs = 0L
+        lastIdentity = EcuIdentity.EMPTY
+        activeProfileId = if (profiles.any { it.id == "v" }) "v"
+        else profiles.firstOrNull()?.id ?: "v"
+    }
 
     /** Режим 21/22 slice по абсолютным индексам кадра. */
     fun mode21(
@@ -164,10 +203,10 @@ object PsaOemCatalog {
     }
 
     fun allSensors(context: Context): List<PidDef> =
-        (oemPids(context) + MODE01_CORE).distinctBy { it.name }
+        (oemPids(context) + MODE01_CORE).distinctBy { it.key() }
 
     fun allSensors(): List<PidDef> =
-        (OEM_21CB + MODE01_CORE).distinctBy { it.name }
+        (OEM_21CB + MODE01_CORE).distinctBy { it.key() }
 
     /** Подпись в спиннере: семейство карты + id, при известном ЭБУ — имя сверху. */
     fun displayTitle(profile: OemProfile, identity: EcuIdentity = lastIdentity): String {
@@ -185,34 +224,40 @@ object PsaOemCatalog {
     }
 
     /**
-     * FAP-style identify: 21FE / 2180 / 22F080 / 22F0FE → ASCII (EDC17C10, DCM…).
-     * Шина: ATH0 + ATSH7DF без ATCRA.
+     * FAP-style identify: 21FE / 2180 / 22F080 / 22F0FE → имя семейства ЭБУ.
+     * Метка берётся не «самая длинная ASCII» (это обычно номер запчасти), а по
+     * рангу: известное семейство (EDC/MED/SID/DCM…) важнее номера.
      */
-    fun identifyEcu(obd: ObdManager): EcuIdentity {
+    fun identifyEcu(obd: ObdManager, reuseRecent: Boolean = true): EcuIdentity {
+        if (reuseRecent && lastIdentity.isKnown &&
+            System.currentTimeMillis() - identityAtMs < IDENTITY_TTL_MS
+        ) {
+            DebugLog.d("PSA identify: reuse ${lastIdentity.label}")
+            return lastIdentity
+        }
         obd.preparePsaOemBus()
         val rawByCmd = linkedMapOf<String, String>()
         var bestLabel = ""
         var bestCmd = ""
-        var preferMode22 = false
+        var bestRank = Int.MIN_VALUE
         for (cmd in IDENTIFY_CMDS) {
-            try {
-                val raw = obd.sendCommand(cmd, timeoutMs = 1500).replace(" ", "").uppercase()
-                rawByCmd[cmd] = raw
-                if (!isPositiveFrame(raw)) continue
-                val ascii = extractAsciiPayload(raw, positiveMarker(cmd)) ?: continue
-                val cleaned = normalizeEcuLabel(ascii)
+            val raw = try {
+                obd.sendCommand(cmd, timeoutMs = 1500).replace(" ", "").uppercase()
+            } catch (_: Exception) {
+                ""
+            }
+            if (raw.isBlank()) continue
+            rawByCmd[cmd] = raw
+            if (!isPositiveFrame(raw, cmd)) continue
+            for (candidate in identityCandidates(raw, cmd)) {
+                val cleaned = normalizeEcuLabel(candidate)
                 if (cleaned.length < 3) continue
-                // Предпочитаем более длинную/информативную строку; UDS DID важнее короткого KWP
-                val better = cleaned.length > bestLabel.length ||
-                    (cleaned.length == bestLabel.length && cmd.startsWith("22"))
-                if (better || bestLabel.isEmpty()) {
+                val rank = identityRank(cleaned, cmd)
+                if (rank > bestRank) {
+                    bestRank = rank
                     bestLabel = cleaned
                     bestCmd = cmd
-                    preferMode22 = cmd.startsWith("22") ||
-                        cleaned.contains("EDC", ignoreCase = true) ||
-                        cleaned.contains("MED", ignoreCase = true)
                 }
-            } catch (_: Exception) {
             }
         }
         val identity = if (bestLabel.isEmpty()) {
@@ -223,11 +268,12 @@ object PsaOemCatalog {
                 family = familyFromLabel(bestLabel),
                 sourceCmd = bestCmd,
                 rawByCmd = rawByCmd,
-                preferMode22 = preferMode22 || bestLabel.contains("EDC", true) ||
-                    bestLabel.contains("MED", true)
+                // FAP: отвечает 22xxxx → UDS-карта; 21xx → KWP/DPF-карта.
+                preferMode22 = bestCmd.startsWith("22")
             )
         }
         lastIdentity = identity
+        identityAtMs = if (identity.isKnown) System.currentTimeMillis() else 0L
         ObdSession.psaEcuIdentity = identity.label
         DebugLog.i(
             "PSA identify → ${identity.label} family=${identity.family} " +
@@ -236,113 +282,335 @@ object PsaOemCatalog {
         return identity
     }
 
+    /**
+     * Срезы FAP по символам hex-кадра (start включительно, end исключительно):
+     * 21FE/22F0FE — 3-байтовый номер ЭБУ, 2180/22F080 — 5-байтовая ASCII-метка.
+     */
+    internal fun fapIdentitySlices(command: String): List<Pair<Int, Int>> =
+        when (command.uppercase()) {
+            "21FE" -> listOf(48 to 54)
+            "22F0FE" -> listOf(50 to 56)
+            "2180" -> listOf(20 to 30, 6 to 16)
+            "22F080" -> listOf(22 to 32, 8 to 18)
+            else -> emptyList()
+        }
+
+    /** Кандидаты в метку ЭБУ: полезная нагрузка после маркера + FAP-срезы. */
+    internal fun identityCandidates(hexRaw: String, command: String): List<String> {
+        val digits = hexRaw.filter { it in '0'..'9' || it in 'A'..'F' }
+        val out = LinkedHashSet<String>()
+        extractAsciiPayload(hexRaw, positiveMarker(command))?.let { out += it }
+        fapIdentitySlices(command).forEach { (from, to) ->
+            if (from >= 0 && to <= digits.length && to > from) {
+                asciiOfHex(digits.substring(from, to))?.let { out += it }
+            }
+        }
+        return out.toList()
+    }
+
+    /** Вес кандидата в метку: семейство ЭБУ важнее длинного парт-номера. */
+    internal fun identityRank(label: String, command: String): Int {
+        if (label.isBlank()) return Int.MIN_VALUE
+        var rank = 0
+        if (familyFromLabel(label) != "UNKNOWN") rank += 100
+        if (label.all { it.isDigit() }) rank -= 80
+        if (label.any { it.isLetter() } && label.any { it.isDigit() }) rank += 20
+        rank += if (label.length in 4..14) 10 else -10
+        if (command.startsWith("22")) rank += 5
+        return rank
+    }
+
+    private fun asciiOfHex(hex: String): String? {
+        if (hex.length < 6 || hex.length % 2 != 0) return null
+        val sb = StringBuilder()
+        var i = 0
+        while (i + 1 < hex.length) {
+            val b = hex.substring(i, i + 2).toIntOrNull(16) ?: return null
+            if (b !in 0x20..0x7E) return null
+            sb.append(b.toChar())
+            i += 2
+        }
+        return sb.toString().trim().takeIf { it.length >= 3 }
+    }
+
     /** Identify + автовыбор карты OEM. */
     fun selectProfile(context: Context, obd: ObdManager): SelectResult {
         ensureLoaded(context)
         val identity = identifyEcu(obd)
-        val chosen = autoSelectProfile(context, obd, identity)
-        return SelectResult(chosen, identity, scoreProfile(chosen, emptyMap(), identity))
+        val (chosen, score) = autoSelectProfileScored(context, obd, identity)
+        return SelectResult(chosen, identity, score)
     }
 
-    /**
-     * Автовыбор профиля: уникальные команды → сколько PID декодируется + бонус по identity.
-     */
     fun autoSelectProfile(
         context: Context,
         obd: ObdManager,
         identity: EcuIdentity = lastIdentity
-    ): OemProfile {
+    ): OemProfile = autoSelectProfileScored(context, obd, identity).first
+
+    /**
+     * Автовыбор карты + счёт (сколько датчиков карты декодировалось из проб).
+     *
+     * Порядок: выученный кэш по метке ЭБУ → совпадение id карты с меткой →
+     * проба сигнатурных команд по одной на карту (FAP-стиль) с ранним выходом.
+     * Раньше проба брала первые 24 команды каталога — все из Mode-22 карт,
+     * поэтому Mode-21 карты не получали кадров и выбор всегда падал на "v".
+     */
+    fun autoSelectProfileScored(
+        context: Context,
+        obd: ObdManager,
+        identity: EcuIdentity = lastIdentity
+    ): Pair<OemProfile, Int> {
         ensureLoaded(context)
-        if (profiles.isEmpty()) return activeProfile(context)
-        obd.preparePsaOemBus()
+        if (profiles.isEmpty()) return activeProfile(context) to 0
 
-        // Точное совпадение id карты с меткой ЭБУ (напр. C0065r)
-        val exact = profiles.firstOrNull {
-            it.id.equals(identity.label, ignoreCase = true) ||
-                identity.label.contains(it.id, ignoreCase = true) && it.id.length >= 4
-        }
-        if (exact != null && identity.isKnown) {
-            activeProfileId = exact.id
-            DebugLog.i("PsaOemCatalog autoSelect exact → ${exact.id} by ${identity.label}")
-            return exact
-        }
-
-        val frames = linkedMapOf<String, String>()
-        val cmds = profiles.asSequence()
-            .flatMap { it.pids.asSequence() }
-            .map { it.command.uppercase() }
-            .filter { it.startsWith("21") || it.startsWith("22") }
-            .distinct()
-            .take(24)
-            .toList()
-        for (cmd in cmds) {
-            try {
-                val raw = obd.sendCommand(cmd, 1800).replace(" ", "").uppercase()
-                if (isPositiveFrame(raw)) frames[cmd] = raw
-            } catch (_: Exception) {
+        if (identity.isKnown) {
+            val cachedId = synchronized(identityCache) { identityCache[identity.label.uppercase()] }
+            val cached = cachedId?.let { id -> profiles.firstOrNull { it.id == id } }
+            if (cached != null) {
+                activeProfileId = cached.id
+                DebugLog.i("PsaOemCatalog autoSelect cache → ${cached.id} (${identity.label})")
+                return cached to scoreProfile(cached, emptyMap(), identity)
+            }
+            // Точное совпадение id карты с меткой ЭБУ (напр. C0065r)
+            val exact = profiles.firstOrNull {
+                it.id.equals(identity.label, ignoreCase = true) ||
+                    (it.id.length >= 4 && identity.label.contains(it.id, ignoreCase = true))
+            }
+            if (exact != null) {
+                remember(identity, exact.id)
+                activeProfileId = exact.id
+                DebugLog.i("PsaOemCatalog autoSelect exact → ${exact.id} by ${identity.label}")
+                return exact to scoreProfile(exact, emptyMap(), identity)
             }
         }
+
+        obd.preparePsaOemBus()
+        val frames = probeSignatureFrames(obd, identity)
+        val best = chooseByProbes(frames, identity)
+        val chosen = best ?: fallbackProfile(identity) ?: profiles.first()
+        if (best != null) remember(identity, chosen.id)
+        activeProfileId = chosen.id
+        val score = scoreProfile(chosen, frames, identity)
+        DebugLog.i(
+            "PsaOemCatalog autoSelect → ${chosen.id} score=$score " +
+                "coverage=${coverageScore(chosen, frames)}% frames=${frames.size} id=${identity.label}"
+        )
+        return chosen to score
+    }
+
+    /**
+     * План проб: по одной сигнатурной команде на карту, редкие команды — первыми.
+     * Карты семейства, которое подтвердила identity (KWP 21xx / UDS 22xxxx), идут раньше.
+     */
+    internal fun buildProbePlan(
+        all: List<OemProfile>,
+        identity: EcuIdentity,
+        maxCommands: Int = PROBE_BUDGET
+    ): List<String> {
+        if (all.isEmpty() || maxCommands <= 0) return emptyList()
+        val support = HashMap<String, Int>()
+        all.forEach { prof ->
+            prof.commands().forEach { cmd -> support[cmd] = (support[cmd] ?: 0) + 1 }
+        }
+        val ordered = all.sortedWith(
+            compareBy<OemProfile> { familyRank(it, identity) }
+                .thenByDescending { it.pids.size }
+                .thenBy { it.id }
+        )
+        val picked = LinkedHashSet<String>()
+        for (prof in ordered) {
+            if (picked.size >= maxCommands) break
+            val perProfile = HashMap<String, Int>()
+            prof.pids.forEach { def ->
+                val cmd = def.command.uppercase()
+                if (cmd.startsWith("21") || cmd.startsWith("22")) {
+                    perProfile[cmd] = (perProfile[cmd] ?: 0) + 1
+                }
+            }
+            // Самая редкая (значит, различающая) команда; при равенстве — та,
+            // за которой стоит больше датчиков (одна TX → максимум доказательств).
+            val cmd = perProfile.keys.sortedWith(
+                compareBy({ support[it] ?: 0 }, { -(perProfile[it] ?: 0) }, { it })
+            ).firstOrNull()
+            if (cmd != null) picked += cmd
+        }
+        return picked.toList()
+    }
+
+    /** Проба сигнатурных команд с ранним выходом, когда карта уже опознана. */
+    private fun probeSignatureFrames(
+        obd: ObdManager,
+        identity: EcuIdentity
+    ): Map<String, String> {
+        val frames = linkedMapOf<String, String>()
+        val plan = buildProbePlan(profiles, identity, PROBE_BUDGET)
+        DebugLog.i("PSA проба: ${plan.size} команд (${plan.joinToString(",")})")
+        for (cmd in plan) {
+            val raw = try {
+                obd.sendCommand(cmd, timeoutMs = PROBE_TIMEOUT_MS)
+                    .replace(" ", "").uppercase()
+            } catch (_: Exception) {
+                continue
+            }
+            if (!isPositiveFrame(raw, cmd)) continue
+            frames[cmd] = raw
+            val best = chooseByProbes(frames, identity) ?: continue
+            val matched = matchedCount(best, frames)
+            val coverage = matched.toDouble() / best.pids.size.coerceAtLeast(1)
+            if (matched >= EARLY_MATCH && coverage >= EARLY_COVERAGE) {
+                DebugLog.i("PSA проба: ранний выход на ${best.id} ($matched/${best.pids.size})")
+                break
+            }
+        }
+        return frames
+    }
+
+    /** Лучшая карта по кадрам: сначала покрытие карты, затем число датчиков, затем identity. */
+    internal fun chooseByProbes(
+        frames: Map<String, String>,
+        identity: EcuIdentity,
+        all: List<OemProfile> = profiles
+    ): OemProfile? {
+        if (frames.isEmpty()) return null
         var best: OemProfile? = null
-        var bestScore = Int.MIN_VALUE
-        for (prof in profiles) {
-            val score = scoreProfile(prof, frames, identity)
-            if (score > bestScore) {
-                bestScore = score
+        var bestKey = Long.MIN_VALUE
+        for (prof in all) {
+            val matched = matchedCount(prof, frames)
+            if (matched == 0) continue
+            val coverage = coverageScore(prof, frames)
+            val bonus = identityBonus(prof, identity).toLong()
+            val key = coverage * 1000L + matched * 10L + bonus
+            if (key > bestKey) {
+                bestKey = key
                 best = prof
             }
         }
-        val chosen = best
-            ?: profiles.firstOrNull { if (identity.preferMode22) it.isMode22Map else it.isMode21FapMap }
-            ?: profiles.firstOrNull { it.id == "v" }
-            ?: profiles.first()
-        activeProfileId = chosen.id
-        DebugLog.i(
-            "PsaOemCatalog autoSelect → ${chosen.id} score=$bestScore " +
-                "frames=${frames.size} id=${identity.label}"
-        )
-        return chosen
+        return best
     }
+
+    /** Сколько датчиков карты декодировалось из полученных кадров. */
+    internal fun matchedCount(prof: OemProfile, frames: Map<String, String>): Int =
+        prof.pids.count { def ->
+            val hex = frames[def.command.uppercase()] ?: return@count false
+            isPlausible(decodeSlice(def, hex))
+        }
+
+    /** Покрытие карты в процентах: главный признак «это та карта». */
+    internal fun coverageScore(prof: OemProfile, frames: Map<String, String>): Int =
+        matchedCount(prof, frames) * 100 / prof.pids.size.coerceAtLeast(1)
 
     internal fun scoreProfile(
         prof: OemProfile,
         frames: Map<String, String>,
         identity: EcuIdentity
-    ): Int {
+    ): Int = matchedCount(prof, frames) + identityBonus(prof, identity)
+
+    internal fun identityBonus(prof: OemProfile, identity: EcuIdentity): Int {
+        if (!identity.isKnown) return 0
         var score = 0
-        for (def in prof.pids) {
-            val hex = frames[def.command.uppercase()] ?: continue
-            val v = decodeSlice(def, hex) ?: continue
-            if (v.isFinite() && v > -200 && v < 1_000_000) score++
-        }
-        if (identity.isKnown) {
-            if (identity.preferMode22 && prof.isMode22Map) score += 8
-            if (!identity.preferMode22 && prof.isMode21FapMap) score += 8
-            when (identity.family) {
-                "DCM", "SID" -> if (prof.isMode21FapMap) score += 4
-                "EDC17", "MED17", "MD1" -> if (prof.isMode22Map) score += 4
-            }
+        if (identity.preferMode22 && prof.isMode22Map) score += 8
+        if (!identity.preferMode22 && prof.isMode21FapMap) score += 8
+        when (identity.family) {
+            "DCM", "SID" -> if (prof.isMode21FapMap) score += 4
+            "EDC17", "MED17", "MD1" -> if (prof.isMode22Map) score += 4
         }
         return score
     }
 
-    fun isPositiveFrame(raw: String): Boolean {
-        val up = raw.replace(" ", "").uppercase()
-        return up.isNotBlank() &&
-            !up.contains("NODATA") &&
-            !up.contains("ERROR") &&
-            !up.contains("?") &&
-            !up.contains("UNABLE") &&
-            !up.contains("STOPPED") &&
-            !up.contains("7F")
+    private fun familyRank(prof: OemProfile, identity: EcuIdentity): Int = when {
+        identity.preferMode22 && prof.isMode22Map -> 0
+        !identity.preferMode22 && prof.isMode21FapMap -> 0
+        identity.preferMode22 && prof.isMode21FapMap -> 2
+        !identity.preferMode22 && prof.isMode22Map -> 2
+        else -> 1
     }
 
-    /** ASCII после маркера положительного ответа (61xx / 62xxxx). */
+    private fun fallbackProfile(identity: EcuIdentity): OemProfile? =
+        profiles.filter {
+            if (identity.preferMode22) it.isMode22Map else it.isMode21FapMap
+        }.maxByOrNull { it.pids.size }
+            ?: profiles.firstOrNull { it.id == "v" }
+            ?: profiles.firstOrNull()
+
+    private fun remember(identity: EcuIdentity, profileId: String) {
+        if (!identity.isKnown) return
+        synchronized(identityCache) {
+            identityCache[identity.label.uppercase()] = profileId
+        }
+    }
+
+    private fun isPlausible(v: Double?): Boolean =
+        v != null && v.isFinite() && v > -1.0e6 && v < 1.0e6
+
+    private val NEGATIVE_TOKENS = listOf(
+        "NODATA", "NO DATA", "DATAERROR", "ERROR", "UNABLE", "STOPPED", "BUSY", "?", "CANERROR"
+    )
+
+    /** Смещения начала кадра: сам payload, после CAN-id (3), после CAN-id+PCI (5), после MF-заголовка. */
+    private val FRAME_OFFSETS = intArrayOf(0, 3, 5, 7)
+
+    /**
+     * Позиция положительного маркера, если он стоит в начале кадра
+     * (0 / после CAN-заголовка / после PCI), а не где-то в середине payload.
+     */
+    fun frameStartFor(digits: String, marker: String): Int? {
+        if (marker.isEmpty() || digits.isEmpty()) return null
+        for (offset in FRAME_OFFSETS) {
+            if (offset + marker.length > digits.length) continue
+            if (digits.startsWith(marker, offset)) return offset
+        }
+        return null
+    }
+
+    /** Негативный ответ 7F <SID> <код> в начале кадра. */
+    fun isNegativeResponse(digits: String): Boolean =
+        FRAME_OFFSETS.any { offset ->
+            offset + 2 <= digits.length && digits.startsWith("7F", offset)
+        }
+
+    /**
+     * Начало полезной нагрузки: сначала пробуем известные смещения кадра,
+     * затем — первое вхождение маркера (многокадровые ответы с префиксами строк).
+     * null — маркера нет, ответ не от этой команды.
+     */
+    fun payloadStart(digits: String, marker: String): Int? {
+        if (marker.isEmpty()) return 0
+        frameStartFor(digits, marker)?.let { return it }
+        val idx = digits.indexOf(marker)
+        return if (idx >= 0) idx else null
+    }
+
+    fun isPositiveFrame(raw: String): Boolean {
+        val up = raw.replace(" ", "").uppercase()
+        if (up.isBlank()) return false
+        if (NEGATIVE_TOKENS.any { up.contains(it.replace(" ", "")) }) return false
+        // 7F — негативный ответ только в начале кадра; байт 0x7F в payload не ошибка.
+        return !isNegativeResponse(up.filter { it in '0'..'9' || it in 'A'..'F' })
+    }
+
+    /** Кадр положительный и содержит маркер именно этой команды. */
+    fun isPositiveFrame(raw: String, command: String): Boolean {
+        if (!isPositiveFrame(raw)) return false
+        val marker = positiveMarker(command)
+        if (marker.isEmpty()) return true
+        val digits = raw.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
+        return payloadStart(digits, marker) != null
+    }
+
+    /**
+     * ASCII после маркера положительного ответа (61xx / 62xxxx).
+     * Маркер ищется от начала кадра — payload с такой же последовательностью
+     * байт больше не сдвигает разбор.
+     */
     fun extractAsciiPayload(hexRaw: String, marker: String): String? {
-        val digits = hexRaw.filter { it in '0'..'9' || it in 'A'..'F' }
+        val digits = hexRaw.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
         if (digits.length < 4) return null
         val base = if (marker.isNotEmpty()) {
-            digits.indexOf(marker).let { if (it >= 0) it + marker.length else 0 }
-        } else 0
+            val start = payloadStart(digits, marker) ?: return null
+            start + marker.length
+        } else {
+            0
+        }
         if (base >= digits.length) return null
         val payload = digits.substring(base)
         if (payload.length < 2) return null
@@ -381,9 +649,10 @@ object PsaOemCatalog {
     }
 
     private fun decodeSlice(def: PidDef, hexRaw: String): Double? {
-        val digits = hexRaw.filter { it in '0'..'9' || it in 'A'..'F' }
+        val digits = hexRaw.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
         val marker = positiveMarker(def.command)
-        val base = digits.indexOf(marker).let { if (it >= 0) it else 0 }
+        val base = if (marker.isEmpty()) 0
+        else payloadStart(digits, marker) ?: return null
         val frame = digits.substring(base)
         if (def.hexEnd <= def.hexStart || def.hexEnd > frame.length) return null
         val slice = frame.substring(def.hexStart, def.hexEnd)
@@ -401,13 +670,16 @@ object PsaOemCatalog {
         }
     }
 
+    fun looksLikePsaVin(vin: String?): Boolean {
+        val up = vin?.trim()?.uppercase() ?: return false
+        if (up.length < 3) return false
+        return PSA_WMI.any { up.startsWith(it) }
+    }
+
     fun isPsaSession(): Boolean =
         ObdSession.brandId.equals("psa", ignoreCase = true) ||
             ObdSession.profileLabel.contains("PSA", ignoreCase = true) ||
-            ObdSession.vin?.uppercase()?.let {
-                it.startsWith("VF3") || it.startsWith("VF7") ||
-                    it.startsWith("VR3") || it.startsWith("VR7")
-            } == true
+            looksLikePsaVin(ObdSession.vin)
 
     /** Минимальный fallback, если asset не загрузился. */
     private val OEM_21CB_FALLBACK: List<PidDef> = listOf(

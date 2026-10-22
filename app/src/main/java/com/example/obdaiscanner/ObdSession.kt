@@ -284,6 +284,7 @@ object ObdSession {
         vin = null
         profileLabel = "—"
         psaEcuIdentity = "—"
+        PsaOemCatalog.resetSession()
         clearSupportedSensors()
         DebugLog.i("ObdSession: отключено")
         WorkLog.endSession()

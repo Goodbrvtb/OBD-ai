@@ -504,6 +504,11 @@ class ConnectActivity : BaseScreenActivity() {
                 }
                 if (fuel != null) WorkLog.append("Топливо (0151): $fuel")
                 runOnUi { applyFuelSuggestion(fuel) }
+
+                // PSA: после VIN сразу определяем ЭБУ и карту датчиков (FAP-стиль),
+                // чтобы окно PSA открывалось уже с готовым профилем, без ручного «Скан».
+                val psaNote = autoDetectPsa(mod)
+
                 var sensorCount = 0
                 try {
                     ObdSession.sensorsDiscovering = true
@@ -525,6 +530,7 @@ class ConnectActivity : BaseScreenActivity() {
                             append("PID профиля: ${detect.profile.pids.size}\n")
                         }
                         if (sensorCount > 0) append("Датчики: $sensorCount по bitmask\n")
+                        if (psaNote != null) append(psaNote).append('\n')
                         if (type == CONN_DEMO) append("Демо DTC: P0171 P0300 P0420")
                         if (PsaOemCatalog.isPsaSession() && type != CONN_WIFI) {
                             append("\nPSA: можно открыть окно PSA или остаться в OBD")
@@ -540,6 +546,38 @@ class ConnectActivity : BaseScreenActivity() {
                 ObdSession.disconnect()
                 runOnUi { txtStatus.text = "❌ Ошибка"; txtLog.text = e.message }
             }
+        }
+    }
+
+    /**
+     * PSA-автодетект (FAP-стиль): identity ЭБУ → карта OEM → профиль датчиков.
+     * Вызывается сразу после VIN, чтобы окно PSA открывалось с готовой картой.
+     * Ошибки не валят подключение — просто нет строки в логе.
+     */
+    private fun autoDetectPsa(mod: EcuModule): String? {
+        if (!PsaOemCatalog.isPsaSession()) return null
+        runOnUi { txtStatus.text = getString(R.string.psa_scanning) }
+        return try {
+            val identity = PsaOemCatalog.identifyEcu(obd)
+            val (profile, score) = PsaOemCatalog.autoSelectProfileScored(
+                this@ConnectActivity,
+                obd,
+                identity
+            )
+            val note = "PSA: ${identity.label} (${identity.family}) → карта ${profile.id}, " +
+                "${profile.pids.size} PID, score=$score"
+            WorkLog.append(note)
+            DebugLog.i(note)
+            obd.selectModule(mod)
+            note
+        } catch (e: Exception) {
+            DebugLog.w("PSA автодетект: ${e.message}")
+            WorkLog.append("PSA автодетект: ${e.message}")
+            try {
+                obd.selectModule(mod)
+            } catch (_: Exception) {
+            }
+            null
         }
     }
 
