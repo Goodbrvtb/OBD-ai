@@ -43,6 +43,8 @@ class AiActivity : BaseScreenActivity() {
     private var workLogSessions: List<WorkLog.SessionInfo> = emptyList()
     private var tripSessions: List<TripRecorder.TripInfo> = emptyList()
     @Volatile private var preparing = false
+    /** Открыт с экрана PSA: контекст собирается по OEM-карте, Mode 01 и PSA DTC. */
+    private var psaMode = false
 
     private var suppressSpinner = false
     @Volatile private var analyzing = false
@@ -55,7 +57,11 @@ class AiActivity : BaseScreenActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupScreen("AI / диагностика", R.layout.content_ai)
+        psaMode = intent?.getStringExtra(EXTRA_MODE) == MODE_PSA
+        setupScreen(
+            if (psaMode) "AI / диагностика PSA" else "AI / диагностика",
+            R.layout.content_ai
+        )
         ai = AiAnalyzer(this)
         store = ai.onDeviceStore()
 
@@ -361,6 +367,9 @@ class AiActivity : BaseScreenActivity() {
                 "\n\nДля анализа сейчас: ${opts.label()}"
         } else {
             txtContext.text = buildString {
+                if (psaMode) {
+                    append("PSA: контекст собирается из OEM-карты ЭБУ, Mode 01 и DTC.\n")
+                }
                 append("Контекст ещё не собран.\n")
                 append("Выбрано: ${opts.label()}\n")
                 append("Нажмите «Подготовить контекст», чтобы считать отмеченные источники ")
@@ -406,15 +415,20 @@ class AiActivity : BaseScreenActivity() {
         thread(name = "ai-ctx") {
             try {
                 DebugLog.i("AI-ctx start ${opts.label()} connected=${obd != null} logBusy=$logBusy")
-                val pack = AiContextPrep.prepare(
-                    obd = obd,
-                    options = opts,
-                    workLogSession = session,
-                    tripSession = trip,
-                    frozenWorkLog = frozenLog,
-                    frozenTrip = frozenTrip,
-                    useSessionCache = logBusy
-                )
+                val pack = if (psaMode) {
+                    // PSA-режим: OEM-карта + Mode 01 + DTC (те же данные, что на экране PSA)
+                    AiContextPrep.preparePsa(obd, includeWorkLog = opts.includeWorkLog)
+                } else {
+                    AiContextPrep.prepare(
+                        obd = obd,
+                        options = opts,
+                        workLogSession = session,
+                        tripSession = trip,
+                        frozenWorkLog = frozenLog,
+                        frozenTrip = frozenTrip,
+                        useSessionCache = logBusy
+                    )
+                }
                 ObdSession.aiPreparedContext = pack
                 WorkLog.append("AI-контекст подготовлен: ${opts.label()}")
                 DebugLog.i("AI-ctx OK sensors=${pack.sensors.size} log=${pack.workLog.length}")
@@ -718,5 +732,11 @@ class AiActivity : BaseScreenActivity() {
                 }
             }
         }
+    }
+
+    companion object {
+        /** Режим экрана: PSA-контекст (OEM-карта + Mode 01 + DTC) вместо универсального. */
+        const val EXTRA_MODE = "ai_mode"
+        const val MODE_PSA = "psa"
     }
 }

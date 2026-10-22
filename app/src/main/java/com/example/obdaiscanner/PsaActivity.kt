@@ -1,5 +1,6 @@
 package com.example.obdaiscanner
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -31,7 +32,6 @@ class PsaActivity : BaseScreenActivity() {
     private lateinit var spinProfile: Spinner
     private lateinit var btnAi: Button
     private lateinit var list: RecyclerView
-    private lateinit var ai: AiAnalyzer
     private lateinit var dtcModel: LocalDiagnosticModel
     private var oemProfiles: List<PsaOemCatalog.OemProfile> = emptyList()
     private var suppressProfile = false
@@ -40,13 +40,10 @@ class PsaActivity : BaseScreenActivity() {
     private val adapter = SensorAdapter()
     @Volatile private var pollGeneration = 0
     @Volatile private var oemOk: Boolean? = null
-    @Volatile private var aiBusy = false
-    @Volatile private var aiRunId = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupScreen(getString(R.string.screen_psa), R.layout.content_psa)
-        ai = AiAnalyzer(this)
         dtcModel = LocalDiagnosticModel(this)
         PsaOemCatalog.ensureLoaded(this)
         txtHeader = findViewById(R.id.txtPsaHeader)
@@ -69,7 +66,7 @@ class PsaActivity : BaseScreenActivity() {
         findViewById<Button>(R.id.btnPsaDtc).setOnClickListener { readDtc() }
         findViewById<Button>(R.id.btnPsaClearDtc).setOnClickListener { confirmClearDtc() }
         findViewById<Button>(R.id.btnPsaOemProbe).setOnClickListener { oemProbe() }
-        btnAi.setOnClickListener { runAi() }
+        btnAi.setOnClickListener { openAiScreen() }
 
         if (ObdSession.lastAiReport.isNotBlank()) {
             showAiText(ObdSession.lastAiReport)
@@ -428,118 +425,24 @@ class PsaActivity : BaseScreenActivity() {
         spinProfile.post { suppressProfile = false }
     }
 
-    private fun runAi() {
-        if (aiBusy) {
-            toast("AI уже выполняется")
-            return
-        }
+    /** AI-диагностика PSA открывается отдельным экраном (общий экран AI в PSA-режиме). */
+    override fun onResume() {
+        super.onResume()
+        // Отчёт готовится на отдельном экране AI — подхватываем его при возврате.
+        val report = ObdSession.lastAiReport
+        if (report.isNotBlank() && txtAi.text != report) showAiText(report)
+    }
+
+    private fun openAiScreen() {
         if (!PsaOemCatalog.isPsaSession()) {
             toast(getString(R.string.psa_need_brand))
             return
         }
         stopPoll(null)
-        aiBusy = true
-        val myRun = ++aiRunId
-        btnAi.isEnabled = false
-        txtStatus.setText(R.string.psa_ai_running)
-        showAiText("Сбор PSA-контекста (OEM + Mode 01 + DTC)…")
-        val obd = try {
-            ObdSession.requireConnected()
-        } catch (_: Exception) {
-            null
-        }
-        thread(name = "psa-ai") {
-            try {
-                val pack = AiContextPrep.preparePsa(obd, includeWorkLog = false)
-                ObdSession.aiPreparedContext = pack
-                if (pack.sensors.isEmpty() && pack.dtcs.isEmpty() && !pack.milOn) {
-                    runOnUi {
-                        if (myRun != aiRunId) return@runOnUi
-                        aiBusy = false
-                        btnAi.isEnabled = true
-                        txtStatus.setText(R.string.psa_ai_need_data)
-                        showAiText(getString(R.string.psa_ai_need_data))
-                    }
-                    return@thread
-                }
-                synchronized(latest) {
-                    pack.sensors.forEach { (name, v) ->
-                        val def = active.firstOrNull { it.name == name }
-                            ?: PidDef(command = "", name = name, unit = "", bytes = 1)
-                        latest[def.key()] = ObdManager.SensorReading(def, v)
-                    }
-                }
-                if (active.isEmpty()) {
-                    active = PsaOemCatalog.allSensors(this@PsaActivity)
-                        .ifEmpty { ObdSession.lastFoundSensors.map { it.def } }
-                }
-                runOnUi {
-                    if (myRun == aiRunId) {
-                        txtStatus.text = pack.summary().lines().firstOrNull().orEmpty()
-                        render("AI")
-                        showAiText("Локальные правила…\n\n" + pack.summary())
-                    }
-                }
-
-                val local = ai.analyzeLocal(pack)
-                val cfg = ai.loadRemoteConfig()
-                val out = when {
-                    cfg.provider.id == "local_only" -> local
-                    cfg.provider.id == "ondevice_llm" -> {
-                        if (!ai.onDeviceStore().isDownloaded()) {
-                            local + "\n\n— Локальная нейросеть не скачана (Настройки → скачать модель)."
-                        } else {
-                            runOnUi {
-                                if (myRun == aiRunId) showAiText("Локальные правила готовы.\nOn-device…")
-                            }
-                            try {
-                                local + "\n\n=== On-device: ${ai.onDeviceEngine().modelLabel()} ===\n" +
-                                    ai.analyzeOnDevice(pack)
-                            } catch (t: Throwable) {
-                                local + "\n\n❌ On-device: ${t.message}"
-                            }
-                        }
-                    }
-                    !ai.isRemoteEnabled() ->
-                        local + "\n\n— Облако не настроено (API-ключ в Настройках)."
-                    !VehicleProfiles.cloudConsent(this@PsaActivity) ->
-                        local + "\n\n— Нет согласия на облачный AI (Настройки)."
-                    else -> {
-                        runOnUi {
-                            if (myRun == aiRunId) {
-                                showAiText("Локальные правила готовы.\nОблако: ${cfg.provider.title}…")
-                            }
-                        }
-                        try {
-                            val remote = ai.analyzeRemote(pack, isCancelled = { myRun != aiRunId })
-                            local + "\n\n=== ${cfg.provider.title} / ${remote.modelUsed} ===\n" + remote.text
-                        } catch (e: AiAnalyzer.AiCancelledException) {
-                            return@thread
-                        } catch (e: Exception) {
-                            local + "\n\n❌ Облако: ${e.message}"
-                        }
-                    }
-                }
-                if (myRun != aiRunId) return@thread
-                ObdSession.lastAiReport = out
-                WorkLog.append("PSA AI: готово (${pack.sensors.size} датч., ${pack.dtcs.size} DTC)")
-                runOnUi {
-                    aiBusy = false
-                    btnAi.isEnabled = true
-                    txtStatus.text = "AI готово · ${pack.sensors.size} датч. · DTC ${pack.dtcs.size}"
-                    showAiText(out)
-                }
-            } catch (t: Throwable) {
-                DebugLog.e("psaAi", t as? Exception ?: Exception(t))
-                if (myRun != aiRunId) return@thread
-                runOnUi {
-                    aiBusy = false
-                    btnAi.isEnabled = true
-                    txtStatus.text = "AI ошибка: ${t.message}"
-                    showAiText("Ошибка AI:\n${t.message}")
-                }
-            }
-        }
+        startActivity(
+            Intent(this, AiActivity::class.java)
+                .putExtra(AiActivity.EXTRA_MODE, AiActivity.MODE_PSA)
+        )
     }
 
     private fun showAiText(text: String) {
