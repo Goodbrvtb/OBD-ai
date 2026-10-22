@@ -1,0 +1,11 @@
+// Robolectric 4.14.1 не читает class-файлы Java 21+/25 (Unsupported class file major version).
+// Запуск тестов: ./gradlew --init-script testjdk.init.gradle :app:testDebugUnitTest
+allprojects {
+    plugins.withId('com.android.application') {
+        tasks.withType(Test).configureEach {
+            javaLauncher = javaToolchains.launcherFor {
+                languageVersion = JavaLanguageVersion.of(17)
+            }
+        }
+    }
+}

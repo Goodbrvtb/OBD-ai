@@ -88,4 +88,149 @@ class PsaEcuIdentifyTest {
         assertThat(PsaOemCatalog.positiveMarker("22F080")).isEqualTo("62F080")
         assertThat(PsaOemCatalog.positiveMarker("22F0FE")).isEqualTo("62F0FE")
     }
+
+    @Test
+    fun isPositiveFrame_acceptsPayloadByte7F() {
+        // Байт 0x7F внутри payload — не негативный ответ (раньше отбраковывался).
+        assertThat(PsaOemCatalog.isPositiveFrame("62D4007F7F")).isTrue()
+        assertThat(PsaOemCatalog.isPositiveFrame("7E8 06 62 D4 00 7F 7F")).isTrue()
+    }
+
+    @Test
+    fun isPositiveFrame_rejectsNegativeResponse() {
+        assertThat(PsaOemCatalog.isPositiveFrame("7F2231")).isFalse()
+        assertThat(PsaOemCatalog.isPositiveFrame("7E8 03 7F 22 31")).isFalse()
+        assertThat(PsaOemCatalog.isPositiveFrame("NODATA")).isFalse()
+        assertThat(PsaOemCatalog.isPositiveFrame("CAN ERROR")).isFalse()
+        assertThat(PsaOemCatalog.isPositiveFrame("  ")).isFalse()
+    }
+
+    @Test
+    fun isPositiveFrame_withCommand_needsOwnMarker() {
+        assertThat(PsaOemCatalog.isPositiveFrame("62F080454443", "22F080")).isTrue()
+        assertThat(PsaOemCatalog.isPositiveFrame("62F0FE44454D4F", "22F080")).isFalse()
+        assertThat(PsaOemCatalog.isPositiveFrame("7E8 06 61 CB 80 01 00", "21CB8001")).isTrue()
+    }
+
+    @Test
+    fun payloadStart_skipsCanHeaderAndPci() {
+        assertThat(PsaOemCatalog.payloadStart("62F0804544", "62F080")).isEqualTo(0)
+        assertThat(PsaOemCatalog.payloadStart("7E80662F0804544", "62F080")).isEqualTo(5)
+        assertThat(PsaOemCatalog.payloadStart("454443", "62F080")).isNull()
+    }
+
+    @Test
+    fun extractAscii_withCanHeader() {
+        val hex = "7E8 06 62 F0 80 45 44 43 31 37 43 31 30"
+        assertThat(PsaOemCatalog.extractAsciiPayload(hex, "62F080")).isEqualTo("EDC17C10")
+    }
+
+    @Test
+    fun identityRank_prefersFamilyOverPartNumber() {
+        val ecu = PsaOemCatalog.identityRank("EDC17C10", "22F080")
+        val part = PsaOemCatalog.identityRank("9678234280", "21FE")
+        assertThat(ecu).isGreaterThan(part)
+        assertThat(PsaOemCatalog.identityRank("DCM62", "21FE"))
+            .isGreaterThan(PsaOemCatalog.identityRank("0000001234", "21FE"))
+    }
+
+    @Test
+    fun identityCandidates_useFapSlice() {
+        // 62F080 + 00 + "EDC17" — метка лежит в FAP-срезе 8..18, а не сразу за маркером.
+        val hex = "62F08000" + "4544433137"
+        val candidates = PsaOemCatalog.identityCandidates(hex, "22F080")
+        assertThat(candidates.map { PsaOemCatalog.normalizeEcuLabel(it) }).contains("EDC17")
+    }
+
+    @Test
+    fun buildProbePlan_includesMode21Maps() {
+        // Регресс: раньше проба брала первые 24 команды каталога — все из Mode-22 карт,
+        // Mode-21 карты не получали ни одного кадра.
+        val mode22 = (0 until 20).map { idx ->
+            PsaOemCatalog.OemProfile(
+                "m22_$idx",
+                "UDS $idx",
+                (0 until 3).map { pid ->
+                    PidDef(
+                        "22D4%02X".format(idx * 3 + pid), "P$pid", "rpm", 2,
+                        PidDef.Decode.MODE21, hexStart = 8, hexEnd = 12
+                    )
+                }
+            )
+        }
+        val mode21 = PsaOemCatalog.OemProfile(
+            "v",
+            "DPF",
+            listOf(PidDef("21CB8001", "ΔP", "mbar", 2, PidDef.Decode.MODE21, hexStart = 36, hexEnd = 40))
+        )
+        val identity = PsaOemCatalog.EcuIdentity(
+            label = "DCM62", family = "DCM", sourceCmd = "21FE",
+            rawByCmd = emptyMap(), preferMode22 = false
+        )
+        val plan = PsaOemCatalog.buildProbePlan(mode22 + mode21, identity, maxCommands = 12)
+        assertThat(plan).contains("21CB8001")
+        assertThat(plan.size).isAtMost(12)
+        assertThat(plan).containsNoDuplicates()
+    }
+
+    @Test
+    fun buildProbePlan_udsfamily_first() {
+        val mode21 = PsaOemCatalog.OemProfile(
+            "v", "DPF",
+            listOf(PidDef("21CB8001", "ΔP", "mbar", 2, PidDef.Decode.MODE21, hexStart = 36, hexEnd = 40))
+        )
+        val mode22 = PsaOemCatalog.OemProfile(
+            "ab", "UDS",
+            listOf(PidDef("22D400", "RPM", "rpm", 2, PidDef.Decode.MODE21, hexStart = 8, hexEnd = 12))
+        )
+        val identity = PsaOemCatalog.EcuIdentity(
+            label = "EDC17C10", family = "EDC17", sourceCmd = "22F080",
+            rawByCmd = emptyMap(), preferMode22 = true
+        )
+        val plan = PsaOemCatalog.buildProbePlan(listOf(mode21, mode22), identity, maxCommands = 4)
+        assertThat(plan.first()).isEqualTo("22D400")
+    }
+
+    @Test
+    fun chooseByProbes_picksMapWithMostMatches() {
+        val mode21 = PsaOemCatalog.OemProfile(
+            "v", "DPF",
+            (0 until 3).map { i ->
+                PidDef("21CB8001", "S$i", "", 2, PidDef.Decode.MODE21, hexStart = 12, hexEnd = 14)
+            }
+        )
+        val mode22 = PsaOemCatalog.OemProfile(
+            "ab", "UDS",
+            listOf(PidDef("22D400", "RPM", "rpm", 2, PidDef.Decode.MODE21, hexStart = 4, hexEnd = 6))
+        )
+        val frames = mapOf(
+            "21CB8001" to "61CB" + "0".repeat(92),
+            "22D400" to "62D4000000"
+        )
+        val identity = PsaOemCatalog.EcuIdentity(
+            label = "—", family = "UNKNOWN", sourceCmd = "", rawByCmd = emptyMap(),
+            preferMode22 = false
+        )
+        val chosen = PsaOemCatalog.chooseByProbes(frames, identity, listOf(mode22, mode21))
+        assertThat(chosen?.id).isEqualTo("v")
+    }
+
+    @Test
+    fun chooseByProbes_noFrames_returnsNull() {
+        val mode21 = PsaOemCatalog.OemProfile(
+            "v", "DPF",
+            listOf(PidDef("21CB8001", "ΔP", "mbar", 2, PidDef.Decode.MODE21, hexStart = 36, hexEnd = 40))
+        )
+        val identity = PsaOemCatalog.EcuIdentity.EMPTY
+        assertThat(PsaOemCatalog.chooseByProbes(emptyMap(), identity, listOf(mode21))).isNull()
+    }
+
+    @Test
+    fun looksLikePsaVin_coversAllWmi() {
+        PsaOemCatalog.PSA_WMI.forEach { wmi ->
+            assertThat(PsaOemCatalog.looksLikePsaVin(wmi.lowercase() + "1234567890")).isTrue()
+        }
+        assertThat(PsaOemCatalog.looksLikePsaVin("WVWZZZ1JZ3W386752")).isFalse()
+        assertThat(PsaOemCatalog.looksLikePsaVin(null)).isFalse()
+    }
 }
