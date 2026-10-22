@@ -226,6 +226,21 @@ class PsaEcuIdentifyTest {
     }
 
     @Test
+    fun identityNumberFrom_fapSlices() {
+        // 21FE: 3 байта по смещению 48..54 внутри кадра (после маркера 61FE).
+        val frame = "61FE" + "0".repeat(44) + "660772" + "0".repeat(20)
+        val number = PsaOemCatalog.identityNumberFrom(mapOf("21FE" to frame))
+        assertThat(number).isEqualTo(0x660772)
+
+        // Нулевой срез — это шум, а не identity.
+        val zero = "61FE" + "0".repeat(60)
+        assertThat(PsaOemCatalog.identityNumberFrom(mapOf("21FE" to zero))).isNull()
+
+        // Негативный ответ не даёт identity.
+        assertThat(PsaOemCatalog.identityNumberFrom(mapOf("21FE" to "7F2131"))).isNull()
+    }
+
+    @Test
     fun looksLikePsaVin_coversAllWmi() {
         PsaOemCatalog.PSA_WMI.forEach { wmi ->
             assertThat(PsaOemCatalog.looksLikePsaVin(wmi.lowercase() + "1234567890")).isTrue()

@@ -37,7 +37,9 @@ class PsaAutoDetectTest {
     @Test
     fun realCatalog_probePlan_coversBothFamilies() {
         val profiles = PsaOemCatalog.profileList(app)
-        assertThat(profiles).isNotEmpty()
+        assertThat(profiles.size).isAtLeast(64)
+        assertThat(profiles.sumOf { it.pids.size }).isAtLeast(2300)
+        assertThat(profiles.all { it.ecu.isNotBlank() }).isTrue()
 
         val kwp = PsaOemCatalog.buildProbePlan(
             profiles,
@@ -61,7 +63,39 @@ class PsaAutoDetectTest {
     }
 
     @Test
-    fun kwpOnlyEcu_selectsMode21Map() {
+    fun recoTable_resolvesIdentityNumberAndName() {
+        // 0x660772 → EDC17C10 по таблице reco.crr; имя тоже даёт карту.
+        val byNumber = PsaOemCatalog.EcuIdentity(
+            label = "9678234280", family = "UNKNOWN", sourceCmd = "21FE",
+            rawByCmd = emptyMap(), preferMode22 = false, identityNumber = 0x660772
+        )
+        assertThat(PsaOemCatalog.profileIdForIdentity(byNumber)).isEqualTo("edc17c10")
+
+        val byName = identityOf("EDC17C10", "EDC17", "22F080")
+        assertThat(PsaOemCatalog.profileIdForIdentity(byName)).isEqualTo("edc17c10")
+
+        val unknown = identityOf("ZZZ", "UNKNOWN", "21FE")
+        assertThat(PsaOemCatalog.profileIdForIdentity(unknown)).isNull()
+    }
+
+    @Test
+    fun recoLookup_winsOverProbing() {
+        val manager = ObdManager(FakePsaTransport(emptyMap()))
+        try {
+            manager.connect()
+            val identity = PsaOemCatalog.EcuIdentity(
+                label = "9678234280", family = "UNKNOWN", sourceCmd = "21FE",
+                rawByCmd = emptyMap(), preferMode22 = false, identityNumber = 0x660772
+            )
+            val (profile, _) = PsaOemCatalog.autoSelectProfileScored(app, manager, identity)
+            assertThat(profile.id).isEqualTo("edc17c10")
+        } finally {
+            manager.disconnect()
+        }
+    }
+
+    @Test
+    fun kwpOnlyEcu_selectsMapThatAnswered() {
         val manager = ObdManager(FakePsaTransport(mapOf(
             "21FE" to "61FE4544433137",
             "21CB8001" to oemFrame("61CB")
@@ -71,9 +105,27 @@ class PsaAutoDetectTest {
             val result = PsaOemCatalog.selectProfile(app, manager)
             assertThat(result.identity.label).isEqualTo("EDC17")
             assertThat(result.identity.preferMode22).isFalse()
-            assertThat(result.profile.id).isEqualTo("v")
             assertThat(result.profile.isMode21FapMap).isTrue()
+            assertThat(result.profile.pids.any { it.command == "21CB8001" }).isTrue()
             assertThat(result.score).isGreaterThan(3)
+        } finally {
+            manager.disconnect()
+        }
+    }
+
+    @Test
+    fun physicalOnlyEcu_retriesOn7E0() {
+        // Блок отвечает только на физический адрес: и identify, и проба должны уйти на 7E0.
+        val manager = ObdManager(FakePsaTransport(mapOf(
+            "7E0|21FE" to "61FE4544433137",
+            "7E0|21CB8001" to oemFrame("61CB")
+        )))
+        try {
+            manager.connect()
+            val result = PsaOemCatalog.selectProfile(app, manager)
+            assertThat(result.identity.label).isEqualTo("EDC17")
+            assertThat(result.profile.isMode21FapMap).isTrue()
+            assertThat(PsaOemCatalog.busHeader).isEqualTo("7E0")
         } finally {
             manager.disconnect()
         }
@@ -139,11 +191,13 @@ class PsaAutoDetectTest {
         return String(chars)
     }
 
-    /** Транспорт, отвечающий только на заданные команды; AT — «OK», остальное — NO DATA. */
+    /** Транспорт, отвечающий только на заданные команды; AT — «OK», остальное — NO DATA.
+     *  Ключ ответа: "команда" или "ЗАГОЛОВОК|команда" (эмуляция физического адреса). */
     private class FakePsaTransport(private val answers: Map<String, String>) : ObdTransport {
         override var isConnected: Boolean = false
             private set
         private val rx = StringBuilder()
+        private var header = "7DF"
 
         override fun connect() {
             isConnected = true
@@ -157,10 +211,12 @@ class PsaAutoDetectTest {
         override fun write(data: ByteArray) {
             val cmd = String(data, Charsets.US_ASCII).trim().uppercase()
             val body = when {
+                cmd.startsWith("ATSH") -> {
+                    header = cmd.removePrefix("ATSH")
+                    "OK"
+                }
                 cmd.startsWith("AT") -> "OK"
-                else -> answers.entries
-                    .firstOrNull { it.key.uppercase() == cmd }
-                    ?.value ?: "NO DATA"
+                else -> answers["$header|$cmd"] ?: answers[cmd] ?: "NO DATA"
             }
             rx.append(body).append("\r>")
         }
