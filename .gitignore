@@ -43,5 +43,6 @@ Thumbs.db
 # Misc
 *.log
 *.hprof
+__pycache__/
 _apk_inspect/
 _fap_apk/

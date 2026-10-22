@@ -404,7 +404,7 @@ class LocalDiagnosticModel(context: Context) {
         const val UNKNOWN_DTC_TITLE = "код отсутствует в локальной базе"
         private const val ASSET = "diagnostic_model.json"
         private const val DTC_INDEX = "dtc/index.json"
-        private val FALLBACK_DTC_FILES = listOf("dtc/brand_extra.json", "dtc/psa.json")
+        private val FALLBACK_DTC_FILES = listOf("dtc/brand_extra.json", "dtc/psa.json", "dtc/psa_oem.json")
     }
 
     /**

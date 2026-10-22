@@ -63,6 +63,7 @@
     <string name="psa_scanning">Скан PSA OEM…</string>
     <string name="psa_scan_ok_oem">OEM: %1$d · Mode 01: %2$d</string>
     <string name="psa_scan_ok_mode01">OEM Mode 21 нет ответа (клон?) · Mode 01: %1$d</string>
+    <string name="psa_scan_answered">Ответили %1$d из %2$d датчиков карты</string>
     <string name="psa_link_lost">Связь потеряна</string>
     <string name="psa_dtc_reading">Чтение DTC…</string>
     <string name="psa_probe_running">OEM probe…</string>

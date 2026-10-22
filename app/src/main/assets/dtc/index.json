@@ -2,6 +2,7 @@
   "files": [
     "brand_extra.json",
     "psa.json",
-    "obd2_generic.json"
+    "obd2_generic.json",
+    "psa_oem.json"
   ]
 }

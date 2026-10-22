@@ -253,7 +253,7 @@ object AiContextPrep {
 
         if (obd != null) {
             try {
-                obd.preparePsaOemBus()
+                obd.preparePsaOemBus(PsaOemCatalog.busHeader)
             } catch (e: Exception) {
                 notes += "Шина PSA: ${e.message}"
             }

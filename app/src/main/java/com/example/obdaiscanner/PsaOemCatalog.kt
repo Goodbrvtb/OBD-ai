@@ -4,15 +4,22 @@ import android.content.Context
 import org.json.JSONObject
 
 /**
- * Полный OEM-каталог PSA (из карт ECU стороннего сканера).
+ * Полный OEM-каталог PSA (64 карты ЭБУ из FAP-данных стороннего сканера) + таблица
+ * распознавания `reco` (identity → карта, 9369 номеров).
  * Индексы: hexStart=t/4, hexEnd=u/3, scale=y/5; Mode 21 + суффикс 8001.
+ * Генератор: `tools/gen_psa_oem_full.py`.
  */
 object PsaOemCatalog {
 
     data class OemProfile(
         val id: String,
         val title: String,
-        val pids: List<PidDef>
+        val pids: List<PidDef>,
+        /** Имя ЭБУ из FAP, напр. EDC17C10. */
+        val ecu: String = "",
+        /** Категория FAP: 0=INJECTION, 1=CLIM, 2=MF DISPLAY, 4=STEER, 8=GEARBOX. */
+        val category: Int = 0,
+        val categoryName: String = ""
     ) {
         /** Mode 22 UDS-карты vs KWP Mode 21 (DPF/FAP). */
         val isMode22Map: Boolean
@@ -33,15 +40,21 @@ object PsaOemCatalog {
 
     /**
      * Результат FAP-style identify: 21FE / 2180 / 22F080 / 22F0FE → ASCII имя ЭБУ.
+     * @param identityNumber 3 байта из FAP-среза (21FE: 48..54, 22F0FE: 50..56) — ключ
+     *   таблицы распознавания `reco.crr`; null, если срез не число.
      */
     data class EcuIdentity(
         val label: String,
         val family: String,
         val sourceCmd: String,
         val rawByCmd: Map<String, String>,
-        val preferMode22: Boolean
+        val preferMode22: Boolean,
+        val identityNumber: Int? = null
     ) {
         val isKnown: Boolean get() = label.isNotBlank() && label != "—"
+        /** Ключ для таблицы reco: 6 hex-символов. */
+        val identityHex: String?
+            get() = identityNumber?.let { "%06X".format(it) }
         companion object {
             val EMPTY = EcuIdentity("—", "UNKNOWN", "", emptyMap(), preferMode22 = false)
         }
@@ -57,6 +70,7 @@ object PsaOemCatalog {
     /** Порядок как в FAP: сначала KWP identity, затем UDS DID. */
     val IDENTIFY_CMDS: List<String> = listOf("21FE", "2180", "22F080", "22F0FE")
     private const val ASSET = "psa_oem_catalog.json"
+    private const val RECO_ASSET = "psa_oem_reco.json"
 
     /** WMI концерна PSA/Stellantis — синхронно с assets/vehicles/psa.json. */
     val PSA_WMI: List<String> = listOf(
@@ -73,9 +87,52 @@ object PsaOemCatalog {
     /** Выученные связки «метка ЭБУ → карта» в пределах сессии. */
     private val identityCache = HashMap<String, String>()
 
+    /** Таблица распознавания FAP (reco.crr/reco1.crr): identity → карта. */
+    private val recoByIdentity = HashMap<Int, String>()
+    private val recoByName = HashMap<String, String>()
+
     /** Когда последний раз читали identity: не долбим ЭБУ одними и теми же DID. */
     @Volatile private var identityAtMs = 0L
     private const val IDENTITY_TTL_MS = 3 * 60 * 1000L
+
+    /** Шина, на которой ответил ЭБУ: 7DF (broadcast) или 7E0 (физический ECM). */
+    @Volatile var busHeader: String = "7DF"
+        private set
+
+    private fun loadReco(context: Context) {
+        try {
+            val root = JSONObject(
+                context.assets.open(RECO_ASSET).bufferedReader().use { it.readText() }
+            )
+            root.optJSONObject("byName")?.let { names ->
+                names.keys().forEach { key ->
+                    recoByName[key.uppercase()] = names.getString(key)
+                }
+            }
+            root.optJSONObject("identities")?.let { ids ->
+                ids.keys().forEach { profileId ->
+                    ids.getString(profileId).split(',').forEach { hex ->
+                        val value = hex.trim().toIntOrNull(16) ?: return@forEach
+                        recoByIdentity[value] = profileId
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            DebugLog.w("PsaOemCatalog: reco-таблица недоступна (${e.message})")
+        }
+    }
+
+    /** Карта по таблице распознавания: сначала номер ЭБУ, затем имя. */
+    fun profileIdForIdentity(identity: EcuIdentity): String? {
+        identity.identityNumber?.let { num ->
+            recoByIdentity[num]?.let { return it }
+        }
+        val label = identity.label.uppercase()
+        if (label.isNotBlank() && label != "—") {
+            recoByName[label]?.let { return it }
+        }
+        return null
+    }
 
     @Volatile private var loaded = false
     private var profiles: List<OemProfile> = emptyList()
@@ -93,6 +150,7 @@ object PsaOemCatalog {
     fun resetSession() {
         clearIdentityCache()
         identityAtMs = 0L
+        busHeader = "7DF"
         lastIdentity = EcuIdentity.EMPTY
         activeProfileId = if (profiles.any { it.id == "v" }) "v"
         else profiles.firstOrNull()?.id ?: "v"
@@ -154,15 +212,24 @@ object PsaOemCatalog {
                             hint = p.optString("hint", "")
                         )
                     }
-                    list += OemProfile(o.getString("id"), o.getString("title"), pids)
+                    list += OemProfile(
+                        id = o.getString("id"),
+                        title = o.getString("title"),
+                        pids = pids,
+                        ecu = o.optString("ecu", ""),
+                        category = o.optInt("category", 0),
+                        categoryName = o.optString("categoryName", "")
+                    )
                 }
                 profiles = list
+                loadReco(context)
                 if (profiles.none { it.id == activeProfileId }) {
                     activeProfileId = profiles.firstOrNull()?.id ?: "v"
                 }
                 loaded = true
                 DebugLog.i("PsaOemCatalog: ${profiles.size} профилей, " +
-                    "${profiles.sumOf { it.pids.size }} PID")
+                    "${profiles.sumOf { it.pids.size }} PID, " +
+                    "reco: ${recoByName.size} имён / ${recoByIdentity.size} identity")
             } catch (e: Exception) {
                 DebugLog.e("PsaOemCatalog load", e)
                 profiles = listOf(OemProfile("fallback", "PSA OEM fallback", OEM_21CB_FALLBACK))
@@ -208,14 +275,20 @@ object PsaOemCatalog {
     fun allSensors(): List<PidDef> =
         (OEM_21CB + MODE01_CORE).distinctBy { it.key() }
 
-    /** Подпись в спиннере: семейство карты + id, при известном ЭБУ — имя сверху. */
+    /** Подпись в спиннере: категория · ЭБУ · тип карты, при известном ЭБУ — имя сверху. */
     fun displayTitle(profile: OemProfile, identity: EcuIdentity = lastIdentity): String {
         val kind = when {
             profile.isMode22Map -> "UDS"
             profile.isMode21FapMap -> "DPF"
             else -> "OEM"
         }
-        val base = "$kind · ${profile.id} (${profile.pids.size})"
+        val name = profile.ecu.ifBlank { profile.id }
+        val parts = buildList {
+            if (profile.categoryName.isNotBlank()) add(profile.categoryName)
+            add(name)
+            add(kind)
+        }
+        val base = parts.joinToString(" · ") + " (${profile.pids.size})"
         return if (identity.isKnown && profile.id == activeProfileId) {
             "${identity.label} · $base"
         } else {
@@ -235,33 +308,50 @@ object PsaOemCatalog {
             DebugLog.d("PSA identify: reuse ${lastIdentity.label}")
             return lastIdentity
         }
-        obd.preparePsaOemBus()
+        obd.preparePsaOemBus(busHeader)
         val rawByCmd = linkedMapOf<String, String>()
         var bestLabel = ""
         var bestCmd = ""
         var bestRank = Int.MIN_VALUE
-        for (cmd in IDENTIFY_CMDS) {
-            val raw = try {
-                obd.sendCommand(cmd, timeoutMs = 1500).replace(" ", "").uppercase()
-            } catch (_: Exception) {
-                ""
-            }
-            if (raw.isBlank()) continue
-            rawByCmd[cmd] = raw
-            if (!isPositiveFrame(raw, cmd)) continue
-            for (candidate in identityCandidates(raw, cmd)) {
-                val cleaned = normalizeEcuLabel(candidate)
-                if (cleaned.length < 3) continue
-                val rank = identityRank(cleaned, cmd)
-                if (rank > bestRank) {
-                    bestRank = rank
-                    bestLabel = cleaned
-                    bestCmd = cmd
+
+        fun collect(): Int {
+            var positive = 0
+            for (cmd in IDENTIFY_CMDS) {
+                val raw = try {
+                    obd.sendCommand(cmd, timeoutMs = 1500).replace(" ", "").uppercase()
+                } catch (_: Exception) {
+                    ""
+                }
+                if (raw.isBlank()) continue
+                rawByCmd.putIfAbsent(cmd, raw)
+                if (!isPositiveFrame(raw, cmd)) continue
+                positive++
+                for (candidate in identityCandidates(raw, cmd)) {
+                    val cleaned = normalizeEcuLabel(candidate)
+                    if (cleaned.length < 3) continue
+                    val rank = identityRank(cleaned, cmd)
+                    if (rank > bestRank) {
+                        bestRank = rank
+                        bestLabel = cleaned
+                        bestCmd = cmd
+                    }
                 }
             }
+            return positive
+        }
+
+        if (collect() == 0 && busHeader != "7E0") {
+            // Блок может отвечать только на физический адрес — как и в пробе карт.
+            DebugLog.w("PSA identify: 7DF молчит → повтор на ATSH7E0")
+            obd.preparePsaOemBus("7E0")
+            if (collect() > 0) busHeader = "7E0"
         }
         val identity = if (bestLabel.isEmpty()) {
-            EcuIdentity.EMPTY.copy(rawByCmd = rawByCmd)
+            EcuIdentity.EMPTY.copy(
+                rawByCmd = rawByCmd,
+                preferMode22 = bestCmd.startsWith("22"),
+                identityNumber = identityNumberFrom(rawByCmd)
+            )
         } else {
             EcuIdentity(
                 label = bestLabel,
@@ -269,7 +359,8 @@ object PsaOemCatalog {
                 sourceCmd = bestCmd,
                 rawByCmd = rawByCmd,
                 // FAP: отвечает 22xxxx → UDS-карта; 21xx → KWP/DPF-карта.
-                preferMode22 = bestCmd.startsWith("22")
+                preferMode22 = bestCmd.startsWith("22"),
+                identityNumber = identityNumberFrom(rawByCmd)
             )
         }
         lastIdentity = identity
@@ -282,8 +373,24 @@ object PsaOemCatalog {
         return identity
     }
 
-    /**
-     * Срезы FAP по символам hex-кадра (start включительно, end исключительно):
+    /** 3 байта из FAP-срезов (21FE: 48..54, 22F0FE: 50..56) — ключ таблицы reco. */
+    internal fun identityNumberFrom(rawByCmd: Map<String, String>): Int? {
+        val slices = listOf("21FE" to (48 to 54), "22F0FE" to (50 to 56))
+        for ((cmd, range) in slices) {
+            val raw = rawByCmd[cmd]?.takeIf { it.isNotBlank() } ?: continue
+            if (!isPositiveFrame(raw, cmd)) continue
+            val digits = raw.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
+            val start = payloadStart(digits, positiveMarker(cmd)) ?: continue
+            val frame = digits.substring(start)
+            if (frame.length < range.second) continue
+            val value = frame.substring(range.first, range.second).toIntOrNull(16) ?: continue
+            // 0 — это либо «байты не заполнены», либо DCM35v2; на живой машине чаще шум.
+            if (value != 0) return value
+        }
+        return null
+    }
+
+    /** Срезы FAP по символам hex-кадра (start включительно, end исключительно):
      * 21FE/22F0FE — 3-байтовый номер ЭБУ, 2180/22F080 — 5-байтовая ASCII-метка.
      */
     internal fun fapIdentitySlices(command: String): List<Pair<Int, Int>> =
@@ -371,6 +478,22 @@ object PsaOemCatalog {
                 DebugLog.i("PsaOemCatalog autoSelect cache → ${cached.id} (${identity.label})")
                 return cached to scoreProfile(cached, emptyMap(), identity)
             }
+        }
+
+        // Таблица распознавания FAP: номер/имя ЭБУ → карта, без единой пробы.
+        val recoId = profileIdForIdentity(identity)
+        val recoProfile = recoId?.let { id -> profiles.firstOrNull { it.id == id } }
+        if (recoProfile != null) {
+            remember(identity, recoProfile.id)
+            activeProfileId = recoProfile.id
+            DebugLog.i(
+                "PsaOemCatalog autoSelect reco → ${recoProfile.id} " +
+                    "(${identity.identityHex ?: identity.label})"
+            )
+            return recoProfile to scoreProfile(recoProfile, emptyMap(), identity)
+        }
+
+        if (identity.isKnown) {
             // Точное совпадение id карты с меткой ЭБУ (напр. C0065r)
             val exact = profiles.firstOrNull {
                 it.id.equals(identity.label, ignoreCase = true) ||
@@ -384,7 +507,7 @@ object PsaOemCatalog {
             }
         }
 
-        obd.preparePsaOemBus()
+        obd.preparePsaOemBus(busHeader)
         val frames = probeSignatureFrames(obd, identity)
         val best = chooseByProbes(frames, identity)
         val chosen = best ?: fallbackProfile(identity) ?: profiles.first()
@@ -437,14 +560,34 @@ object PsaOemCatalog {
         return picked.toList()
     }
 
-    /** Проба сигнатурных команд с ранним выходом, когда карта уже опознана. */
+    /** Проба сигнатурных команд; если broadcast 7DF молчит — повтор на физическом ECM. */
     private fun probeSignatureFrames(
         obd: ObdManager,
         identity: EcuIdentity
     ): Map<String, String> {
-        val frames = linkedMapOf<String, String>()
         val plan = buildProbePlan(profiles, identity, PROBE_BUDGET)
         DebugLog.i("PSA проба: ${plan.size} команд (${plan.joinToString(",")})")
+        val frames = runProbePlan(obd, plan, identity)
+        if (frames.isNotEmpty()) return frames
+
+        // Часть PSA-блоков не отвечает на функциональный адрес — пробуем физический ECM.
+        DebugLog.w("PSA проба: 7DF молчит → повтор на ATSH7E0")
+        obd.preparePsaOemBus("7E0")
+        busHeader = "7E0"
+        val physical = runProbePlan(obd, plan, identity)
+        if (physical.isEmpty()) {
+            obd.preparePsaOemBus("7DF")
+            busHeader = "7DF"
+        }
+        return physical
+    }
+
+    private fun runProbePlan(
+        obd: ObdManager,
+        plan: List<String>,
+        identity: EcuIdentity
+    ): Map<String, String> {
+        val frames = linkedMapOf<String, String>()
         for (cmd in plan) {
             val raw = try {
                 obd.sendCommand(cmd, timeoutMs = PROBE_TIMEOUT_MS)
@@ -525,12 +668,15 @@ object PsaOemCatalog {
         else -> 1
     }
 
-    private fun fallbackProfile(identity: EcuIdentity): OemProfile? =
-        profiles.filter {
-            if (identity.preferMode22) it.isMode22Map else it.isMode21FapMap
-        }.maxByOrNull { it.pids.size }
-            ?: profiles.firstOrNull { it.id == "v" }
+    private fun fallbackProfile(identity: EcuIdentity): OemProfile? {
+        if (identity.preferMode22) {
+            return profiles.filter { it.isMode22Map }.maxByOrNull { it.pids.size }
+        }
+        // Неизвестный ЭБУ: дефолтная DPF-карта PSA (EDC17C10_BR2 = v), иначе самая широкая Mode 21.
+        profiles.firstOrNull { it.id == "v" && it.isMode21FapMap }?.let { return it }
+        return profiles.filter { it.isMode21FapMap }.maxByOrNull { it.pids.size }
             ?: profiles.firstOrNull()
+    }
 
     private fun remember(identity: EcuIdentity, profileId: String) {
         if (!identity.isKnown) return

@@ -202,7 +202,8 @@ class PsaActivity : BaseScreenActivity() {
                         chosen.id
                     )
                     txtStatus.text = if (oem.isNotEmpty()) {
-                        "$idLine\n" + getString(R.string.psa_scan_ok_oem, oem.size, mode01.size)
+                        "$idLine\n" + getString(R.string.psa_scan_ok_oem, oem.size, mode01.size) +
+                            "\n" + getString(R.string.psa_scan_answered, oem.size, oemDefs.size)
                     } else {
                         "$idLine\n" + getString(R.string.psa_scan_ok_mode01, mode01.size)
                     }
@@ -245,7 +246,7 @@ class PsaActivity : BaseScreenActivity() {
                     defs = defs,
                     timeoutMs = timeout,
                     pauseMs = pause,
-                    prepare = { obd.preparePsaOemBus() },
+                    prepare = { obd.preparePsaOemBus(PsaOemCatalog.busHeader) },
                     logTag = "PSA",
                     isAlive = { gen == pollGeneration }
                 )
@@ -287,7 +288,7 @@ class PsaActivity : BaseScreenActivity() {
         txtStatus.setText(R.string.psa_dtc_reading)
         thread {
             try {
-                obd.preparePsaOemBus()
+                obd.preparePsaOemBus(PsaOemCatalog.busHeader)
                 val stored = obd.readDtcs()
                 val pending = obd.readPendingDtcs()
                 ObdSession.lastDtcs = stored

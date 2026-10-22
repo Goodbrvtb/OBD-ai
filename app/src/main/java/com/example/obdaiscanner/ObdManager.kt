@@ -922,14 +922,19 @@ class ObdManager(var transport: ObdTransport) {
         return out
     }
 
-    /** Подготовка шины под PSA OEM: ATH0 + ATAR + ATSH7DF, без ATCRA. */
-    fun preparePsaOemBus(): String {
+    /**
+     * Подготовка шины под PSA OEM: ATH0 + ATAR + ATSH, без ATCRA.
+     * @param header 7DF — функциональный адрес (по умолчанию), 7E0 — физический ECM
+     *   (часть блоков на broadcast не отвечает).
+     */
+    fun preparePsaOemBus(header: String = "7DF"): String {
         val log = StringBuilder()
+        val target = header.ifBlank { "7DF" }
         // ATH0 — индексы OEM считаются от начала кадра 61CB… без CAN/PCI
         sendCommand("ATH0").also { log.append("ATH0:$it; ") }
         sendCommand("ATAR").also { log.append("ATAR:$it; ") }
-        sendCommand("ATSH7DF").also { log.append("ATSH7DF:$it") }
-        DebugLog.i("PSA OEM bus: ATH0 + ATSH7DF (без ATCRA)")
+        sendCommand("ATSH$target").also { log.append("ATSH$target:$it") }
+        DebugLog.i("PSA OEM bus: ATH0 + ATSH$target (без ATCRA)")
         return log.toString()
     }
 
