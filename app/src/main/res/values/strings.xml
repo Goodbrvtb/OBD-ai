@@ -55,7 +55,7 @@
     <string name="psa_clear_running">Сброс ошибок…</string>
     <string name="psa_clear_ok">Ошибки сброшены</string>
     <string name="psa_clear_fail">ЭБУ не подтвердил сброс</string>
-    <string name="psa_oem_probe">OEM probe</string>
+    <string name="psa_oem_probe">Глубокий поиск</string>
     <string name="psa_ai">AI</string>
     <string name="psa_empty">Нет данных — «Скан OEM»</string>
     <string name="psa_need_connect">Сначала подключитесь по Bluetooth (марка PSA)</string>
@@ -66,7 +66,7 @@
     <string name="psa_scan_answered">Ответили %1$d из %2$d датчиков карты</string>
     <string name="psa_link_lost">Связь потеряна</string>
     <string name="psa_dtc_reading">Чтение DTC…</string>
-    <string name="psa_probe_running">OEM probe…</string>
+    <string name="psa_probe_running">Глубокий поиск: перебор всех OEM-команд…</string>
     <string name="psa_ai_running">AI-диагностика PSA…</string>
     <string name="psa_ai_need_data">Сначала сделайте скан или дождитесь опроса</string>
     <string name="connect_open_psa">Открыть PSA</string>

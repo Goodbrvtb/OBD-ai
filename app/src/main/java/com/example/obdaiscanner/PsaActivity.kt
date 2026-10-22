@@ -368,33 +368,47 @@ class PsaActivity : BaseScreenActivity() {
 
     private fun oemProbe() {
         val obd = requireObdOrToast() ?: return
+        if (ObdSession.isPolling(PollOwner.Sensors)) {
+            toast("Сначала остановите опрос")
+            return
+        }
         txtStatus.setText(R.string.psa_probe_running)
-        thread {
+        thread(name = "psa-deep") {
             try {
                 val identity = PsaOemCatalog.identifyEcu(obd)
                 val notes = mutableListOf<String>()
-                notes += "ЭБУ: ${identity.label} · ${identity.family} · via ${identity.sourceCmd.ifBlank { "—" }}"
-                for (cmd in PsaOemCatalog.IDENTIFY_CMDS + PsaOemCatalog.OEM_FRAME_CMD) {
-                    val up = identity.rawByCmd[cmd]
-                        ?: obd.sendCommand(cmd, 1500).replace(" ", "").uppercase()
-                    val ascii = PsaOemCatalog.extractAsciiPayload(
-                        up,
-                        PsaOemCatalog.positiveMarker(cmd)
-                    )
-                    val ok = PsaOemCatalog.isPositiveFrame(up)
-                    notes += if (ok) {
-                        "OK $cmd → ${ascii ?: up.take(40)}"
-                    } else {
-                        "— $cmd → ${up.take(32)}"
-                    }
+                notes += "ЭБУ: ${identity.label} · ${identity.family} · " +
+                    "via ${identity.sourceCmd.ifBlank { "—" }} · id=${identity.identityHex ?: "—"}"
+                // Что ответило на identify-команды — даже если метки нет
+                for (cmd in PsaOemCatalog.IDENTIFY_CMDS) {
+                    val up = identity.rawByCmd[cmd] ?: "нет кадра"
+                    notes += "$cmd → ${up.take(40)}"
                 }
+                val deep = PsaOemCatalog.deepProbe(obd)
+                notes += "Глубокий поиск: ${deep.answered.size} из ${deep.total} команд, шина ${deep.bus}"
+                deep.answered.take(12).forEach { (cmd, raw) ->
+                    notes += "  OK $cmd → $raw"
+                }
+                val best = deep.profile
+                if (best != null) {
+                    PsaOemCatalog.setActiveProfile(this@PsaActivity, best.id)
+                    active = PsaOemCatalog.allSensors(this@PsaActivity)
+                    synchronized(latest) { latest.clear() }
+                    notes += "Карта по ответам: ${PsaOemCatalog.displayTitle(best)}"
+                } else if (deep.answered.isEmpty()) {
+                    notes += "Ни одна OEM-команда не ответила — ЭБУ не поддерживает Mode 21/22 " +
+                        "или адаптер не пропускает нестандартные сервисы"
+                }
+                WorkLog.append(notes.joinToString("\n"))
                 runOnUi {
-                    refreshHeader()
+                    rebindProfileSpinnerLabels()
+                    syncSpinnerToActive()
                     txtStatus.text = notes.joinToString("\n")
+                    render("Глубокий поиск")
                 }
             } catch (e: Exception) {
-                DebugLog.e("psaProbe", e)
-                runOnUi { txtStatus.text = "Probe: ${e.message}" }
+                DebugLog.e("psaDeepProbe", e)
+                runOnUi { txtStatus.text = "Глубокий поиск: ${e.message}" }
             }
         }
     }

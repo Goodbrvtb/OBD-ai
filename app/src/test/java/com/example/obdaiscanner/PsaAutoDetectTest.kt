@@ -132,6 +132,45 @@ class PsaAutoDetectTest {
     }
 
     @Test
+    fun blindPlan_startsWithCommonEngineCommands() {
+        // Слепой поиск (identity неизвестна): частые команды PSA идут первыми,
+        // иначе бюджет проб уходит на редкие команды других карт.
+        val profiles = PsaOemCatalog.profileList(app)
+        val plan = PsaOemCatalog.buildProbePlan(
+            profiles,
+            identity = PsaOemCatalog.EcuIdentity.EMPTY,
+            maxCommands = 16
+        )
+        assertThat(plan.take(6)).containsExactly(
+            "21C08001", "21C18001", "21C28001", "21C38001", "21C48001", "21C58001"
+        )
+    }
+
+    @Test
+    fun elmMultiframe_isFlattened() {
+        val manager = ObdManager(FakePsaTransport(emptyMap()))
+        val raw = "014\n0: 61 C0 80 01 12 34 56 78\n1: 9A BC DE F0\n"
+        assertThat(manager.stripElmFraming(raw)).isEqualTo(
+            "61 C0 80 01 12 34 56 78\n9A BC DE F0"
+        )
+        // Однокадровый ответ не трогаем
+        assertThat(manager.stripElmFraming("41 0C 1A F8")).isEqualTo("41 0C 1A F8")
+    }
+
+    @Test
+    fun deepProbe_reportsAnsweringCommand() {
+        val manager = ObdManager(FakePsaTransport(mapOf("21C08001" to oemFrame("61C0"))))
+        try {
+            manager.connect()
+            val deep = PsaOemCatalog.deepProbe(manager, timeoutMs = 200, budgetMs = 10_000)
+            assertThat(deep.answered.map { it.first }).contains("21C08001")
+            assertThat(deep.total).isAtLeast(100)
+        } finally {
+            manager.disconnect()
+        }
+    }
+
+    @Test
     fun repeatedDetect_usesIdentityCache() {
         val manager = ObdManager(FakePsaTransport(mapOf(
             "21FE" to "61FE4544433137",

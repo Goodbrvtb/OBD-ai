@@ -79,10 +79,20 @@ object PsaOemCatalog {
 
     /** Бюджет автоподбора: не больше одной сигнатурной команды на карту. */
     private const val PROBE_BUDGET = 12
+    /** Слепой поиск (identity неизвестна): шире бюджет + частые команды PSA первыми. */
+    private const val PROBE_BUDGET_BLIND = 16
     private const val PROBE_TIMEOUT_MS = 900L
     /** Ранний выход из пробы: карта уже уверенно опознана. */
     private const val EARLY_MATCH = 4
     private const val EARLY_COVERAGE = 0.25
+
+    /**
+     * Самые распространённые OEM-команды PSA (отвечают на большинстве бензиновых
+     * Sagem/J34P/MM6LP и части дизельных ЭБУ). Для слепого поиска — первыми.
+     */
+    private val COMMON_ENGINE_CMDS = listOf(
+        "21C08001", "21C18001", "21C28001", "21C38001", "21C48001", "21C58001"
+    )
 
     /** Выученные связки «метка ЭБУ → карта» в пределах сессии. */
     private val identityCache = HashMap<String, String>()
@@ -345,6 +355,15 @@ object PsaOemCatalog {
             DebugLog.w("PSA identify: 7DF молчит → повтор на ATSH7E0")
             obd.preparePsaOemBus("7E0")
             if (collect() > 0) busHeader = "7E0"
+        } else if (bestLabel.isEmpty() && identityNumberFrom(rawByCmd) == null &&
+            busHeader != "7E0" && rawByCmd.isNotEmpty()
+        ) {
+            // Кадры были, но метки и номера в них нет — возможно, ответил не тот адрес.
+            DebugLog.w("PSA identify: метки нет → повтор на ATSH7E0")
+            obd.preparePsaOemBus("7E0")
+            rawByCmd.clear()
+            bestRank = Int.MIN_VALUE
+            if (collect() > 0) busHeader = "7E0"
         }
         val identity = if (bestLabel.isEmpty()) {
             EcuIdentity.EMPTY.copy(
@@ -366,10 +385,20 @@ object PsaOemCatalog {
         lastIdentity = identity
         identityAtMs = if (identity.isKnown) System.currentTimeMillis() else 0L
         ObdSession.psaEcuIdentity = identity.label
-        DebugLog.i(
-            "PSA identify → ${identity.label} family=${identity.family} " +
-                "via ${identity.sourceCmd} mode22=${identity.preferMode22}"
-        )
+        if (identity.isKnown) {
+            DebugLog.i(
+                "PSA identify → ${identity.label} family=${identity.family} " +
+                    "via ${identity.sourceCmd} mode22=${identity.preferMode22} " +
+                    "id=${identity.identityHex ?: "—"} bus=$busHeader"
+            )
+        } else {
+            // Диагностика для «чужого» ЭБУ: что именно ответило на identify-команды.
+            val preview = rawByCmd.entries.joinToString("; ") { (c, r) ->
+                "$c→${r.take(28).ifBlank { "—" }}"
+            }.ifBlank { "нет кадров" }
+            DebugLog.w("PSA identify: метка не получена, bus=$busHeader, $preview")
+            WorkLog.append("PSA identity: не опознан, bus=$busHeader, $preview")
+        }
         return identity
     }
 
@@ -541,6 +570,14 @@ object PsaOemCatalog {
                 .thenBy { it.id }
         )
         val picked = LinkedHashSet<String>()
+        if (!identity.isKnown && identity.identityNumber == null) {
+            // Слепой поиск: сначала частые OEM-команды PSA — они отвечают на большинстве
+            // бензиновых ЭБУ (Sagem 2000, J34P, MM6LP) и на части дизельных. Редкие
+            // «различающие» команды идут следом.
+            COMMON_ENGINE_CMDS.filter { it in support }.forEach { cmd ->
+                if (picked.size < maxCommands) picked += cmd
+            }
+        }
         for (prof in ordered) {
             if (picked.size >= maxCommands) break
             val perProfile = HashMap<String, Int>()
@@ -560,12 +597,85 @@ object PsaOemCatalog {
         return picked.toList()
     }
 
+    /** Все уникальные команды каталога (для глубокого поиска «а что вообще отвечает»). */
+    fun allCommands(): List<String> {
+        val support = HashMap<String, Int>()
+        profiles.forEach { prof ->
+            prof.commands().forEach { cmd -> support[cmd] = (support[cmd] ?: 0) + 1 }
+        }
+        // Редкие команды первыми: они различают карты, частые — в конце.
+        return support.keys.sortedWith(compareBy({ support[it] ?: 0 }, { it }))
+    }
+
+    /** Результат глубокого поиска: что ответило и какая карта подошла. */
+    data class DeepProbeResult(
+        val total: Int,
+        val bus: String,
+        val answered: List<Pair<String, String>>,
+        val profile: OemProfile?
+    )
+
+    /**
+     * Глубокий поиск: перебирает ВСЕ команды каталога (а не только 12 сигнатурных)
+     * на 7DF, при полной тишине — на физическом 7E0. Возвращает всё, что ответило,
+     * и лучшую карту. Нужен для ЭБУ, которых нет в плане проб.
+     */
+    fun deepProbe(
+        obd: ObdManager,
+        timeoutMs: Long = 700,
+        budgetMs: Long = 60_000
+    ): DeepProbeResult {
+        val cmds = allCommands()
+        val frames = linkedMapOf<String, String>()
+        val answered = mutableListOf<Pair<String, String>>()
+        val deadline = System.currentTimeMillis() + budgetMs
+
+        fun sweep(): Int {
+            var hits = 0
+            for (cmd in cmds) {
+                if (System.currentTimeMillis() > deadline) break
+                val raw = try {
+                    obd.sendCommand(cmd, timeoutMs).replace(" ", "").uppercase()
+                } catch (_: Exception) {
+                    continue
+                }
+                if (!isPositiveFrame(raw, cmd)) continue
+                frames[cmd] = raw
+                answered += cmd to raw.take(40)
+                hits++
+                val best = chooseByProbes(frames, lastIdentity)
+                if (best != null && matchedCount(best, frames) >= EARLY_MATCH) return hits
+            }
+            return hits
+        }
+
+        obd.preparePsaOemBus(busHeader)
+        var hits = sweep()
+        if (hits == 0 && busHeader != "7E0") {
+            DebugLog.w("PSA deep: 7DF молчит → 7E0")
+            obd.preparePsaOemBus("7E0")
+            busHeader = "7E0"
+            hits = sweep()
+        }
+        val best = chooseByProbes(frames, lastIdentity)
+        DebugLog.i(
+            "PSA deep: ${answered.size}/${cmds.size} ответили, bus=$busHeader, " +
+                "карта=${best?.id ?: "—"}"
+        )
+        return DeepProbeResult(cmds.size, busHeader, answered, best)
+    }
+
     /** Проба сигнатурных команд; если broadcast 7DF молчит — повтор на физическом ECM. */
     private fun probeSignatureFrames(
         obd: ObdManager,
         identity: EcuIdentity
     ): Map<String, String> {
-        val plan = buildProbePlan(profiles, identity, PROBE_BUDGET)
+        val plan = buildProbePlan(
+            profiles,
+            identity,
+            if (identity.isKnown || identity.identityNumber != null) PROBE_BUDGET
+            else PROBE_BUDGET_BLIND
+        )
         DebugLog.i("PSA проба: ${plan.size} команд (${plan.joinToString(",")})")
         val frames = runProbePlan(obd, plan, identity)
         if (frames.isNotEmpty()) return frames

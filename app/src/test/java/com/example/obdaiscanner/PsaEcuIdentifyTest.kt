@@ -241,6 +241,13 @@ class PsaEcuIdentifyTest {
     }
 
     @Test
+    fun positiveFrame_rejectsStoppedAndQuestion() {
+        assertThat(PsaOemCatalog.isPositiveFrame("STOPPED")).isFalse()
+        assertThat(PsaOemCatalog.isPositiveFrame("?")).isFalse()
+        assertThat(PsaOemCatalog.isPositiveFrame("STOPPED", "21C08001")).isFalse()
+    }
+
+    @Test
     fun looksLikePsaVin_coversAllWmi() {
         PsaOemCatalog.PSA_WMI.forEach { wmi ->
             assertThat(PsaOemCatalog.looksLikePsaVin(wmi.lowercase() + "1234567890")).isTrue()

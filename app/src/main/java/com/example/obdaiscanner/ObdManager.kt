@@ -348,6 +348,9 @@ class ObdManager(var transport: ObdTransport) {
         return log.toString().trim()
     }
 
+    @Volatile
+    private var consecutiveFailures = 0
+
     /** После таймаута/ERROR — drain перед следующей командой (не перед каждым PID). */
     @Volatile
     private var drainBeforeNext = false
@@ -357,10 +360,39 @@ class ObdManager(var transport: ObdTransport) {
     private var recoverBeforeNext = false
 
     /** Разбудить клон после зависания (нет «>»). */
-    private fun recoverElmPrompt() {
-        try {
-            sendCommand("AT", timeoutMs = 600)
+    private fun recoverElmPrompt(): Boolean {
+        return try {
+            val r = sendCommand("AT", timeoutMs = 600)
+            r.contains("OK", ignoreCase = true)
         } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** Жёсткий вывод адаптера из клина: STOPPED/? подряд → ATD + ATWS и заново режим. */
+    private fun hardRecover() {
+        if (!transport.isConnected) return
+        DebugLog.w("ELM: похоже, завис (STOPPED/?) → ATD + ATWS")
+        try {
+            transport.write("ATD\r".toByteArray(Charsets.US_ASCII))
+            Thread.sleep(120)
+            drainRx(120)
+            transport.write("ATWS\r".toByteArray(Charsets.US_ASCII))
+            Thread.sleep(1200)
+            drainRx(200)
+        } catch (e: Exception) {
+            DebugLog.e("hardRecover", e)
+            return
+        }
+        try {
+            sendCommand("ATE0")
+            sendCommand("ATL0")
+            sendCommand("ATH0")
+            selectModule(currentModule)
+            activeProfile?.let { applyProfileHeaders(it) }
+            DebugLog.w("ELM: восстановлен, module=${currentModule.id}")
+        } catch (e: Exception) {
+            DebugLog.e("hardRecover restore", e)
         }
     }
 
@@ -442,11 +474,24 @@ class ObdManager(var transport: ObdTransport) {
             return "ERROR"
         }
         val cleaned = sanitizeResponse(raw, trimmed)
-        // Таймаут без «>» / ERROR → drain+recover перед следующей командой (не трогаем NO DATA с «>»)
-        val needsRecover = !gotPrompt || cleaned.equals("ERROR", ignoreCase = true)
+        // Таймаут без «>» / ERROR / клин адаптера (STOPPED, ?) → recover перед следующей командой
+        val wedged = cleaned.equals("ERROR", ignoreCase = true) ||
+            cleaned.equals("?", ignoreCase = false) ||
+            cleaned.contains("STOPPED", ignoreCase = true) ||
+            cleaned.isBlank()
+        val needsRecover = !gotPrompt || wedged
         if (needsRecover) {
             drainBeforeNext = true
-            if (!trimmed.equals("AT", ignoreCase = true)) recoverBeforeNext = true
+            if (!trimmed.equals("AT", ignoreCase = true)) {
+                consecutiveFailures++
+                recoverBeforeNext = true
+                if (consecutiveFailures >= 2) {
+                    consecutiveFailures = 0
+                    hardRecover()
+                }
+            }
+        } else {
+            consecutiveFailures = 0
         }
         DebugLog.rx(cleaned.ifBlank { "(empty raw=${raw.take(80)})" })
         DebugLog.d("cmd ${trimmed}: ${System.currentTimeMillis() - t0} ms")
@@ -459,7 +504,8 @@ class ObdManager(var transport: ObdTransport) {
             .replace("SEARCHING...", "", ignoreCase = true)
             .replace("BUS INIT: OK", "", ignoreCase = true)
             .replace("BUS INIT:ERROR", "", ignoreCase = true)
-            .replace("\r", "")
+        s = stripElmFraming(s)
+        s = s.replace("\r", "")
             .replace("\n", "")
             .replace("\t", "")
             .replace(" ", "")
@@ -469,6 +515,34 @@ class ObdManager(var transport: ObdTransport) {
             s = s.substring(cmd.length)
         }
         return s.trim()
+    }
+
+    /**
+     * Многокадровый ответ ELM (ATH0) выглядит так:
+     * ```
+     * 014
+     * 0: 61 C0 80 01 12 34 56 78
+     * 1: 9A BC ...
+     * ```
+     * Строка PCI («014») и префиксы «0:», «1:» — не данные: без них hex-строка
+     * смещается и срезы OEM-карт (hexStart/hexEnd) попадают не туда.
+     */
+    internal fun stripElmFraming(raw: String): String {
+        if (!raw.contains('\n')) return raw
+        val lines = raw.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.size < 2) return raw
+        val numbered = Regex("^([0-9A-Fa-f]):\\s*(.*)$")
+        val pci = Regex("^[0-9A-Fa-f]{1,3}$")
+        val out = ArrayList<String>(lines.size)
+        lines.forEachIndexed { idx, line ->
+            val m = numbered.matchEntire(line)
+            when {
+                m != null -> out += m.groupValues[2]
+                idx == 0 && pci.matches(line) -> Unit   // PCI первого кадра
+                else -> out += line
+            }
+        }
+        return out.joinToString("\n")
     }
 
     fun decodeDtc(twoBytes: Int): String = ObdParsers.decodeDtc(twoBytes)
