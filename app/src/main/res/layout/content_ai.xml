@@ -78,10 +78,20 @@
             android:textColor="#C5CAE9" android:textSize="12sp"
             android:text="Контекст ещё не собран. Отметьте источники и нажмите «Подготовить»."/>
 
-        <Button android:id="@+id/btnRunAi" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="16dp"
-            android:text="Запустить AI-анализ"
-            android:backgroundTint="#6A1B9A" android:textColor="#FFF"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="16dp">
+
+            <Button android:id="@+id/btnQuickAi" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Быстрый разбор"
+                android:backgroundTint="#00695C" android:textColor="#FFF"/>
+
+            <Button android:id="@+id/btnRunAi" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="2"
+                android:layout_marginStart="6dp"
+                android:text="Глубокий AI-анализ"
+                android:backgroundTint="#6A1B9A" android:textColor="#FFF"/>
+        </LinearLayout>
 
         <Button android:id="@+id/btnCancelAi" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="6dp"

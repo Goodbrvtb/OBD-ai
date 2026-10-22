@@ -40,6 +40,13 @@ class AiAnalyzer(context: Context) {
         }
     }
 
+    /**
+     * Быстрый разбор: только локальные правила, без сети и без модели.
+     * Занимает миллисекунды — годится для «посмотреть сразу».
+     */
+    fun analyzeQuick(pack: AiContextPrep.Pack): String =
+        "⚡ Быстрый разбор (правила OBD)\n\n" + analyzeLocal(pack)
+
     /** Короткая сводка правил — вкладывается в промпт LLM как гипотеза. */
     private fun localSummary(pack: AiContextPrep.Pack): String =
         try {

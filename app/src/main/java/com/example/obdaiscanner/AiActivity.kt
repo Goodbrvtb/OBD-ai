@@ -28,6 +28,7 @@ class AiActivity : BaseScreenActivity() {
     private lateinit var layoutError: View
     private lateinit var txtError: TextView
     private lateinit var btnRun: Button
+    private lateinit var btnQuick: Button
     private lateinit var btnCancel: Button
     private lateinit var chkDtcs: CheckBox
     private lateinit var chkSensors: CheckBox
@@ -45,6 +46,7 @@ class AiActivity : BaseScreenActivity() {
 
     private var suppressSpinner = false
     @Volatile private var analyzing = false
+    @Volatile private var quickBusy = false
     /** Номер текущего запуска; отмена увеличивает его, и результаты старых потоков игнорируются. */
     @Volatile private var runId = 0
     private var progressTicker: Runnable? = null
@@ -67,6 +69,7 @@ class AiActivity : BaseScreenActivity() {
         layoutError = findViewById(R.id.layoutAiError)
         txtError = findViewById(R.id.txtAiError)
         btnRun = findViewById(R.id.btnRunAi)
+        btnQuick = findViewById(R.id.btnQuickAi)
         btnCancel = findViewById(R.id.btnCancelAi)
         btnCancel.setOnClickListener { cancelAi() }
         chkDtcs = findViewById(R.id.chkAiDtcs)
@@ -104,6 +107,7 @@ class AiActivity : BaseScreenActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
         btnRun.setOnClickListener { runAi() }
+        btnQuick.setOnClickListener { runQuick() }
         findViewById<Button>(R.id.btnCopyAiError).setOnClickListener {
             val text = txtError.text?.toString().orEmpty()
             if (text.isBlank()) toast("Нечего копировать")
@@ -229,12 +233,72 @@ class AiActivity : BaseScreenActivity() {
 
     private fun setAnalyzingUi(active: Boolean) {
         analyzing = active
-        btnRun.isEnabled = !active && !preparing
+        btnRun.isEnabled = !active && !preparing && !quickBusy
+        btnQuick.isEnabled = !active && !preparing && !quickBusy
         spinProvider.isEnabled = !active && !preparing
         spinModel.isEnabled = !active && !preparing && selectedProvider().id != "local_only"
-        btnRun.text = if (active) "Анализ…" else "Запустить AI-анализ"
+        btnRun.text = if (active) "Анализ…" else "Глубокий AI-анализ"
         btnCancel.visibility = if (active) View.VISIBLE else View.GONE
-        setContextControlsEnabled(!active && !preparing)
+        setContextControlsEnabled(!active && !preparing && !quickBusy)
+    }
+
+    /**
+     * Быстрый разбор: только правила OBD (без сети и модели). Ответ появляется сразу —
+     * это «первый взгляд», глубокий анализ можно запустить следом.
+     */
+    private fun runQuick() {
+        if (analyzing || preparing || quickBusy) {
+            toast("Уже выполняется")
+            return
+        }
+        val opts = selectedContextOptions()
+        if (!opts.any()) {
+            toast("Отметьте хотя бы один источник контекста")
+            return
+        }
+        clearError()
+        val workLogSession = selectedWorkLogSession()
+        val tripSession = selectedTripSession()
+        quickBusy = true
+        btnQuick.isEnabled = false
+        btnRun.isEnabled = false
+        btnQuick.text = "Разбор…"
+        showProgress(-1, "Быстрый разбор: правила OBD · ${opts.label()}")
+
+        thread(name = "ai-quick") {
+            val started = SystemClock.elapsedRealtime()
+            try {
+                val pack = AiContextPrep.sliceForAnalysis(
+                    options = opts,
+                    prepared = ObdSession.aiPreparedContext,
+                    workLogSession = workLogSession,
+                    tripSession = tripSession
+                )
+                val report = ai.analyzeQuick(pack)
+                val ms = SystemClock.elapsedRealtime() - started
+                ObdSession.lastAiReport = report
+                WorkLog.append("AI быстрый разбор (правила) · ${opts.label()} · ${ms}мс")
+                runOnUiSafe {
+                    quickBusy = false
+                    btnQuick.text = "Быстрый разбор"
+                    btnQuick.isEnabled = true
+                    btnRun.isEnabled = true
+                    setContextControlsEnabled(true)
+                    txtResult.text = report
+                    finishProgressOk("Готово · правила OBD · ${ms}мс · ${opts.label()}")
+                }
+            } catch (t: Throwable) {
+                DebugLog.e("ai-quick", t as? Exception ?: Exception(t))
+                runOnUiSafe {
+                    quickBusy = false
+                    btnQuick.text = "Быстрый разбор"
+                    btnQuick.isEnabled = true
+                    btnRun.isEnabled = true
+                    setContextControlsEnabled(true)
+                    showError("Быстрый разбор не удался:\n${t.javaClass.simpleName}: ${t.message}")
+                }
+            }
+        }
     }
 
     private fun setContextControlsEnabled(enabled: Boolean) {
@@ -450,7 +514,7 @@ class AiActivity : BaseScreenActivity() {
     }
 
     private fun runAi() {
-        if (analyzing || preparing) {
+        if (analyzing || preparing || quickBusy) {
             toast("Уже выполняется")
             return
         }
@@ -508,7 +572,11 @@ class AiActivity : BaseScreenActivity() {
                         ObdSession.lastAiReport = local
                         ui {
                             txtResult.text = local
-                            finishProgressOk("Готово · только правила OBD · ${opts.label()}")
+                            finishProgressOk(
+                                "Готово · только правила OBD · ${opts.label()}\n" +
+                                    "Модель не выбрана: для глубокого анализа выберите провайдера " +
+                                    "в настройках AI или используйте «Быстрый разбор»."
+                            )
                         }
                     }
                     cfg.provider.id == "ondevice_llm" -> {
