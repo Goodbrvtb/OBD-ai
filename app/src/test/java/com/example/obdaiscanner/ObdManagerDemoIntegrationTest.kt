@@ -152,6 +152,57 @@ class ObdManagerDemoIntegrationTest {
         assertThat(commands.size).isAtLeast(100)
     }
 
+    @Test
+    fun discoverSupportedPids_readsVoltageAnsweredWithoutMaskBit() {
+        // Часть ЭБУ отвечает на 0142, не заявляя блок 0x40 в маске
+        val obd = ObdManager(
+            ScriptedTransport(
+                mapOf(
+                    "0100" to "4100983B8013",
+                    "0120" to "4120801A8000",
+                    "0142" to "414236B0"
+                )
+            )
+        )
+        obd.connect()
+        val commands = obd.discoverSupportedPids().map { it.command.uppercase() }
+        assertThat(commands).contains("0142")
+    }
+
+    @Test
+    fun discoverSupportedPids_unionsMasksOfSeveralEcus() {
+        // broadcast 7DF: два блока ответили на 0140, бит 0x42 есть только у второго
+        val obd = ObdManager(
+            ScriptedTransport(
+                mapOf(
+                    "0100" to "410000000001",
+                    "0120" to "412000000001",
+                    "0140" to "414000000000" + "414040000000"
+                )
+            )
+        )
+        obd.connect()
+        val commands = obd.discoverSupportedPids().map { it.command.uppercase() }
+        assertThat(commands).contains("0142")
+    }
+
+    @Test
+    fun scanFoundSensors_addsSensorsHiddenByBitmask() {
+        // Маска заявляет только 010C; 0143 блок отдаёт, но в маске не выставляет
+        val obd = ObdManager(
+            ScriptedTransport(
+                mapOf(
+                    "0100" to "410000100000",
+                    "010C" to "410C1F40",
+                    "0143" to "41438010"
+                )
+            )
+        )
+        obd.connect()
+        val found = obd.scanFoundSensors().map { it.def.command.uppercase() }
+        assertThat(found).containsAtLeast("010C", "0143")
+    }
+
     /** Транспорт с заданными ответами: всё, что не описано, отвечает NO DATA. */
     private class ScriptedTransport(private val answers: Map<String, String>) : ObdTransport {
         private val rx = ArrayDeque<Byte>()

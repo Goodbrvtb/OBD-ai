@@ -193,10 +193,10 @@ class SensorsActivity : BaseScreenActivity() {
         thread {
             try {
                 val found = obd.scanFoundSensors()
-                val catalog = ObdSession.supportedPids.ifEmpty { found.map { it.def } }
-                if (ObdSession.supportedPids.isEmpty()) {
-                    ObdSession.applySupportedPids(catalog)
-                }
+                // Перескан расширяет список: ЭБУ может отвечать на PID, которого нет в bitmask
+                val catalog = (ObdSession.supportedPids + found.map { it.def })
+                    .distinctBy { it.key() }
+                ObdSession.applySupportedPids(catalog)
                 synchronized(latest) {
                     found.forEach {
                         latest[it.def.name] = it.value

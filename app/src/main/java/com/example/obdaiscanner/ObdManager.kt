@@ -873,8 +873,13 @@ class ObdManager(var transport: ObdTransport) {
         if (proc.warning.isBlank()) "" else "\n\n⚠ ${proc.warning}"
 
     companion object {
-        /** Меньше этого числа найденных датчиков — bitmask считаем недостоверным и сканируем всё. */
-        private const val MIN_FOUND_BEFORE_FULL_RETRY = 3
+        /**
+         * Mode 01 PID, которые ЭБУ часто отдают, не выставляя бит в маске 0100–0180:
+         * 0142 — напряжение бортсети, 0146 — темп. воздуха, 015C — темп. масла,
+         * 015E — расход топлива. Проверяются адресно: единицы запросов вместо полного скана.
+         */
+        private val UNADVERTISED_PROBE_COMMANDS =
+            setOf("0142", "0146", "015C", "015E")
 
         val PIDS: LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>> =
             LinkedHashMap<String, Triple<String, String, (Int, Int) -> Double>>().apply {
@@ -1001,6 +1006,54 @@ class ObdManager(var transport: ObdTransport) {
     )
 
     /**
+     * Маска поддерживаемых PID: 0100 → 0120 → 0140 → 0160 → 0180.
+     * В broadcast-режиме (7DF) на запрос отвечают несколько ЭБУ, и ответы склеиваются
+     * в одну строку — поэтому берём объединение всех масок. Раньше читалась только
+     * первая, и если первым отвечал блок с урезанным набором (АКПП, ABS), параметры
+     * двигателя из списка «Все датчики» пропадали.
+     */
+    private fun readSupportedPidMask(): Set<Int> {
+        val supportedIds = mutableSetOf<Int>()
+
+        fun maskAt(hex: String, start: Int): List<Int>? {
+            if (start + 8 > hex.length) return null
+            return (0..3).mapNotNull { i ->
+                hex.substring(start + i * 2, start + i * 2 + 2).toIntOrNull(16)
+            }.takeIf { it.size == 4 }
+        }
+
+        var base = 0x00
+        while (base <= 0x80) {
+            val hex = sendCommand("01%02X".format(base)).replace(" ", "").uppercase()
+            val expect = "41%02X".format(base)
+            var idx = hex.indexOf(expect)
+            if (idx < 0) break
+            var moreBlocks = false
+            while (idx >= 0) {
+                val bits = maskAt(hex, idx + expect.length) ?: break
+                bits.forEachIndexed { byteIdx, value ->
+                    for (bit in 0..7) {
+                        if ((value and (0x80 shr bit)) != 0) {
+                            val pidNum = base + byteIdx * 8 + bit + 1
+                            if (pidNum <= 0xFF) supportedIds.add(pidNum)
+                        }
+                    }
+                }
+                // Бит продолжения — достаточно от одного блока: у остальных набор может быть уже.
+                if (bits[3] and 0x01 != 0) moreBlocks = true
+                idx = hex.indexOf(expect, idx + expect.length + 8)
+            }
+            if (!moreBlocks) break
+            base += 0x20
+        }
+        return supportedIds
+    }
+
+    /** Mode 01 PID, на которые часть ЭБУ отвечает, не выставляя бит в маске 0100–0180. */
+    private fun unadvertisedProbePids(): List<PidDef> =
+        effectivePids().filter { it.command.uppercase() in UNADVERTISED_PROBE_COMMANDS }
+
+    /**
      * Быстрое обнаружение: bitmask 01xx + каталог модуля/профиля.
      * Без per-PID probe — для All Sensors сразу после connect.
      */
@@ -1008,53 +1061,35 @@ class ObdManager(var transport: ObdTransport) {
         DebugLog.i("discoverSupportedPids module=${currentModule.id}")
         val candidates = linkedSetOf<PidDef>()
 
-        val supportedIds = mutableSetOf<Int>()
-        var base = 0x00
-        while (base <= 0x80) {
-            val cmd = "01%02X".format(base)
-            val hex = sendCommand(cmd).replace(" ", "").uppercase()
-            val expect = "41%02X".format(base)
-            val idx = hex.indexOf(expect)
-            if (idx < 0 || hex.contains("NODATA")) break
-            val start = idx + expect.length
-            if (start + 8 > hex.length) break
-            val b0 = hex.substring(start, start + 2).toIntOrNull(16) ?: break
-            val b1 = hex.substring(start + 2, start + 4).toIntOrNull(16) ?: break
-            val b2 = hex.substring(start + 4, start + 6).toIntOrNull(16) ?: break
-            val b3 = hex.substring(start + 6, start + 8).toIntOrNull(16) ?: break
-            val bits = listOf(b0, b1, b2, b3)
-            for (byteIdx in 0..3) {
-                for (bit in 0..7) {
-                    if ((bits[byteIdx] and (0x80 shr bit)) != 0) {
-                        val pidNum = base + byteIdx * 8 + bit + 1
-                        if (pidNum <= 0xFF) supportedIds.add(pidNum)
-                    }
-                }
-            }
-            val contBit = when (base) {
-                0x00 -> (b3 and 0x01) != 0
-                0x20 -> (b3 and 0x01) != 0
-                0x40 -> (b3 and 0x01) != 0
-                0x60 -> (b3 and 0x01) != 0
-                else -> false
-            }
-            if (!contBit) break
-            base += 0x20
-        }
-
+        val supportedIds = readSupportedPidMask()
         if (supportedIds.isNotEmpty()) {
             DebugLog.i("Support bitmask PIDs: ${supportedIds.size} шт.")
         }
         // Bitmask нет (ЭБУ не отвечает на 01 00) — фильтровать Mode 01 нечем, пробуем всё.
         val hasBitmask = supportedIds.isNotEmpty()
 
+        // Часть ЭБУ отдаёт параметр, не заявляя его в маске (классика — 0142 «напряжение
+        // бортсети»). Без адресной проверки такие датчики не попадали в список вовсе.
+        val answeredWithoutMask = if (!hasBitmask) emptySet() else
+            unadvertisedProbePids()
+                .filter { def ->
+                    def.command.substring(2).toIntOrNull(16) !in supportedIds &&
+                        readPid(def, timeoutMs = 800) != null
+                }
+                .mapNotNull { def ->
+                    DebugLog.i("bitmask: ${def.command} не заявлен, но отвечает — добавлен")
+                    def.command.substring(2).toIntOrNull(16)
+                }
+                .toSet()
+
         effectivePids().forEach { def ->
-            // Mode 01: единственный достоверный признак поддержки — bitmask 01 00/20/40/60/80.
+            // Mode 01: основной признак поддержки — bitmask 01 00/20/40/60/80.
             // Каталог теперь покрывает весь SAE J1979, поэтому без фильтра скан долго
             // ждал бы таймаут по каждому неотвечающему PID.
             if (def.decode == PidDef.Decode.MODE01 && def.command.length == 4) {
                 val id = def.command.substring(2).toIntOrNull(16)
-                if (hasBitmask && id != null && id !in supportedIds) {
+                val supported = id != null && (id in supportedIds || id in answeredWithoutMask)
+                if (hasBitmask && !supported) {
                     DebugLog.d("discover skip ${def.command} (нет в bitmask)")
                     return@forEach
                 }
@@ -1081,30 +1116,33 @@ class ObdManager(var transport: ObdTransport) {
 
     /**
      * Полный скан: discover + probe каждого PID.
-     * Возвращает только датчики, которые реально ответили.
+     * Возвращает только датчики, которые реально ответили. Всё, что bitmask скрыл
+     * (ЭБУ отвечает, но бит не выставлен, или клон врёт в маске), тоже проверяется —
+     * это явный перескан, поэтому время на неотвечающие PID здесь допустимо.
      */
     fun scanFoundSensors(): List<SensorReading> {
         DebugLog.i("scanFoundSensors module=${currentModule.id}")
         val candidates = discoverSupportedPids()
-        var found = probeAll(candidates)
-        // Дешёвые клоны иногда врут в bitmask: если по нему почти ничего не ответило,
-        // пробуем весь каталог — иначе покажем пустой список датчиков.
-        if (found.size < MIN_FOUND_BEFORE_FULL_RETRY) {
-            val full = effectivePids().filter {
-                it.decode != PidDef.Decode.MODE22 || profileCanFilter
-            }
-            val retry = probeAll(full)
-            DebugLog.w("bitmask дал ${found.size}, полный каталог — ${retry.size}")
-            if (retry.size > found.size) found = retry
+        val found = probeAll(candidates)
+        // Отвечающие, но не заявленные в маске датчики: без этого шага они не попадали
+        // в список никогда — «Перескан» брал каталогом только bitmask.
+        val probed = candidates.mapTo(HashSet()) { it.key() }
+        val rest = effectivePids().filter {
+            it.key() !in probed && (it.decode != PidDef.Decode.MODE22 || profileCanFilter)
         }
-        DebugLog.i("scanFoundSensors: ${found.size} из ${candidates.size}")
+        val extra = if (rest.isEmpty()) emptyList() else probeAll(rest, timeoutMs = 600)
+        if (extra.isNotEmpty()) {
+            DebugLog.w("вне bitmask ответили ${extra.size} датчиков — добавлены в список")
+            found += extra
+        }
+        DebugLog.i("scanFoundSensors: ${found.size} из ${probed.size + rest.size}")
         return found
     }
 
-    private fun probeAll(defs: List<PidDef>): MutableList<SensorReading> {
+    private fun probeAll(defs: List<PidDef>, timeoutMs: Long = 1200): MutableList<SensorReading> {
         val found = mutableListOf<SensorReading>()
         defs.forEach { def ->
-            val v = readPid(def)
+            val v = readPid(def, timeoutMs)
             if (v != null) {
                 found += SensorReading(def, v)
                 DebugLog.d("FOUND ${def.command} ${def.name}=$v ${def.unit}")
