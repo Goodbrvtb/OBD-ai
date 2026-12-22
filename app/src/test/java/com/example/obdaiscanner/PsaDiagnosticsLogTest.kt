@@ -45,7 +45,7 @@ class PsaDiagnosticsLogTest {
             manager.applyPsaChannel(PsaChannels.CAN_INJECTION)
             val log = DebugLog.snapshot()
 
-            assertThat(log).contains("PSA канал: CAN 6A8/665 INJECTION")
+            assertThat(log).contains("PSA канал настроен (AT OK): CAN 6A8/665 INJECTION")
             assertThat(log).contains("ATSH6A8=OK")
             assertThat(log).contains("ATCRA665=OK")
             assertThat(log).contains("ATFCSH6A8=OK")
@@ -87,7 +87,8 @@ class PsaDiagnosticsLogTest {
             val log = DebugLog.snapshot()
 
             assertThat(identity.isKnown).isFalse()
-            assertThat(log).contains("PSA identify: порядок [")
+            assertThat(log).contains("PSA identify: ЭБУ=")
+            assertThat(log).contains("порядок [CAN 6A8/665 INJECTION")
             assertThat(log).contains("PSA identify [CAN 6A8/665 INJECTION]")
             assertThat(log).contains("21FE=")
             assertThat(log).contains("ни один канал не ответил")

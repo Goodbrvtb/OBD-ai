@@ -509,7 +509,7 @@ object PsaOemCatalog {
         } else if (positive == 0 && refusals > 0) {
             DebugLog.w(
                 "PSA identify [${channel.label}]: ЭБУ ответил отказом ($refusals) — " +
-                    "адрес верный, канал подтверждён"
+                    "адрес верный, канал подтверждён; нужен вход в сессию (10C0/10A4/1003) или другой сервис"
             )
         } else {
             DebugLog.i(
