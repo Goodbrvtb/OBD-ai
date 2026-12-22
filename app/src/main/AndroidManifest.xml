@@ -38,10 +38,12 @@
         </activity>
 
         <activity android:name=".ConnectActivity" android:exported="false"/>
+        <activity android:name=".UniversalActivity" android:exported="false"/>
         <activity android:name=".SensorsActivity" android:exported="false"/>
         <activity android:name=".ChartActivity" android:exported="false"/>
         <activity android:name=".DtcActivity" android:exported="false"/>
         <activity android:name=".ServiceActivity" android:exported="false"/>
+        <activity android:name=".PsaConnectActivity" android:exported="false"/>
         <activity android:name=".PsaActivity" android:exported="false"/>
         <activity android:name=".AiActivity" android:exported="false"/>
         <activity android:name=".SettingsActivity" android:exported="false"/>

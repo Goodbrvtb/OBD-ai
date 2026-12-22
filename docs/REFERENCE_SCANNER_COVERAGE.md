@@ -332,3 +332,31 @@ PSA-каталог. Вскрыто и проверено:
 Итог: **64 карты, 2323 PID, 9369 identity → карта**, 1955 кодов DTC с описаниями.
 Генератор: [tools/gen_psa_oem_full.py](../tools/gen_psa_oem_full.py) (требует pycryptodome и распакованный APK).
 
+### 8.1 Транспорт PSA OEM: каналы (расшифровано из `a.java` / `c.java`)
+
+OEM-сервисы PSA (Mode 21/22) **не отвечают** на стандартные OBD-адреса `7DF`/`7E0`:
+у PSA свой набор 11-битных CAN ID, и ответ приходит **не с `ID+8`**. Поэтому FAP задаёт
+flow control вручную, иначе ELM327 не собирает многосегментные ответы (NODATA).
+
+CAN (`ATSP6`), таблица `e.b[]`:
+
+| idx | ЭБУ | ATSH | ATCRA | ATFCSH |
+|---|---|---|---|---|
+| 0 | INJECTION | `6A8` | `665` | `6A8` |
+| 1 | CLIM | `765` | `66D` | `765` |
+| 2 | MF DISPLAY | `76D` | `688` | `76D` |
+| 3 | ABS | `6AD` | `68D` | `6AD` |
+| 4 | STEER | `6B5` | `695` | `6B5` |
+| 5 | ADDITIVE | `6C1` | `601` | `6C1` |
+| 6 | INSTRMENT PANEL | `75F` | `65F` | `75F` |
+| 7 | RADIO | `760` | `660` | `760` |
+| 8 | GEARBOX | `6A9` | `689` | `6A9` |
+
+Порядок инициализации (как в FAP): `ATL0 → ATH0 → ATS0 → ATAL → ATSP6 → ATSH… → ATCRA… →
+ATFCSH… → ATFCSD300000 → ATFCSM1`. K-line: `ATSP5` (+`ATFI`) или `ATSP4`, заголовок `ATSH8110F1`.
+Служебное: tester present `3E00` (CAN) / `3E` (KWP) раз в ~3 с, сессии `10A4` / `10C0` / `1003`,
+идентификация `21FE` / `2180` / `22F080` / `22F0FE`, чтение данных — `21xx8001`.
+
+Реализация: [PsaChannels.kt](../app/src/main/java/com/example/obdaiscanner/PsaChannels.kt)
+(таблица и порядок перебора), `ObdManager.applyPsaChannel` (настройка адаптера + keepalive).
+

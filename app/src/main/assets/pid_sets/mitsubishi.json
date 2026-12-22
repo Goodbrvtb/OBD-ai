@@ -1,0 +1,1625 @@
+{
+ "id": "mitsubishi",
+ "title": "Mitsubishi",
+ "description": "GDI (MUT, режим A0), L200, Outlander, Pajero V93W. Для GDI протокол нестандартный — S0 с A0xx.",
+ "initString": "ATSP5\\nATSH8111F1",
+ "pids": [
+  {
+   "command": "A0BB",
+   "header": "",
+   "name": "TPS Main",
+   "unit": "mV",
+   "expr": "A*19.5/1000"
+  },
+  {
+   "command": "A027",
+   "header": "",
+   "name": "Детонация",
+   "unit": "%",
+   "expr": "100*A/255"
+  },
+  {
+   "command": "A029",
+   "header": "",
+   "name": "Время впрыска форсунок",
+   "unit": "мс",
+   "expr": "A*0.256"
+  },
+  {
+   "command": "A01A",
+   "header": "",
+   "name": "Расход воздуха MAF",
+   "unit": "Hz",
+   "expr": "A*6.25"
+  },
+  {
+   "command": "A087",
+   "header": "",
+   "name": "ТНВД",
+   "unit": "МПа",
+   "expr": "A*0.03125"
+  },
+  {
+   "command": "A00D",
+   "header": "",
+   "name": "Топливная коррекция",
+   "unit": "%",
+   "expr": "(A*0.1961)-25"
+  },
+  {
+   "command": "A00C",
+   "header": "",
+   "name": "Топливная коррекция хх",
+   "unit": "%",
+   "expr": "(A*0.1961)-25"
+  },
+  {
+   "command": "A032",
+   "header": "",
+   "name": "Смесь",
+   "unit": "%",
+   "expr": "14.7*128/A"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "L200 4D56 Напряжение электропитания",
+   "unit": "V",
+   "expr": "A*18.68/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "L200 4D56 Обороты двигателя",
+   "unit": "об/мин",
+   "expr": "C*25"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "L200 4D56 Целевое значение числа оборотов ХХ",
+   "unit": "об/мин",
+   "expr": "D*1593.75/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "L200 4D56 Скорость автомобиля",
+   "unit": "km/h",
+   "expr": "B"
+  },
+  {
+   "command": "2102",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик барометрического давления",
+   "unit": "kPa",
+   "expr": "E*125.79/255+0.29"
+  },
+  {
+   "command": "2102",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик давления наддува (Bar)",
+   "unit": "Bar",
+   "expr": "C*3.3997/255-1"
+  },
+  {
+   "command": "2102",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик давления наддува (кПа)",
+   "unit": "kPa",
+   "expr": "C*339.97/255"
+  },
+  {
+   "command": "2102",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик температуры впускного воздуха",
+   "unit": "град С",
+   "expr": "D-40"
+  },
+  {
+   "command": "2102",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик температуры воздуха",
+   "unit": "град С",
+   "expr": "A-40"
+  },
+  {
+   "command": "2102",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик температуры охл. жидкости",
+   "unit": "C",
+   "expr": "B-40"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик температуры масла АТ",
+   "unit": "град С",
+   "expr": "A-40"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "L200 4D56 Расситанное значение одометра через ECU",
+   "unit": "km",
+   "expr": "B*65536+C*256+D"
+  },
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик массового расхода воздуха",
+   "unit": "мг",
+   "expr": "E*10"
+  },
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик положения дроссельной заслонки",
+   "unit": "V",
+   "expr": "A/51"
+  },
+  {
+   "command": "2108",
+   "header": "7E0",
+   "name": "L200 4D56 главная",
+   "unit": "%",
+   "expr": "A*99.6/255"
+  },
+  {
+   "command": "2108",
+   "header": "7E0",
+   "name": "L200 4D56 вторичная",
+   "unit": "%",
+   "expr": "B*99.6/255"
+  },
+  {
+   "command": "2109",
+   "header": "7E0",
+   "name": "L200 4D56 Закрытое положение обучения APS (main)",
+   "unit": "V",
+   "expr": "(A*256+B)*19.45/25493.505-2.5"
+  },
+  {
+   "command": "2142",
+   "header": "7E0",
+   "name": "L200 4D56 Количество малого впрыска",
+   "unit": "cyli",
+   "expr": "E+1"
+  },
+  {
+   "command": "2143",
+   "header": "7E0",
+   "name": "L200 4D56 Объем впрыска топлива, контр. 1",
+   "unit": "мм^3/такт",
+   "expr": "A/10"
+  },
+  {
+   "command": "2143",
+   "header": "7E0",
+   "name": "L200 4D56 Объем впрыска топлива, контр. 2",
+   "unit": "мм^3/такт",
+   "expr": "B/10"
+  },
+  {
+   "command": "2143",
+   "header": "7E0",
+   "name": "L200 4D56 Объем впрыска топлива, контр. 3",
+   "unit": "мм^3/такт",
+   "expr": "C/10"
+  },
+  {
+   "command": "2146",
+   "header": "7E0",
+   "name": "L200 4D56 Датчик температуры батареи",
+   "unit": "град С",
+   "expr": "C-40"
+  },
+  {
+   "command": "2147",
+   "header": "7E0",
+   "name": "L200 4D56 Положение клапана EGR",
+   "unit": "%",
+   "expr": "B*99.61/255"
+  },
+  {
+   "command": "214A",
+   "header": "7E0",
+   "name": "L200 4D56 Общее количество топлива",
+   "unit": "мм^3/такт",
+   "expr": "A/2"
+  },
+  {
+   "command": "214A",
+   "header": "7E0",
+   "name": "L200 4D56 Начальное количество топлива",
+   "unit": "мм^3/такт",
+   "expr": "B/2"
+  },
+  {
+   "command": "214A",
+   "header": "7E0",
+   "name": "L200 4D56 Предел дымности количества топлива",
+   "unit": "мм^3/такт",
+   "expr": "C/2"
+  },
+  {
+   "command": "214A",
+   "header": "7E0",
+   "name": "L200 4D56 Количество топлива перед",
+   "unit": "мм^3/такт",
+   "expr": "D/10"
+  },
+  {
+   "command": "214B",
+   "header": "7E0",
+   "name": "L200 4D56 Интервал впрыска топлива",
+   "unit": "мсек",
+   "expr": "B/10"
+  },
+  {
+   "command": "214B",
+   "header": "7E0",
+   "name": "L200 4D56 Главное время впрыска",
+   "unit": "degree CA",
+   "expr": "A-128"
+  },
+  {
+   "command": "214C",
+   "header": "7E0",
+   "name": "L200 4D56 Целевое давление в топливной рампе",
+   "unit": "MPa",
+   "expr": "A"
+  },
+  {
+   "command": "214C",
+   "header": "7E0",
+   "name": "L200 4D56 Давление в топливной рампе",
+   "unit": "MPa",
+   "expr": "B"
+  },
+  {
+   "command": "214C",
+   "header": "7E0",
+   "name": "L200 4D56 Количество обученний насоса высокого давления",
+   "unit": "Counts",
+   "expr": "E"
+  },
+  {
+   "command": "214C",
+   "header": "7E0",
+   "name": "L200 4D56 Обученное значение насоса высокого давления",
+   "unit": "ма",
+   "expr": "D*10-1280"
+  },
+  {
+   "command": "214C",
+   "header": "7E0",
+   "name": "L200 4D56 Целевое значение насоса высокого давления",
+   "unit": "ма",
+   "expr": "C*25"
+  },
+  {
+   "command": "214E",
+   "header": "7E0",
+   "name": "L200 4D56 Соленоид дроссельной заслонки",
+   "unit": "off/on",
+   "expr": "{C:3}"
+  },
+  {
+   "command": "214E",
+   "header": "7E0",
+   "name": "L200 4D56 Реле управления двигателем",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Датчик температуры масла АКПП",
+   "unit": "град C",
+   "expr": "F-40"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Выходное напряжение реле контроля АКПП",
+   "unit": "вольт",
+   "expr": "G*33.15/255"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Сигнал скорости автомобиля",
+   "unit": "км/час",
+   "expr": "H*714/255"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Количество сцепления демпфера буксования",
+   "unit": "об/мин",
+   "expr": "I-51"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A АКПП Паркинг-Нейтраль",
+   "unit": "off/on",
+   "expr": "{J:0}"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A АКПП Задний ход",
+   "unit": "off/on",
+   "expr": "{J:1}"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A АКПП Первая передача",
+   "unit": "off/on",
+   "expr": "{J:2}"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A АКПП Вторая передача",
+   "unit": "off/on",
+   "expr": "{J:3}"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A АКПП Третья передача",
+   "unit": "off/on",
+   "expr": "{J:4}"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A АКПП Четвертая передача",
+   "unit": "off/on",
+   "expr": "{J:5}"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A АКПП Пятая передача",
+   "unit": "off/on",
+   "expr": "{J:7}"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Реж.раб.солен.клап.зам.изм.напр.",
+   "unit": "%",
+   "expr": "100-(A*100/255)"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Реж.раб.солен.клап.пониж.передачи",
+   "unit": "%",
+   "expr": "100-(B*100/255)"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Реж.раб.второго эл-магн.клапана",
+   "unit": "%",
+   "expr": "100-(C*100/255)"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Скважность эл-магн. клап. повыш. передачи",
+   "unit": "%",
+   "expr": "100-(D*100/255)"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Реж.раб.солен.клапана уменьш.",
+   "unit": "%",
+   "expr": "100-(E*100/255)"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Скважность эл-магн.клапана DCC",
+   "unit": "%",
+   "expr": "100-(F*100/255)"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Реле компрессора кондиционера",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Выключатель ингибитора P",
+   "unit": "off/on",
+   "expr": "{C:0}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Выключатель ингибитора R",
+   "unit": "off/on",
+   "expr": "{C:1}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Выключатель ингибитора N",
+   "unit": "off/on",
+   "expr": "{C:2}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Выключатель ингибитора D",
+   "unit": "off/on",
+   "expr": "{C:3}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Выключатель ингибитора 2",
+   "unit": "off/on",
+   "expr": "{C:6}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "L200/NMPS AT_V5A5A Выключатель ингибитора L",
+   "unit": "off/on",
+   "expr": "{C:7}"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT temp count",
+   "unit": "count",
+   "expr": "N"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT temp 1",
+   "unit": "°C",
+   "expr": "(0.000000002344*(N^5))+(-0.000001387*(N^4))+(0.0003193*(N^3))+(-0.03501*(N^2))+(2.302*N)+(-36.6)"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT temp 2",
+   "unit": "grade C",
+   "expr": "(0.0000286*N*N*N)+(-0.00951*N*N)+(1.46*N)+(-30.1)"
+  },
+  {
+   "command": "2110",
+   "header": "7E1",
+   "name": "CVT oil degradation",
+   "unit": "degr",
+   "expr": "AC*256+AD"
+  },
+  {
+   "command": "2110",
+   "header": "7E1",
+   "name": "CVT oil degradation test",
+   "unit": "degr",
+   "expr": "AB*65536+AC*256+AD"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT Primary Speed",
+   "unit": "rpm",
+   "expr": "A*32"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT Primary Speed",
+   "unit": "rpm",
+   "expr": "(A-2)*32"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT Secondary Speed",
+   "unit": "rpm",
+   "expr": "(B-2)*64"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT Secondary Speed",
+   "unit": "rpm",
+   "expr": "B*64"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT Real Speed Ratio",
+   "unit": "int",
+   "expr": "E/100"
+  },
+  {
+   "command": "2105",
+   "header": "",
+   "name": "CVT LU solenoid monitor A",
+   "unit": "A",
+   "expr": "G*0.256+H*0.001"
+  },
+  {
+   "command": "2105",
+   "header": "",
+   "name": "CVT LU solenoid output A",
+   "unit": "A",
+   "expr": "A*0.256+B*0.001"
+  },
+  {
+   "command": "2105",
+   "header": "7E1",
+   "name": "CVT LU solenoid monitor mA",
+   "unit": "mA",
+   "expr": "G*256+H"
+  },
+  {
+   "command": "2105",
+   "header": "7E1",
+   "name": "CVT LU solenoid output mA",
+   "unit": "mA",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2106",
+   "header": "7E1",
+   "name": "CVT Selector Petals",
+   "unit": "off/on",
+   "expr": "{B:3}"
+  },
+  {
+   "command": "2106",
+   "header": "7E1",
+   "name": "CVT Selector Ds",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2106",
+   "header": "7E1",
+   "name": "CVT Gear Number",
+   "unit": "int",
+   "expr": "C+1"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT Selector P",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT Selector R",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT Selector N",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT Selector D",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT Selector L",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT Breake",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT Accelerator",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT ABS actuator signal",
+   "unit": "off/on",
+   "expr": "{C:0}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT TCL actuator signal",
+   "unit": "off/on",
+   "expr": "{C:4}"
+  },
+  {
+   "command": "2107",
+   "header": "7E1",
+   "name": "CVT ASC actuator signal",
+   "unit": "off/on",
+   "expr": "{C:6}"
+  },
+  {
+   "command": "211E",
+   "header": "7E0",
+   "name": "MPI Rele toplivnogo nasosa",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "MPI Off cond",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2101",
+   "header": "784",
+   "name": "ABS FL wheel speed sensor",
+   "unit": "km/h",
+   "expr": "A*2.56+B*0.01"
+  },
+  {
+   "command": "2101",
+   "header": "784",
+   "name": "ABS FR wheel speed sensor",
+   "unit": "km/h",
+   "expr": "C*2.56+D*0.01"
+  },
+  {
+   "command": "2101",
+   "header": "784",
+   "name": "ABS RL wheel speed sensor",
+   "unit": "km/h",
+   "expr": "E*2.56+F*0.01"
+  },
+  {
+   "command": "2101",
+   "header": "784",
+   "name": "ABS RR wheel speed sensor",
+   "unit": "km/h",
+   "expr": "G*2.56+H*0.01"
+  },
+  {
+   "command": "2116",
+   "header": "7B6",
+   "name": "AWC SAS(adjusted value)",
+   "unit": "grad",
+   "expr": "B*30.6/255-15.24"
+  },
+  {
+   "command": "2116",
+   "header": "7B6",
+   "name": "AWC SAS",
+   "unit": "grad",
+   "expr": "(B-128)/8"
+  },
+  {
+   "command": "2101",
+   "header": "7B6",
+   "name": "AWC Center coupling current",
+   "unit": "A",
+   "expr": "F*3.06/255"
+  },
+  {
+   "command": "2101",
+   "header": "7B6",
+   "name": "AWC Center coupling current",
+   "unit": "A",
+   "expr": "(F*3.0)/255"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC Ignition Off time",
+   "unit": "min",
+   "expr": "J"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC Ignition Status",
+   "unit": "int",
+   "expr": "C"
+  },
+  {
+   "command": "2101",
+   "header": "7B6",
+   "name": "AWC Mode",
+   "unit": "int",
+   "expr": "A"
+  },
+  {
+   "command": "2101",
+   "header": "7B6",
+   "name": "AWC 4WD Mode ECO",
+   "unit": "off/on",
+   "expr": "{A:1}-{A:0}"
+  },
+  {
+   "command": "2101",
+   "header": "7B6",
+   "name": "AWC 4WD Mode AUTO",
+   "unit": "off/on",
+   "expr": "{A:1}*{A:0}"
+  },
+  {
+   "command": "2101",
+   "header": "7B6",
+   "name": "AWC 4WD Mode LOCK",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2104",
+   "header": "7B6",
+   "name": "AWC Steering Angle",
+   "unit": "grad",
+   "expr": "((A*256+B)-4096)/2"
+  },
+  {
+   "command": "2104",
+   "header": "7B6",
+   "name": "AWC Steering Speed",
+   "unit": "grad/s",
+   "expr": "((C*256+D)-4096)/2"
+  },
+  {
+   "command": "2105",
+   "header": "7B6",
+   "name": "AWC Accelerator Position",
+   "unit": "%",
+   "expr": "(A*100)/256"
+  },
+  {
+   "command": "2105",
+   "header": "7B6",
+   "name": "AWC Engine RPM",
+   "unit": "rpm",
+   "expr": "(B*256)+C"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC FL Rotation",
+   "unit": "rpm",
+   "expr": "(A*256+B)/2"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC FR Rotation",
+   "unit": "rpm",
+   "expr": "(C*256+D)/2"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC RL Rotation",
+   "unit": "rpm",
+   "expr": "(E*256+F)/2"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC RR Rotation",
+   "unit": "rpm",
+   "expr": "(G*256+H)/2"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC FL Speed",
+   "unit": "km/h",
+   "expr": "(I*256+J)/100"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC FR Speed",
+   "unit": "km/h",
+   "expr": "(K*256+L)/100"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC RL Speed",
+   "unit": "km/h",
+   "expr": "(M*256+N)/100"
+  },
+  {
+   "command": "2107",
+   "header": "7B6",
+   "name": "AWC RR Speed",
+   "unit": "km/h",
+   "expr": "(O*256+P)/100"
+  },
+  {
+   "command": "210A",
+   "header": "7B6",
+   "name": "AWC Yaw Rate",
+   "unit": "grad/s",
+   "expr": "((A*256+B)-32768)/100"
+  },
+  {
+   "command": "210A",
+   "header": "7B6",
+   "name": "AWC Lateral G",
+   "unit": "m/s^2",
+   "expr": "(C-128)/10"
+  },
+  {
+   "command": "210A",
+   "header": "7B6",
+   "name": "AWC Longitudinal G",
+   "unit": "m/s^2",
+   "expr": "(D-128)/10"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC Brake Status",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC Parking Brake",
+   "unit": "off/on",
+   "expr": "{B:0}"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC ACC Voltage",
+   "unit": "V",
+   "expr": "D/10"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC IOD Fuse",
+   "unit": "on/off",
+   "expr": "{E:0}"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC Odometr",
+   "unit": "km",
+   "expr": "((F*65536)+(G*256)+H)/10"
+  },
+  {
+   "command": "210D",
+   "header": "7B6",
+   "name": "AWC Air Temperature",
+   "unit": "grad",
+   "expr": "(I/2)-40"
+  },
+  {
+   "command": "2113",
+   "header": "7B6",
+   "name": "AWC IG1",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2113",
+   "header": "7B6",
+   "name": "AWC ECU Voltage",
+   "unit": "V",
+   "expr": "(B*256+C)/64"
+  },
+  {
+   "command": "2113",
+   "header": "7B6",
+   "name": "AWC Ext Voltage",
+   "unit": "V",
+   "expr": "(D*256+E)/64"
+  },
+  {
+   "command": "2130",
+   "header": "7B6",
+   "name": "AWC Milage",
+   "unit": "km",
+   "expr": "((C*65536)+(D*256)+E)/10"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Pajero 6G72 Датчик угла пов.коленчатого вала",
+   "unit": "об/мин",
+   "expr": "C*7968.73/255+B*31.13/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Pajero 6G72 Заданное значение оборотов хх",
+   "unit": "об/мин",
+   "expr": "E*1992.19/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Pajero 6G72 Скорость автомобиля",
+   "unit": "km/h",
+   "expr": "B*2"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "Pajero 6G72 Датчик абс. давления во впус. коллект",
+   "unit": "kPa",
+   "expr": "A*126.16/255+B*0.49/255"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "Pajero 6G72 Нагрузка двигателя",
+   "unit": "%",
+   "expr": "E*159.38/255"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "Pajero 6G72 AFS",
+   "unit": "volt",
+   "expr": "C*4.98048/255"
+  },
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "Pajero 6G72 APS(main)",
+   "unit": "volt",
+   "expr": "D*4.98048/255"
+  },
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "Pajero 6G72 APS(sub)",
+   "unit": "volt",
+   "expr": "E*4.98048/255"
+  },
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "Pajero 6G72 Датчик положения дрос.заслонки (главный)",
+   "unit": "volt",
+   "expr": "A*4.98048/255"
+  },
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "Pajero 6G72 Программируемое значение(глав)TPS",
+   "unit": "volt",
+   "expr": "C*4.98048/255"
+  },
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "Pajero 6G72 Датчик положения дрос.заслонки (вторич)APS",
+   "unit": "volt",
+   "expr": "B*4.98048/255"
+  },
+  {
+   "command": "2105",
+   "header": "7E0",
+   "name": "Pajero 6G72 Угол опережения зажигания",
+   "unit": "grad",
+   "expr": "A-20"
+  },
+  {
+   "command": "2105",
+   "header": "7E0",
+   "name": "Pajero 6G72 Длительность открытия форсунки",
+   "unit": "ms",
+   "expr": "B*65.28/255"
+  },
+  {
+   "command": "2105",
+   "header": "7E0",
+   "name": "Pajero 6G72 Программируемое значение ISC(кондиционер OFF)",
+   "unit": "шаг",
+   "expr": "D-128"
+  },
+  {
+   "command": "2105",
+   "header": "7E0",
+   "name": "Pajero 6G72 Программируемое значение ISC(кондиционер ON)",
+   "unit": "шаг",
+   "expr": "E-128"
+  },
+  {
+   "command": "2107",
+   "header": "7E0",
+   "name": "Pajero 6G72 Долгосрочная коррекция подачи топлива 1",
+   "unit": "%",
+   "expr": "C*99.45/255-49.92"
+  },
+  {
+   "command": "2107",
+   "header": "7E0",
+   "name": "Pajero 6G72 Долгосрочная коррекция подачи топлива 2",
+   "unit": "%",
+   "expr": "E*99.45/255-49.92"
+  },
+  {
+   "command": "2107",
+   "header": "7E0",
+   "name": "Pajero 6G72 Кратковременный топливный баланс 1",
+   "unit": "%",
+   "expr": "B*99.45/255-49.92"
+  },
+  {
+   "command": "2107",
+   "header": "7E0",
+   "name": "Pajero 6G72 Кратковременный топливный баланс 2",
+   "unit": "%",
+   "expr": "D*99.45/255-49.92"
+  },
+  {
+   "command": "2108",
+   "header": "7E0",
+   "name": "Pajero 6G72 Угол замедления детонации",
+   "unit": "gradCA",
+   "expr": "B*89.65/255"
+  },
+  {
+   "command": "2108",
+   "header": "7E0",
+   "name": "Pajero 6G72 Обученное значение замедления детонации",
+   "unit": "%",
+   "expr": "C*100/255"
+  },
+  {
+   "command": "210F",
+   "header": "7E0",
+   "name": "Pajero 6G72 Скважность э/магнитного клапана управления очисткой",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "2112",
+   "header": "7E0",
+   "name": "Pajero 6G72 Исполнительный механизм дроссельной заслонки",
+   "unit": "%",
+   "expr": "C*100/255"
+  },
+  {
+   "command": "2112",
+   "header": "7E0",
+   "name": "Pajero 6G72 Требуемое значение ETV",
+   "unit": "volt",
+   "expr": "A*79.69/255+B*0.31/255"
+  },
+  {
+   "command": "211A",
+   "header": "7E0",
+   "name": "Pajero 6G72 Значение абсолютной нагрузки",
+   "unit": "%",
+   "expr": "B*100/255"
+  },
+  {
+   "command": "211A",
+   "header": "7E0",
+   "name": "Pajero 6G72 Рассчетное значение нагрузки",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Выключательлампы тормоза",
+   "unit": "off/on",
+   "expr": "{D:0}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Сигнал нагрузки кондиционера",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Сигнал коленчатого вала",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Выключатель гидроусилителя руля",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Сигнал положения хх",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Переключатель зажигания",
+   "unit": "off/on",
+   "expr": "{B:0}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Выключатель нейтральной передачи",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "211D",
+   "header": "7E0",
+   "name": "Pajero 6G72 Выключатель тормоза нормированно закрыт",
+   "unit": "off/on",
+   "expr": "{D:1}"
+  },
+  {
+   "command": "211E",
+   "header": "7E0",
+   "name": "Pajero 6G72 Реле компрессора крндиционера",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "211E",
+   "header": "7E0",
+   "name": "Pajero 6G72 Реле управления двигателем",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "211E",
+   "header": "7E0",
+   "name": "Pajero 6G72 Реле ETV",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "211E",
+   "header": "7E0",
+   "name": "Pajero 6G72 Реле вентилятора радиатора(низкая)",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Число оборотов двигателя",
+   "unit": "об/мин",
+   "expr": "A*128+B*0.5"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Напряжение датчика TPS/APS/LPS",
+   "unit": "вольт",
+   "expr": "C*4.98048/255"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A АКПП Обороты входного вала",
+   "unit": "rpm",
+   "expr": "B*128+C*0.5"
+  },
+  {
+   "command": "2102",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A АКПП Обороты выходного вала",
+   "unit": "rpm",
+   "expr": "D*128+E*0.5"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Выключатель лампы стоп-сигналов",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Переключатель выбора",
+   "unit": "off/on",
+   "expr": "{B:1}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Выключатель переключения(вверх)",
+   "unit": "off/on",
+   "expr": "{B:2}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Выключатель переключения(вниз)",
+   "unit": "off/on",
+   "expr": "{B:3}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Выключатель 4LLC",
+   "unit": "off/on",
+   "expr": "{B:5}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A INVECS-2 остановка управления",
+   "unit": "off/on",
+   "expr": "{B:7}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Выключатель ингибитора",
+   "unit": "off/on",
+   "expr": "{C:4}"
+  },
+  {
+   "command": "2104",
+   "header": "7E1",
+   "name": "Pajero AT_V5A5A Выключатель ингибитора",
+   "unit": "off/on",
+   "expr": "{C:5}"
+  },
+  {
+   "command": "21A3",
+   "header": "79E",
+   "name": "Pajero Panel Уровень топлива в баке",
+   "unit": "litres",
+   "expr": "(C-14)*0.88"
+  },
+  {
+   "command": "21AD",
+   "header": "79E",
+   "name": "Pajero Panel Пробег автомобиля",
+   "unit": "km",
+   "expr": "A+B*256+C*65536"
+  },
+  {
+   "command": "2101",
+   "header": "78C",
+   "name": "Pajero SRS Failure continuation time1",
+   "unit": "min",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2102",
+   "header": "78C",
+   "name": "Pajero SRS Failure continuation time2",
+   "unit": "min",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2103",
+   "header": "78C",
+   "name": "Pajero SRS Elimination times",
+   "unit": "times",
+   "expr": "A"
+  },
+  {
+   "command": "210D",
+   "header": "78C",
+   "name": "Pajero SRS Passenger's seat airbag ignition",
+   "unit": "<=3yes/=>4no",
+   "expr": "A"
+  },
+  {
+   "command": "2110",
+   "header": "786",
+   "name": "Pajero SS4II Vehicle speed",
+   "unit": "km/h",
+   "expr": "E*1109.76/255+F*4.34/255"
+  },
+  {
+   "command": "2110",
+   "header": "786",
+   "name": "Pajero SS4II Vehicle speed(front)",
+   "unit": "km/h",
+   "expr": "A*1109.76/255+B*4.34/255"
+  },
+  {
+   "command": "2110",
+   "header": "786",
+   "name": "Pajero SS4II Vehicle speed(rear)",
+   "unit": "km/h",
+   "expr": "C*1109.76/255+D*4.34/255"
+  },
+  {
+   "command": "2110",
+   "header": "786",
+   "name": "Pajero SS4II Vehicle speed(diff)",
+   "unit": "km/h",
+   "expr": "G*1109.76/255-552.72"
+  },
+  {
+   "command": "2110",
+   "header": "786",
+   "name": "Pajero SS4II Acceleration",
+   "unit": "G",
+   "expr": "I*7.65-3.84"
+  },
+  {
+   "command": "2111",
+   "header": "786",
+   "name": "Pajero SS4II Ignition voltage",
+   "unit": "volt",
+   "expr": "A*23.88/255"
+  },
+  {
+   "command": "2112",
+   "header": "786",
+   "name": "Pajero SS4II Power voltage",
+   "unit": "volt",
+   "expr": "A*23.88/255"
+  },
+  {
+   "command": "2114",
+   "header": "786",
+   "name": "Pajero SS4II APS",
+   "unit": "volt",
+   "expr": "A*5/255"
+  },
+  {
+   "command": "2150",
+   "header": "786",
+   "name": "Pajero SS4II APS input",
+   "unit": "CAN/H-W",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2114",
+   "header": "786",
+   "name": "Pajero SS4II Engine Torque",
+   "unit": "Nm",
+   "expr": "(B*256+C)-1000"
+  },
+  {
+   "command": "2115",
+   "header": "786",
+   "name": "Pajero SS4II Motor current",
+   "unit": "A",
+   "expr": "A*4/255"
+  },
+  {
+   "command": "2115",
+   "header": "786",
+   "name": "Pajero SS4II Motor current(target)",
+   "unit": "A",
+   "expr": "B*4/255"
+  },
+  {
+   "command": "2115",
+   "header": "786",
+   "name": "Pajero SS4II Motor voltage",
+   "unit": "volt",
+   "expr": "C*15.3/255"
+  },
+  {
+   "command": "2117",
+   "header": "786",
+   "name": "Pajero SS4II Motor current(rear diff lock)",
+   "unit": "A",
+   "expr": "A*3.5/255"
+  },
+  {
+   "command": "2117",
+   "header": "786",
+   "name": "Pajero SS4II Motor voltage(rear diff lock)",
+   "unit": "volt",
+   "expr": "B*15.3/255"
+  },
+  {
+   "command": "2120",
+   "header": "786",
+   "name": "Pajero SS4II Brake switch",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2120",
+   "header": "786",
+   "name": "Pajero SS4II Brake switch input",
+   "unit": "CAN/H-W",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2113",
+   "header": "786",
+   "name": "Pajero SS4II T/F position",
+   "unit": "2H/4H",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2116",
+   "header": "786",
+   "name": "Pajero SS4II Select mode",
+   "unit": "2H/4H",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2121",
+   "header": "786",
+   "name": "Pajero SS4II 2H(position switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2121",
+   "header": "786",
+   "name": "Pajero SS4II 2H/4H(position switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2121",
+   "header": "786",
+   "name": "Pajero SS4II 4H(position switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2121",
+   "header": "786",
+   "name": "Pajero SS4II 4HLc(position switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2121",
+   "header": "786",
+   "name": "Pajero SS4II 4LLc(position switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2122",
+   "header": "786",
+   "name": "Pajero SS4II 2H(select switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2122",
+   "header": "786",
+   "name": "Pajero SS4II 4H(select switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2122",
+   "header": "786",
+   "name": "Pajero SS4II 4HLc(select switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2122",
+   "header": "786",
+   "name": "Pajero SS4II 4LLc(select switch)",
+   "unit": "OFF/ON",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2123",
+   "header": "786",
+   "name": "Pajero SS4II Rear diff lock on switch",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2123",
+   "header": "786",
+   "name": "Pajero SS4II Rear diff lock off switch",
+   "unit": "OFF/ON",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2124",
+   "header": "786",
+   "name": "Pajero SS4II Ignition switch",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2125",
+   "header": "786",
+   "name": "Pajero SS4II A/T switch",
+   "unit": "MT/AT",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2126",
+   "header": "786",
+   "name": "Pajero SS4II F/W solenoid",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2126",
+   "header": "786",
+   "name": "Pajero SS4II F/W engage switch",
+   "unit": "OFF/ON",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2127",
+   "header": "786",
+   "name": "Pajero SS4II FL ASTC signal",
+   "unit": "OFF/ON",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2127",
+   "header": "786",
+   "name": "Pajero SS4II FR ASTC signal",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2127",
+   "header": "786",
+   "name": "Pajero SS4II RL ASTC signal",
+   "unit": "OFF/ON",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2127",
+   "header": "786",
+   "name": "Pajero SS4II RR ASTC signal",
+   "unit": "OFF/ON",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2128",
+   "header": "786",
+   "name": "Pajero SS4II Neutral switch",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  }
+ ]
+}

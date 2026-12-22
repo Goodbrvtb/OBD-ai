@@ -39,6 +39,19 @@ class SettingsActivity : BaseScreenActivity() {
     private lateinit var editVehicleYear: EditText
     private var vehicleList: List<VehicleProfile> = emptyList()
     private var editingVehicleId: String? = null
+    private lateinit var spinPidSet: Spinner
+    private lateinit var txtPidSetInfo: TextView
+    private lateinit var spinElmInit: Spinner
+    private lateinit var editElmInit: EditText
+    private lateinit var txtElmInitInfo: TextView
+    private val pickPidCsv =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) importPidCsv(uri)
+        }
+    /** Индекс 0 — «Не использовать», дальше выбранные наборы PID. */
+    private var pidSetIds: List<PidSet?> = emptyList()
+    private var elmInitEntries: List<Pair<String, String>> = emptyList()
+    @Volatile private var suppressPidSpinner = false
     @Volatile private var suppressVehicleSpinner = false
     @Volatile private var downloading = false
     private var lastDownloadError: String = ""
@@ -116,6 +129,9 @@ class SettingsActivity : BaseScreenActivity() {
         setupVehicleProfilesUi()
 
         setupProtocolSpinner()
+        bindPidViews()
+        setupElmInitUi()
+        setupPidSetUi()
 
         findViewById<CheckBox>(R.id.chkCloudConsent).isChecked = VehicleProfiles.cloudConsent(this)
         findViewById<CheckBox>(R.id.chkSendFullVin).isChecked = VehicleProfiles.sendFullVin(this)
@@ -222,6 +238,8 @@ class SettingsActivity : BaseScreenActivity() {
                 .putBoolean(AppPrefs.KEY_DEBUG, chkDebug.isChecked)
                 .putString(AppPrefs.KEY_LAST_MAC, editMac.text.toString().trim().uppercase())
                 .apply()
+            ElmInitCatalog.setCustomText(this, editElmInit.text.toString())
+            refreshElmInitInfo()
             // текущий редактируемый профиль авто тоже сохраняем
             saveCurrentVehicleForm(makeActive = false, toastOk = false)
             VehicleProfiles.setCloudConsent(
@@ -274,6 +292,9 @@ class SettingsActivity : BaseScreenActivity() {
                 }
             )
             if (spec.isGguf) append("\nФормат: GGUF (llama.cpp, только arm64, CPU)")
+            if (spec.hasGithubSource()) {
+                append("\nИсточник: GitHub Releases ${spec.githubRepo} (${spec.githubAssets.size} част.)")
+            }
             append("\nЛицензия модели: ${spec.licenseUrl}")
             append("\n\nВыбрано: ${spec.title} (${spec.sizeLabel()})")
             append("\n")
@@ -314,7 +335,7 @@ class SettingsActivity : BaseScreenActivity() {
         progressOnDevice.visibility = View.VISIBLE
         txtOnDeviceProgress.visibility = View.VISIBLE
         progressOnDevice.progress = 0
-        txtOnDeviceProgress.text = "Подключение к Hugging Face…"
+        txtOnDeviceProgress.text = "Подключение к серверу…"
         WorkLog.append("Скачивание on-device модели: ${spec.id}")
         thread(name = "model-dl") {
             try {
@@ -535,6 +556,151 @@ class SettingsActivity : BaseScreenActivity() {
             }
 
             override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+    }
+
+    /** Все view блока PID/инициализации привязываются до первого refresh (иначе lateinit). */
+    private fun bindPidViews() {
+        spinPidSet = findViewById(R.id.spinPidSet)
+        txtPidSetInfo = findViewById(R.id.txtPidSetInfo)
+        spinElmInit = findViewById(R.id.spinElmInit)
+        editElmInit = findViewById(R.id.editElmInit)
+        txtElmInitInfo = findViewById(R.id.txtElmInitInfo)
+    }
+
+    /** Строка инициализации: из набора PID, пресет из справочника или своя. */
+    private fun setupElmInitUi() {
+        editElmInit.setText(ElmInitCatalog.customText(this))
+        rebuildElmInitSpinner()
+
+        spinElmInit.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                val entry = elmInitEntries.getOrNull(pos) ?: return
+                ElmInitCatalog.setSelectedId(this@SettingsActivity, entry.first)
+                editElmInit.visibility =
+                    if (entry.first == ElmInitCatalog.CUSTOM) View.VISIBLE else View.GONE
+                refreshElmInitInfo()
+            }
+
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+    }
+
+    private fun rebuildElmInitSpinner() {
+        val presets = ElmInitCatalog.presets(this)
+        elmInitEntries = buildList {
+            add(ElmInitCatalog.AUTO to getString(R.string.elm_init_auto))
+            add(ElmInitCatalog.CUSTOM to getString(R.string.elm_init_custom))
+            presets.forEach { preset ->
+                val label = if (preset.protocol.isBlank()) preset.title
+                else "${preset.title} · ${preset.protocol}"
+                add(preset.id to label)
+            }
+        }
+        spinElmInit.adapter = SpinnerAdapters.of(this, elmInitEntries.map { it.second })
+        val saved = ElmInitCatalog.selectedId(this)
+        val idx = elmInitEntries.indexOfFirst { it.first == saved }.takeIf { it >= 0 } ?: 0
+        spinElmInit.setSelection(idx, false)
+        editElmInit.visibility =
+            if (elmInitEntries[idx].first == ElmInitCatalog.CUSTOM) View.VISIBLE else View.GONE
+        refreshElmInitInfo()
+    }
+
+    private fun refreshElmInitInfo() {
+        val set = pidSetIds.getOrNull(spinPidSet.selectedItemPosition)
+        txtElmInitInfo.text = ElmInitCatalog.describe(this, set?.initString)
+    }
+
+    /** Набор расширенных PID: выбор, импорт CSV, удаление. */
+    private fun setupPidSetUi() {
+        findViewById<Button>(R.id.btnImportPidCsv).setOnClickListener {
+            runCatching { pickPidCsv.launch(arrayOf("*/*")) }
+                .onFailure { toast("Нет файлового менеджера") }
+        }
+        findViewById<Button>(R.id.btnDeletePidSet).setOnClickListener { deletePidSet() }
+        spinPidSet.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (suppressPidSpinner) return
+                val set = pidSetIds.getOrNull(pos) ?: return
+                PidSets.setSelected(this@SettingsActivity, set?.id)
+                ObdSession.manager?.applyPidSet(set)
+                refreshPidSetInfo()
+                refreshElmInitInfo()
+            }
+
+            override fun onNothingSelected(p: AdapterView<*>?) {}
+        }
+        reloadPidSpinner()
+    }
+
+    private fun reloadPidSpinner() {
+        pidSetIds = listOf<PidSet?>(null) + PidSets.all(this)
+        val labels = pidSetIds.map { set ->
+            if (set == null) getString(R.string.pid_set_none)
+            else buildString {
+                append(set.title)
+                if (set.imported) append(" ").append(getString(R.string.pid_set_imported_suffix))
+                append(" · ").append(set.pids.size).append(" PID")
+            }
+        }
+        suppressPidSpinner = true
+        spinPidSet.adapter = SpinnerAdapters.of(this, labels)
+        val saved = PidSets.selectedId(this)
+        val idx = pidSetIds.indexOfFirst { it?.id == saved }.takeIf { it >= 0 } ?: 0
+        spinPidSet.setSelection(idx, false)
+        suppressPidSpinner = false
+        refreshPidSetInfo()
+        refreshElmInitInfo()
+    }
+
+    private fun refreshPidSetInfo() {
+        val set = pidSetIds.getOrNull(spinPidSet.selectedItemPosition)
+        txtPidSetInfo.text = if (set == null) {
+            "Набор не выбран — используются только штатные PID приложения."
+        } else {
+            val desc = set.description.take(400)
+            "PID: ${set.pids.size}. $desc"
+        }
+    }
+
+    private fun deletePidSet() {
+        val set = pidSetIds.getOrNull(spinPidSet.selectedItemPosition) ?: run {
+            toast("Набор не выбран")
+            return
+        }
+        if (!set.imported) {
+            toast("Встроенный набор удалить нельзя — выберите «Не использовать»")
+            return
+        }
+        PidSets.delete(this, set.id)
+        reloadPidSpinner()
+        toast("Набор удалён")
+    }
+
+    private fun importPidCsv(uri: android.net.Uri) {
+        val name = uri.lastPathSegment?.substringAfterLast('/').orEmpty().ifBlank { "pids.csv" }
+        toast("Чтение $name…")
+        thread(name = "pid-import") {
+            try {
+                val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("файл недоступен")
+                val result = PidSets.importCsv(this, name, bytes)
+                runOnUiSafe {
+                    if (result.ok) {
+                        reloadPidSpinner()
+                        toast("Импортировано ${result.imported} PID, пропущено ${result.skipped}")
+                        WorkLog.append(
+                            "Импорт CSV «$name»: ${result.imported} PID " +
+                                "(пропущено ${result.skipped})"
+                        )
+                    } else {
+                        toast("Импорт не удался: ${result.error}")
+                    }
+                }
+            } catch (e: Exception) {
+                DebugLog.e("pid import", e)
+                runOnUiSafe { toast("Импорт не удался: ${e.message}") }
+            }
         }
     }
 

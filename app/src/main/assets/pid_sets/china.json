@@ -1,0 +1,764 @@
+{
+ "id": "china",
+ "title": "Китай — BYD, Chery, Geely, GreatWall, Lifan",
+ "description": "Delphi MT20U2/MT20U2D, Chery Tiggo 4G63/4G64, Lifan Solano ABS (Mando и Wanxiang).",
+ "initString": "ATAL\\nATSP5\\nATIB10\\nATSH8111F1\\nATST10\\nATSW00",
+ "pids": [
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Manifold Absolute Pressure",
+   "unit": "kPa",
+   "expr": "H*94/255+10.4"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Battery Voltage",
+   "unit": "Volt",
+   "expr": "I*0.1"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Intake Air Temperature",
+   "unit": "C",
+   "expr": "K*191.2/255-40"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Engine Coolant Temperature",
+   "unit": "C",
+   "expr": "M*191.2/255-40"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Spark ADV",
+   "unit": "degre",
+   "expr": "N*179.3/255-90"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Throttle Position Sensor Voltage",
+   "unit": "mVolt",
+   "expr": "V*4980/255"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Throttle Position",
+   "unit": "%",
+   "expr": "W*100/255"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Vehicle Speed",
+   "unit": "km/h",
+   "expr": "X"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Engine Speed",
+   "unit": "rpm",
+   "expr": "Y*256+Z"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Injection Puls Width",
+   "unit": "ms",
+   "expr": "AA*522.2/255+AB*2/255"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Step Motor Position",
+   "unit": "step",
+   "expr": "AC"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Target Idle Speed",
+   "unit": "rpm",
+   "expr": "AE*3187/255"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD O2 Sensor 1",
+   "unit": "mVolt",
+   "expr": "AF*1127/255"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Adaptation Value",
+   "unit": "",
+   "expr": "AI"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Air Fuel Ratio",
+   "unit": ":1",
+   "expr": "AL*0.1"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Engine Run Time",
+   "unit": "sec",
+   "expr": "BD*256+BE"
+  },
+  {
+   "command": "2101",
+   "header": "",
+   "name": "BYD Volume Efficiency",
+   "unit": "%",
+   "expr": "BN*99.6/255"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Battery voltage",
+   "unit": "volt",
+   "expr": "I*0.1"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi MAP sensor",
+   "unit": "mV",
+   "expr": "J*4980/255"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Intake air temperature",
+   "unit": "grad C",
+   "expr": "K*151/255-40"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Engine coolant temperature",
+   "unit": "grad C",
+   "expr": "M*151/255-40"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Spark advance",
+   "unit": "grad",
+   "expr": "N*179.3/255-90"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi TPS",
+   "unit": "mV",
+   "expr": "V*4980/255"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi TPS",
+   "unit": "%",
+   "expr": "W*99/255"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Vehicle speed",
+   "unit": "km/h",
+   "expr": "X"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Engine speed",
+   "unit": "rpm",
+   "expr": "Y*256+Z"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Injection pulse width",
+   "unit": "ms",
+   "expr": "(AA*522/255)+(AB*2/255)"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Idle air control",
+   "unit": "step",
+   "expr": "AC"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Target idle speed",
+   "unit": "rpm",
+   "expr": "AD*3187/255"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi O2 sensor",
+   "unit": "mV",
+   "expr": "AF*1127/255"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi O2 sensor cross-counter",
+   "unit": "-",
+   "expr": "AJ"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Canister purge",
+   "unit": "%",
+   "expr": "AK*99/255"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi A/F ratio",
+   "unit": ":1",
+   "expr": "AL*0.1"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Barometric",
+   "unit": "kPa",
+   "expr": "BC*94.3/255+10.4"
+  },
+  {
+   "command": "2101",
+   "header": "8011F1",
+   "name": "Chery Tiggo Delphi Engine running time",
+   "unit": "sec",
+   "expr": "BE*256+BF"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Engine speed",
+   "unit": "rpm",
+   "expr": "AL*256+AM"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Battery voltage",
+   "unit": "volt",
+   "expr": "S/10"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Intake air temperature",
+   "unit": "grad C",
+   "expr": "U*0.75-40"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Engine coolant temperature",
+   "unit": "grad C",
+   "expr": "W*0.75-40"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Manifold Absolute Pressure",
+   "unit": "kPa",
+   "expr": "R*94.41/255+10.35"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Intace air quantity",
+   "unit": "gr/sec",
+   "expr": "CG*0.5"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Injection Pulse Width",
+   "unit": "ms",
+   "expr": "(AN*256+AO)*0.0078125"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Target idle speed",
+   "unit": "rpm",
+   "expr": "AR*12.5"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Mileage accumulated",
+   "unit": "km",
+   "expr": "(BL*16777216+BM*65536+BN*256+BO)*0.1"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Engine running time",
+   "unit": "sec",
+   "expr": "BQ*256+BR"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Ignition advance angle",
+   "unit": "grad",
+   "expr": "X*0.703125-90"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Air/fuel ratio",
+   "unit": ":1",
+   "expr": "AY*0.1"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Atmospheric pressure",
+   "unit": "kPa",
+   "expr": "BP*94.41/255+10.35"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Capacity efficiency",
+   "unit": "%",
+   "expr": "CA*99.61/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Air charing temperature calculated",
+   "unit": "grad C",
+   "expr": "CB*0.75-40"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Catalitic converter temperature calculated",
+   "unit": "grad C",
+   "expr": "(CH*4+CI*3.98/255)+200"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 Injection time accumulation",
+   "unit": "ms",
+   "expr": "(CJ*34225520.64/255)+(CK*133693.44/255)"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 G sensor reading",
+   "unit": "g",
+   "expr": "CL*4/255-1.5"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Geely Delphi MT20U2 EOBD mass air flow",
+   "unit": "gr/sec",
+   "expr": "(CN*510*255)+(CO*1.99/255)"
+  },
+  {
+   "command": "220004",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Calculated Load value",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "220005",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Undefaulted Coolant Temperature",
+   "unit": "grad C",
+   "expr": "A-40"
+  },
+  {
+   "command": "220006",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Short Term Fuel Trim (Bank 1)",
+   "unit": "%",
+   "expr": "A*199.2/255-100"
+  },
+  {
+   "command": "220007",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Long Term Fuel Trim (Bank 1)",
+   "unit": "%",
+   "expr": "A*199.2/255-100"
+  },
+  {
+   "command": "22000B",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Undefaulted Manifold Absolute Pressure",
+   "unit": "kPa",
+   "expr": "A"
+  },
+  {
+   "command": "22000C",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Undefaulted Engine RPM",
+   "unit": "rpm",
+   "expr": "A*64+B*63/255"
+  },
+  {
+   "command": "22000D",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Undefaulted Vehicle Speed",
+   "unit": "km/h",
+   "expr": "A"
+  },
+  {
+   "command": "22000E",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Commanded Ignition timing advance Cyl 1",
+   "unit": "deg",
+   "expr": "A*127/255-64"
+  },
+  {
+   "command": "22000F",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Undefaulted Itake Air Temperature",
+   "unit": "grad C",
+   "expr": "A-40"
+  },
+  {
+   "command": "220011",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Current Undefaulted Absolute Throttle Position",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "220011",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Throttle Position",
+   "unit": "%",
+   "expr": "A*99.6/255"
+  },
+  {
+   "command": "220014",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD B1-S1 Undefaulted O2 Voltage",
+   "unit": "volt",
+   "expr": "A*1.28/255"
+  },
+  {
+   "command": "220014",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD B1-S1 Short Term Fuel Trim",
+   "unit": "%",
+   "expr": "B*199.22/255-100"
+  },
+  {
+   "command": "220015",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD B1-S2 Undefaulted O2 Voltage",
+   "unit": "volt",
+   "expr": "A*1.28/255"
+  },
+  {
+   "command": "220021",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD MIL Odometer",
+   "unit": "km",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "221141",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Ignition Voltage",
+   "unit": "volt",
+   "expr": "A*0.1"
+  },
+  {
+   "command": "221192",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Desired Idle Speed",
+   "unit": "rpm",
+   "expr": "A*3187/255"
+  },
+  {
+   "command": "22119D",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Barometric Pressure",
+   "unit": "kPa",
+   "expr": "A*94.1/255+10.33"
+  },
+  {
+   "command": "22119E",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Air/Fuel Ratio",
+   "unit": ":1",
+   "expr": "A*0.1"
+  },
+  {
+   "command": "2211A1",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Engine Runtime",
+   "unit": "sec",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2211AC",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Calculated Air Flow-Speed Density",
+   "unit": "gps",
+   "expr": "A*2+B*1.99/255"
+  },
+  {
+   "command": "221509",
+   "header": "",
+   "name": "GreatWall Delphi MT20U2_EOBD Idle CatMon Time-Last Test Result",
+   "unit": "sec",
+   "expr": "A*4+B*3.98/255"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Vehicle reference speed",
+   "unit": "km/h",
+   "expr": "C"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Battery voltage ABS",
+   "unit": "Volt",
+   "expr": "F*16/255"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Front left speed",
+   "unit": "km/h",
+   "expr": "H"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Front right speed",
+   "unit": "km/h",
+   "expr": "I"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Rear left speed",
+   "unit": "km/h",
+   "expr": "J"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Rear right speed",
+   "unit": "km/h",
+   "expr": "K"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano ABS varning lamp",
+   "unit": "off/on",
+   "expr": "{O:0}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano EBD varning lamp",
+   "unit": "off/on",
+   "expr": "{O:2}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Brake light switch",
+   "unit": "off/on",
+   "expr": "{P:2}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Relay Motor",
+   "unit": "off/on",
+   "expr": "{Q:0}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Relay Valve",
+   "unit": "off/on",
+   "expr": "{Q:2}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Motor ABS",
+   "unit": "off/on",
+   "expr": "{R:0}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Front left Valve (IN)",
+   "unit": "off/on",
+   "expr": "{S:0}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Front right Valve (IN)",
+   "unit": "off/on",
+   "expr": "{S:2}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Rear left Valve (IN)",
+   "unit": "off/on",
+   "expr": "{S:4}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Rear right Valve (IN)",
+   "unit": "off/on",
+   "expr": "{S:6}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Front left Valve (OUT)",
+   "unit": "off/on",
+   "expr": "{T:0}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Front right Valve (OUT)",
+   "unit": "off/on",
+   "expr": "{T:2}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Rear left Valve (OUT)",
+   "unit": "off/on",
+   "expr": "{T:4}"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Lifan Solano Rear right Valve (OUT)",
+   "unit": "off/on",
+   "expr": "{T:6}"
+  },
+  {
+   "command": "2102",
+   "header": "8028F1",
+   "name": "Solano ABS Brake Status",
+   "unit": "yes/no",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2102",
+   "header": "8028F1",
+   "name": "Solano ABS Brake Switch Voltage",
+   "unit": "Volt",
+   "expr": "B*318.75/255+C*1.25/255"
+  },
+  {
+   "command": "2103",
+   "header": "8028F1",
+   "name": "Solano ABS Motor Current",
+   "unit": "amper",
+   "expr": "A*318.75/255+B*1.25/255"
+  },
+  {
+   "command": "2103",
+   "header": "8028F1",
+   "name": "Solano ABS Motor Voltage",
+   "unit": "volt",
+   "expr": "C*318.75/255+D*1.25/255"
+  },
+  {
+   "command": "2104",
+   "header": "8028F1",
+   "name": "Solano ABS Solenoid valve voltage",
+   "unit": "volt",
+   "expr": "A*318.75/255+B*1.25/255"
+  },
+  {
+   "command": "2104",
+   "header": "8028F1",
+   "name": "Solano ABS Supply Voltage(30+)",
+   "unit": "volt",
+   "expr": "C*318.75/255+D*1.25/255"
+  },
+  {
+   "command": "2104",
+   "header": "8028F1",
+   "name": "Solano ABS Supply Voltage(15+)",
+   "unit": "volt",
+   "expr": "E*318.75/255+F*1.25/255"
+  },
+  {
+   "command": "2104",
+   "header": "8028F1",
+   "name": "Solano ABS Solenoid Current",
+   "unit": "amper",
+   "expr": "G*318.75/255+H*1.25/255"
+  },
+  {
+   "command": "2106",
+   "header": "8028F1",
+   "name": "Solano ABS Left front wheel speed",
+   "unit": "m/s",
+   "expr": "A*65.28/255+B*0.25/255"
+  },
+  {
+   "command": "2106",
+   "header": "8028F1",
+   "name": "Solano ABS Right front wheel speed",
+   "unit": "m/s",
+   "expr": "C*65.28/255+D*0.25/255"
+  },
+  {
+   "command": "2106",
+   "header": "8028F1",
+   "name": "Solano ABS Left rear wheel speed",
+   "unit": "m/s",
+   "expr": "E*65.28/255+F*0.25/255"
+  },
+  {
+   "command": "2106",
+   "header": "8028F1",
+   "name": "Solano ABS Right rear wheel speed",
+   "unit": "m/s",
+   "expr": "G*65.28/255+H*0.25/255"
+  }
+ ]
+}

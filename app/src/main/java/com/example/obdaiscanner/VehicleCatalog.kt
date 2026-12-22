@@ -24,6 +24,12 @@ data class PidDef(
     val hexEnd: Int = 0,
     val scale: Double = 1.0,
     val offset: Double = 0.0,
+    /** Формула расширенного PID (`Equation` из CSV-набора): при её наличии читается весь payload. */
+    val expr: String = "",
+    /** ATSH конкретной строки набора PID (пусто — заголовок блока/профиля). */
+    val pidHeader: String = "",
+    /** id набора PID, из которого пришёл PID (пусто — штатный каталог). */
+    val pidSetId: String = "",
     val formula: (List<Int>) -> Double? = { bytes ->
         val a = bytes.getOrElse(0) { 0 }
         val b = bytes.getOrElse(1) { 0 }
@@ -31,6 +37,9 @@ data class PidDef(
     }
 ) {
     enum class Decode { MODE01, MODE22, MODE21, RAW }
+
+    /** PID импортирован из набора расширенных PID: читается целым payload по своей формуле. */
+    val fromPidSet: Boolean get() = expr.isNotBlank() && pidSetId.isNotBlank()
 
     /** Ключ уникальности набора: одна команда может давать несколько датчиков. */
     fun key(): String = "${command.uppercase()}|${name.lowercase()}"

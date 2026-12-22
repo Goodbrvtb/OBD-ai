@@ -1,0 +1,456 @@
+{
+ "id": "opel",
+ "title": "Opel",
+ "description": "Astra J 1.3 CDTi (DPF), Astra K 1.6, Combo 1.3 CDTi, Vectra B X18XE.",
+ "initString": "ATSP5\\nATSH8111F1\\nATSW00",
+ "pids": [
+  {
+   "command": "223035",
+   "header": "7E0",
+   "name": "Astra-J DPF Differential Pressure Sensor",
+   "unit": "V",
+   "expr": "A*5/255"
+  },
+  {
+   "command": "223273",
+   "header": "7E0",
+   "name": "Astra-J DPF Differential Pressure",
+   "unit": "kPa",
+   "expr": "A"
+  },
+  {
+   "command": "223275",
+   "header": "7E0",
+   "name": "Astra-J DPF Soot Accumulation",
+   "unit": "%",
+   "expr": "A"
+  },
+  {
+   "command": "223276",
+   "header": "7E0",
+   "name": "Astra-J Distance after last DPF replacement",
+   "unit": "km",
+   "expr": "A*65536+B*256+C"
+  },
+  {
+   "command": "223277",
+   "header": "7E0",
+   "name": "Astra-J Distance Since Last DPF Regeneration",
+   "unit": "km",
+   "expr": "A*65536+B*256+C"
+  },
+  {
+   "command": "223274",
+   "header": "7E0",
+   "name": "Astra-J Regeneration state DPF",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "223279",
+   "header": "7E0",
+   "name": "Astra-J Average DPF Inlet Temperature During Regeneration",
+   "unit": "degree C",
+   "expr": "A*5-40"
+  },
+  {
+   "command": "22327A",
+   "header": "7E0",
+   "name": "Astra-J Average duration of regeneration DPF",
+   "unit": "S",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "223047",
+   "header": "7E0",
+   "name": "Astra-J Counter interrupted regenerations DPF",
+   "unit": "counts",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "223278",
+   "header": "7E0",
+   "name": "Astra-J Average distance Between DPF Regeneration",
+   "unit": "km",
+   "expr": "A*65536+B*256+C"
+  },
+  {
+   "command": "223039",
+   "header": "7E0",
+   "name": "OPEL Astra-K Distance Since Last DPF Regeneration",
+   "unit": "km",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2220F5",
+   "header": "7E0",
+   "name": "OPEL Astra-K Calculated DPF Flow",
+   "unit": "kPa",
+   "expr": "A*0.01"
+  },
+  {
+   "command": "223035",
+   "header": "7E0",
+   "name": "OPEL Astra-K DPF Differential Pressure Sensor",
+   "unit": "V",
+   "expr": "A*5.5/255"
+  },
+  {
+   "command": "2220FA",
+   "header": "7E0",
+   "name": "OPEL Astra-K DPF Regeneration Status",
+   "unit": "req/notreq",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22336A",
+   "header": "7E0",
+   "name": "OPEL Astra-K DPF Soot Accumulation",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "2220F8",
+   "header": "7E0",
+   "name": "OPEL Astra-K Average DPF Inlet Temperature During Regeneration",
+   "unit": "degree C",
+   "expr": "(A*256+B)*0.1-40"
+  },
+  {
+   "command": "2220FD",
+   "header": "7E0",
+   "name": "OPEL Astra-K DPF HO2S 1 Oxigen Concentration",
+   "unit": "%",
+   "expr": "(A*33.55/255+B*0.13/255)-12"
+  },
+  {
+   "command": "2223AD",
+   "header": "7E0",
+   "name": "OPEL Astra-K DPF HO2S 2 Oxigen Concentration",
+   "unit": "%",
+   "expr": "(A*33.55/255+B*0.13/255)-12"
+  },
+  {
+   "command": "22280D",
+   "header": "7E2",
+   "name": "OPEL Astra-K TCM Temperature",
+   "unit": "degree C",
+   "expr": "A-40"
+  },
+  {
+   "command": "22000F",
+   "header": "7E0",
+   "name": "OPEL Astra-K Sensor 1 IAT",
+   "unit": "degree C",
+   "expr": "A-40"
+  },
+  {
+   "command": "222006",
+   "header": "7E0",
+   "name": "OPEL Astra-K Sensor 2 IAT",
+   "unit": "degree C",
+   "expr": "A-40"
+  },
+  {
+   "command": "220023",
+   "header": "7E0",
+   "name": "OPEL Astra-K Fuel rail pressure sensor",
+   "unit": "MPa",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "221543",
+   "header": "7E0",
+   "name": "OPEL Astra-K Turbocharger Vane Position Sensor",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "221152",
+   "header": "7E0",
+   "name": "OPEL Astra-K EGR Position Sensor",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "220005",
+   "header": "7E0",
+   "name": "OPEL Astra-K Coolant temperature sensor",
+   "unit": "degree C",
+   "expr": "A-40"
+  },
+  {
+   "command": "220010",
+   "header": "7E0",
+   "name": "OPEL Astra-K MAF sensor",
+   "unit": "g/s",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "22000C",
+   "header": "7E0",
+   "name": "OPEL Astra-K Engine speed",
+   "unit": "rpm",
+   "expr": "(A*256+B)*0.25"
+  },
+  {
+   "command": "220004",
+   "header": "7E0",
+   "name": "OPEL Astra-K Engine load",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "221C1A",
+   "header": "7E0",
+   "name": "OPEL Astra-K Counter check Engine Oil Pressure Regulator",
+   "unit": "counts",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "221155",
+   "header": "7E0",
+   "name": "OPEL Astra-K Fuel level sensor",
+   "unit": "volt",
+   "expr": "A/51"
+  },
+  {
+   "command": "22132A",
+   "header": "7E0",
+   "name": "OPEL Astra-K Fuel remaining",
+   "unit": "litres",
+   "expr": "(A*256+B)/64"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Обороты двигателя",
+   "unit": "об/мин",
+   "expr": "(AF*256+AG)/4"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Заданная скорость вращения двигателя",
+   "unit": "об/мин",
+   "expr": "AK*3188/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Скорость автомобиля",
+   "unit": "км/час",
+   "expr": "AL"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Температура ОЖ",
+   "unit": "град.С",
+   "expr": "AP-40"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Температура воздуха на впуске",
+   "unit": "град.С",
+   "expr": "AR-40"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Температура наружного воздуха",
+   "unit": "град.С",
+   "expr": "AS-40"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Массовый расход воздуха",
+   "unit": "кг/час",
+   "expr": "AU*1828/255+AV*7/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Давление наддува",
+   "unit": "кПа",
+   "expr": "AX"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Датчик1 педали акселератора",
+   "unit": "В",
+   "expr": "BA/51"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Датчик2 положения педали газа",
+   "unit": "В",
+   "expr": "BB/51"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Положение педали акселератора",
+   "unit": "%",
+   "expr": "BD*99/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Соотношение импульсов в системе ЕГР",
+   "unit": "%",
+   "expr": "BE*99/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Давление в системе кондиционирования",
+   "unit": "кПа",
+   "expr": "BG*4080/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Температура топлива",
+   "unit": "град.С",
+   "expr": "BJ-40"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Датчик атмосферного давления",
+   "unit": "кПа",
+   "expr": "BN"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Давление топлива в рейке/рампе",
+   "unit": "MПа",
+   "expr": "(BO*256+BP)/100"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Заданное давление топлива в рейке/рампе",
+   "unit": "MПа",
+   "expr": "(BQ*256+BR)/100"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Низкий уровень масла в двигателе",
+   "unit": "нет/да",
+   "expr": "{BU:6}"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Combo Качество моторного масла (%)",
+   "unit": "%",
+   "expr": "BV"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Напряжение на модуле ЭБУ",
+   "unit": "Volt",
+   "expr": "J*25.5/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Обороты двигателя",
+   "unit": "rmp",
+   "expr": "S*8160/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Скорость OBD",
+   "unit": "km/h",
+   "expr": "AJ"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Импульс форсунки",
+   "unit": "ms",
+   "expr": "(T*261.11/255)+(X*1.02/255)"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Желаемые обороты ХХ",
+   "unit": "rpm",
+   "expr": "AA*4080/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Напряжение датчика кислорода О2",
+   "unit": "mV",
+   "expr": "AB*4980/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Угол опереж зажиг по дат детонации 1 цил",
+   "unit": "°",
+   "expr": "N*95/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Угол опереж зажиг по дат детонации 2 цил",
+   "unit": "°",
+   "expr": "O*95/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Угол опереж зажиг по дат детонации 3 цил",
+   "unit": "°",
+   "expr": "P*95/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Угол опереж зажиг по дат детонации 4 цил",
+   "unit": "°",
+   "expr": "Q*95/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Положение дроссельной заслонки",
+   "unit": "%",
+   "expr": "AK*99/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Положение РХХ шагов",
+   "unit": "шагов",
+   "expr": "AC"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Напряжение на датчике ОЖ",
+   "unit": "Volt",
+   "expr": "L*4.97/255"
+  },
+  {
+   "command": "2101",
+   "header": "8211F1",
+   "name": "Opel Напряжение датчика температуры на впуске",
+   "unit": "Volt",
+   "expr": "K*4.97/255"
+  }
+ ]
+}

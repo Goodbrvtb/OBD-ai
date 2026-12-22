@@ -86,6 +86,7 @@ class DemoTransport : ObdTransport {
             c == "ATH0" -> { headersOn = false; "OK" }
             c == "ATH1" -> { headersOn = true; "OK" }
             c == "ATSP0" || c.startsWith("ATSP") -> "OK"
+            c.startsWith("ATV") || c == "ATSW00" || c == "ATFI" -> "OK"
             c == "ATAR" -> "OK"
             c.startsWith("ATSH") -> {
                 currentHeader = c.removePrefix("ATSH")
@@ -136,8 +137,10 @@ class DemoTransport : ObdTransport {
             c == "14FFFFFF" || c.startsWith("14") -> frame("54")
             c.startsWith("31") -> frame("71" + c.removePrefix("31").take(4) + "00")
             c.startsWith("2E") -> frame("6E" + c.removePrefix("2E").take(4))
+            c == "81" -> frame("C1")
             c == "1003" -> frame("5003")
             c == "1001" -> frame("5001")
+            c == "10A4" -> frame("50A4")
             c == "10C0" -> frame("50C0")
             c.startsWith("2F") -> {
                 val rest = c.removePrefix("2F")

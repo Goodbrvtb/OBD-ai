@@ -19,18 +19,22 @@ object ObdParsers {
         while (true) {
             val idx = hex.indexOf(sid, from)
             if (idx < 0) break
-            var i = idx + sid.length
+            val i = idx + sid.length
             val remaining = hex.length - i
             if (remaining < 2) break
-            val withCount = parseDtcPairs(hex, i + 2, decodeCountByte(hex, i))
-            val withoutCount = parseDtcPairs(hex, i, remaining / 4)
-            val chosen = when {
-                withCount.isNotEmpty() && looksLikeCount(hex, i) -> withCount
-                withoutCount.isNotEmpty() -> withoutCount
-                else -> withCount
+            // Счётчик кодов есть только у Mode 03 (43 03 ...); 47/4A идут парами DTC.
+            val hasCount = sid == "43" && looksLikeCount(hex, i)
+            if (hasCount) {
+                val count = decodeCountByte(hex, i)
+                codes.addAll(parseDtcPairs(hex, i + 2, count))
+                from = (i + 2 + count * 4).coerceAtLeast(i)
+            } else {
+                val next = findNextSidAligned(hex, sid, i)
+                val end = if (next >= 0) next else hex.length
+                codes.addAll(parseDtcPairs(hex, i, (end - i) / 4))
+                from = end.coerceAtLeast(i)
             }
-            codes.addAll(chosen)
-            from = idx + sid.length
+            if (from <= idx) from = idx + sid.length
         }
         return codes.toList()
     }
@@ -40,11 +44,22 @@ object ObdParsers {
         return hex.substring(i, i + 2).toIntOrNull(16) ?: 0
     }
 
-    /** Счётчик правдоподобен, если 1..32 и хватает байт на пары. */
+    /** Счётчик правдоподобен, если 1..32 и хватает байт на пары; 0 — нет сохранённых кодов. */
     private fun looksLikeCount(hex: String, i: Int): Boolean {
         val n = decodeCountByte(hex, i)
+        if (n == 0) return true
         if (n !in 1..32) return false
         return hex.length >= i + 2 + n * 4
+    }
+
+    /** Следующий ответ ЭБУ начинается с SID на границе пары DTC (4 hex-символа). */
+    private fun findNextSidAligned(hex: String, sid: String, from: Int): Int {
+        var p = from + 4
+        while (p + sid.length <= hex.length) {
+            if (hex.regionMatches(p, sid, 0, sid.length, ignoreCase = true)) return p
+            p += 4
+        }
+        return -1
     }
 
     private fun parseDtcPairs(hex: String, start: Int, maxCodes: Int): List<String> {

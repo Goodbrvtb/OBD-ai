@@ -20,6 +20,10 @@
             android:layout_height="wrap_content" android:layout_weight="1"
             android:text="@string/btn_stop"
             android:backgroundTint="@color/obd_btn_neutral" android:textColor="@android:color/white"/>
+        <Button android:id="@+id/btnAi" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/btn_ai"
+            android:backgroundTint="@color/obd_btn_primary" android:textColor="@android:color/white"/>
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent"

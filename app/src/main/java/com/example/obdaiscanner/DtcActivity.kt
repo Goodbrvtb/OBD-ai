@@ -19,8 +19,8 @@ class DtcActivity : BaseScreenActivity() {
     private lateinit var txtEcu: TextView
     private lateinit var listDtc: RecyclerView
     private lateinit var txtEmpty: TextView
-    private val adapter = DtcAdapter { code ->
-        DtcWebSearch.open(this, code, model.dtcTitle(code))
+    private val adapter = DtcAdapter { code, kind ->
+        DtcDetailsDialog.show(this, model, code, kind)
     }
 
     private sealed class Row {
@@ -54,18 +54,17 @@ class DtcActivity : BaseScreenActivity() {
         listDtc.visibility = View.GONE
         thread {
             try {
-                val (mil, count) = obd.readMilStatus()
-                val stored = obd.readDtcs()
-                val pending = obd.readPendingDtcs()
-                val permanent = try {
-                    obd.readPermanentDtcs()
-                } catch (_: Exception) {
-                    emptyList()
-                }
+                val snapshot = obd.readDtcSnapshot()
+                val mil = snapshot.milOn
+                val count = snapshot.milCount
+                val stored = snapshot.stored
+                val pending = snapshot.pending
+                val permanent = snapshot.permanent
                 ObdSession.milOn = mil
                 ObdSession.milCount = count
                 ObdSession.lastDtcs = stored
                 ObdSession.lastPendingDtcs = pending
+                ObdSession.lastPermanentDtcs = permanent
                 WorkLog.append(
                     "DTC: MIL=${if (mil) "ON" else "OFF"} count=$count " +
                         "stored=$stored pending=$pending permanent=$permanent"
@@ -98,9 +97,19 @@ class DtcActivity : BaseScreenActivity() {
         val obd = requireObdOrToast() ?: return
         thread {
             try {
-                obd.clearDtcs()
+                val result = obd.clearDtcsConfirmed()
+                if (!result.accepted) {
+                    runOnUi {
+                        txtEmpty.visibility = View.VISIBLE
+                        listDtc.visibility = View.GONE
+                        txtEmpty.text =
+                            "ЭБУ не подтвердил сброс: ${result.raw.take(40).ifBlank { "нет ответа" }}"
+                    }
+                    return@thread
+                }
                 ObdSession.lastDtcs = emptyList()
                 ObdSession.lastPendingDtcs = emptyList()
+                ObdSession.lastPermanentDtcs = emptyList()
                 ObdSession.milOn = false
                 ObdSession.milCount = 0
                 WorkLog.append("DTC сброшены")
@@ -168,7 +177,7 @@ class DtcActivity : BaseScreenActivity() {
     }
 
     private class DtcAdapter(
-        private val onCode: (String) -> Unit
+        private val onCode: (String, String) -> Unit
     ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         private var items: List<Row> = emptyList()
 
@@ -201,7 +210,7 @@ class DtcActivity : BaseScreenActivity() {
                     h.code.text = row.code
                     h.kind.text = row.kind
                     h.title.text = row.title
-                    h.itemView.setOnClickListener { onCode(row.code) }
+                    h.itemView.setOnClickListener { onCode(row.code, row.kind) }
                 }
             }
         }

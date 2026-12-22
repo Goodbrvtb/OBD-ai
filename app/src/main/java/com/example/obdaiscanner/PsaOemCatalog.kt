@@ -4,8 +4,8 @@ import android.content.Context
 import org.json.JSONObject
 
 /**
- * Полный OEM-каталог PSA (64 карты ЭБУ из FAP-данных стороннего сканера) + таблица
- * распознавания `reco` (identity → карта, 9369 номеров).
+ * Полный OEM-каталог PSA (64 карты ЭБУ) + таблица распознавания `reco`
+ * (identity → карта, 9369 номеров).
  * Индексы: hexStart=t/4, hexEnd=u/3, scale=y/5; Mode 21 + суффикс 8001.
  * Генератор: `tools/gen_psa_oem_full.py`.
  */
@@ -15,16 +15,16 @@ object PsaOemCatalog {
         val id: String,
         val title: String,
         val pids: List<PidDef>,
-        /** Имя ЭБУ из FAP, напр. EDC17C10. */
+        /** Имя ЭБУ, напр. EDC17C10. */
         val ecu: String = "",
-        /** Категория FAP: 0=INJECTION, 1=CLIM, 2=MF DISPLAY, 4=STEER, 8=GEARBOX. */
+        /** Категория: 0=INJECTION, 1=CLIM, 2=MF DISPLAY, 4=STEER, 8=GEARBOX. */
         val category: Int = 0,
         val categoryName: String = ""
     ) {
-        /** Mode 22 UDS-карты vs KWP Mode 21 (DPF/FAP). */
+        /** Mode 22 UDS-карты vs KWP Mode 21 (DPF). */
         val isMode22Map: Boolean
             get() = pids.any { it.command.uppercase().startsWith("22") }
-        val isMode21FapMap: Boolean
+        val isMode21Map: Boolean
             get() = pids.any {
                 val c = it.command.uppercase()
                 c.startsWith("21CB") || c.startsWith("21C9") || c.startsWith("21CA")
@@ -39,9 +39,9 @@ object PsaOemCatalog {
     }
 
     /**
-     * Результат FAP-style identify: 21FE / 2180 / 22F080 / 22F0FE → ASCII имя ЭБУ.
-     * @param identityNumber 3 байта из FAP-среза (21FE: 48..54, 22F0FE: 50..56) — ключ
-     *   таблицы распознавания `reco.crr`; null, если срез не число.
+     * Результат identify: 21FE / 2180 / 22F080 / 22F0FE → ASCII имя ЭБУ.
+     * @param identityNumber 3 байта из среза (21FE: 48..54, 22F0FE: 50..56) — ключ
+     *   таблицы распознавания `reco`; null, если срез не число.
      */
     data class EcuIdentity(
         val label: String,
@@ -67,7 +67,7 @@ object PsaOemCatalog {
     )
 
     const val OEM_FRAME_CMD = "21CB8001"
-    /** Порядок как в FAP: сначала KWP identity, затем UDS DID. */
+    /** Сначала KWP identity, затем UDS DID. */
     val IDENTIFY_CMDS: List<String> = listOf("21FE", "2180", "22F080", "22F0FE")
     private const val ASSET = "psa_oem_catalog.json"
     private const val RECO_ASSET = "psa_oem_reco.json"
@@ -77,11 +77,16 @@ object PsaOemCatalog {
         "VF3", "VF7", "VR3", "VR7", "UU1", "W0L", "W0V", "1C4", "VS7"
     )
 
+    /** id марки PSA в `assets/vehicles/index.json` — «режим PSA» выбран вручную. */
+    const val BRAND_ID = "psa"
+
     /** Бюджет автоподбора: не больше одной сигнатурной команды на карту. */
     private const val PROBE_BUDGET = 12
     /** Слепой поиск (identity неизвестна): шире бюджет + частые команды PSA первыми. */
     private const val PROBE_BUDGET_BLIND = 16
     private const val PROBE_TIMEOUT_MS = 900L
+    /** Бюджет перебора каналов при пробе карт: молчащие каналы не должны съесть минуту. */
+    private const val PROBE_CHANNELS_BUDGET_MS = 45_000L
     /** Ранний выход из пробы: карта уже уверенно опознана. */
     private const val EARLY_MATCH = 4
     private const val EARLY_COVERAGE = 0.25
@@ -97,7 +102,7 @@ object PsaOemCatalog {
     /** Выученные связки «метка ЭБУ → карта» в пределах сессии. */
     private val identityCache = HashMap<String, String>()
 
-    /** Таблица распознавания FAP (reco.crr/reco1.crr): identity → карта. */
+    /** Таблица распознавания (reco): identity → карта. */
     private val recoByIdentity = HashMap<Int, String>()
     private val recoByName = HashMap<String, String>()
 
@@ -105,9 +110,72 @@ object PsaOemCatalog {
     @Volatile private var identityAtMs = 0L
     private const val IDENTITY_TTL_MS = 3 * 60 * 1000L
 
-    /** Шина, на которой ответил ЭБУ: 7DF (broadcast) или 7E0 (физический ECM). */
-    @Volatile var busHeader: String = "7DF"
+    /**
+     * Канал OEM-диагностики, на котором ответил ЭБУ (CAN 6A8/665, KWP 8110F1, OBD 7DF).
+     * По умолчанию — штатный OBD-канал: до автодетекта адресация не меняется.
+     */
+    @Volatile var activeChannel: PsaChannel = PsaChannels.obdFunctional()
         private set
+
+    /** Канал подтверждён ответом ЭБУ — им можно пользоваться без повторного перебора. */
+    @Volatile private var channelVerified = false
+
+    /** Канал подтверждён кадрами ЭБУ (61/62 или 7F на верном адресе), не AT OK. */
+    val isChannelVerified: Boolean get() = channelVerified
+
+    /**
+     * Категория ЭБУ: 0=INJECTION … 8=GEARBOX.
+     * Задаётся на экране PSA-connect до identify.
+     */
+    @Volatile var ecuCategory: Int = PsaChannels.CATEGORY_INJECTION
+        private set
+
+    /** Идёт PSA bootstrap / identify — второй поток не стартует. */
+    @Volatile private var busBusy = false
+
+    /** Bootstrap уже выбрал карту в этой сессии — PsaActivity не гоняет повторный selectProfile. */
+    @Volatile var bootstrapReady: Boolean = false
+        private set
+
+    /** Заголовок активного канала (для тестов и логов): 6A8 / 8110F1 / 7DF / 7E0. */
+    val busHeader: String get() = activeChannel.header
+
+    private const val PREFS_PROT = "psa_prot"
+
+    /** Пауза между попытками prot_ (reference ~1000 ms). В тестах — 0. */
+    @Volatile var protRotateDelayMs: Long = 1000L
+
+    fun setEcuCategory(category: Int) {
+        ecuCategory = category.coerceIn(0, PsaChannels.ECU_NAMES.lastIndex)
+    }
+
+    /** `prot_<ecu>`: индекс варианта протокола для категории. */
+    fun savedProtIndex(context: Context, category: Int = ecuCategory): Int =
+        context.getSharedPreferences(PREFS_PROT, Context.MODE_PRIVATE)
+            .getInt("prot_$category", 0)
+
+    fun saveProtIndex(context: Context, category: Int, index: Int) {
+        context.getSharedPreferences(PREFS_PROT, Context.MODE_PRIVATE)
+            .edit().putInt("prot_$category", index).apply()
+    }
+
+    /**
+     * Захватить шину для одного PSA-потока. false — уже занята другим identify/scan.
+     */
+    fun tryBeginBusWork(tag: String): Boolean {
+        synchronized(this) {
+            if (busBusy) {
+                DebugLog.w("PSA шина занята — пропуск [$tag]")
+                return false
+            }
+            busBusy = true
+            return true
+        }
+    }
+
+    fun endBusWork() {
+        busBusy = false
+    }
 
     private fun loadReco(context: Context) {
         try {
@@ -160,10 +228,47 @@ object PsaOemCatalog {
     fun resetSession() {
         clearIdentityCache()
         identityAtMs = 0L
-        busHeader = "7DF"
+        activeChannel = PsaChannels.obdFunctional()
+        channelVerified = false
+        bootstrapReady = false
+        busBusy = false
+        ecuCategory = PsaChannels.CATEGORY_INJECTION
         lastIdentity = EcuIdentity.EMPTY
         activeProfileId = if (profiles.any { it.id == "v" }) "v"
         else profiles.firstOrNull()?.id ?: "v"
+    }
+
+    /** Карта активного профиля (нужна для выбора канала по категории). */
+    fun activeProfileOrNull(): OemProfile? =
+        profiles.firstOrNull { it.id == activeProfileId }
+
+    /**
+     * Порядок каналов для текущего ЭБУ: подтверждённый в этой сессии — первым,
+     * затем CAN/K-line, в конце — штатный OBD.
+     * По умолчанию уважает [lockedProtocol] (на CAN-машине не трогаем KWP).
+     * PSA bootstrap крутит KWP через [PsaChannels.channelForProt], не через этот список.
+     */
+    fun candidateChannels(
+        obd: ObdManager,
+        deep: Boolean = false,
+        allowKwpOnCan: Boolean = false
+    ): List<PsaChannel> {
+        val category = if (ecuCategory in PsaChannels.ECU_NAMES.indices) ecuCategory
+        else PsaChannels.categoryOf(activeProfileOrNull())
+        return PsaChannels.candidates(
+            category = category,
+            protocol = if (allowKwpOnCan) null else obd.lockedProtocol,
+            deep = deep,
+            preferredId = if (channelVerified) activeChannel.id else null,
+            allowKwpOnCan = allowKwpOnCan
+        )
+    }
+
+    /** Выставить активный канал (идемпотентно) — вызывается каждым циклом опроса. */
+    fun prepareActiveBus(obd: ObdManager): String {
+        val applied = obd.preparePsaOemBus(activeChannel)
+        if (!applied) channelVerified = false
+        return activeChannel.label
     }
 
     /** Режим 21/22 slice по абсолютным индексам кадра. */
@@ -285,11 +390,14 @@ object PsaOemCatalog {
     fun allSensors(): List<PidDef> =
         (OEM_21CB + MODE01_CORE).distinctBy { it.key() }
 
+    /** Только OEM-карта (без Mode 01) — основной список датчиков PSA режима. */
+    fun oemSensorsOnly(context: Context): List<PidDef> = oemPids(context)
+
     /** Подпись в спиннере: категория · ЭБУ · тип карты, при известном ЭБУ — имя сверху. */
     fun displayTitle(profile: OemProfile, identity: EcuIdentity = lastIdentity): String {
         val kind = when {
             profile.isMode22Map -> "UDS"
-            profile.isMode21FapMap -> "DPF"
+            profile.isMode21Map -> "DPF"
             else -> "OEM"
         }
         val name = profile.ecu.ifBlank { profile.id }
@@ -307,9 +415,8 @@ object PsaOemCatalog {
     }
 
     /**
-     * FAP-style identify: 21FE / 2180 / 22F080 / 22F0FE → имя семейства ЭБУ.
-     * Метка берётся не «самая длинная ASCII» (это обычно номер запчасти), а по
-     * рангу: известное семейство (EDC/MED/SID/DCM…) важнее номера.
+     * Identify: 21FE / 2180 / 22F080 / 22F0FE → имя семейства ЭБУ.
+     * Метка по рангу: известное семейство (EDC/MED/SID/DCM…) важнее номера.
      */
     fun identifyEcu(obd: ObdManager, reuseRecent: Boolean = true): EcuIdentity {
         if (reuseRecent && lastIdentity.isKnown &&
@@ -318,53 +425,148 @@ object PsaOemCatalog {
             DebugLog.d("PSA identify: reuse ${lastIdentity.label}")
             return lastIdentity
         }
-        obd.preparePsaOemBus(busHeader)
-        val rawByCmd = linkedMapOf<String, String>()
-        var bestLabel = ""
-        var bestCmd = ""
-        var bestRank = Int.MIN_VALUE
+        val channels = candidateChannels(obd)
+        DebugLog.sep("PSA identify: ${channels.size} каналов")
+        DebugLog.i(
+            "PSA identify: ЭБУ=${PsaChannels.ECU_NAMES.getOrElse(ecuCategory) { "?" }} " +
+                "порядок [${channels.joinToString(" → ") { it.label }}]"
+        )
+        var hit: ChannelIdentifyHit? = null
+        for (channel in channels) {
+            hit = identifyOnChannel(obd, channel)
+            if (hit.positive > 0 || hit.refusals > 0) break
+            hit = null
+        }
+        return finishIdentify(obd, hit, restoreIfSilent = true)
+    }
 
-        fun collect(): Int {
-            var positive = 0
-            for (cmd in IDENTIFY_CMDS) {
-                val raw = try {
-                    obd.sendCommand(cmd, timeoutMs = 1500).replace(" ", "").uppercase()
-                } catch (_: Exception) {
-                    ""
-                }
-                if (raw.isBlank()) continue
-                rawByCmd.putIfAbsent(cmd, raw)
-                if (!isPositiveFrame(raw, cmd)) continue
-                positive++
-                for (candidate in identityCandidates(raw, cmd)) {
-                    val cleaned = normalizeEcuLabel(candidate)
-                    if (cleaned.length < 3) continue
-                    val rank = identityRank(cleaned, cmd)
-                    if (rank > bestRank) {
-                        bestRank = rank
-                        bestLabel = cleaned
-                        bestCmd = cmd
-                    }
+    private data class ChannelIdentifyHit(
+        val channel: PsaChannel,
+        val frames: Map<String, String>,
+        val label: String,
+        val cmd: String,
+        val positive: Int,
+        val refusals: Int,
+        /** true если 21FE дал NODATA/ERROR/BUSY (нужна ротация prot_). */
+        val identify21FeFailed: Boolean
+    )
+
+    /**
+     * Один канал: apply → сессия → identify-команды.
+     * Не меняет [channelVerified], если тишина (для ротации prot_ снаружи).
+     */
+    private fun identifyOnChannel(obd: ObdManager, channel: PsaChannel): ChannelIdentifyHit {
+        val t0 = System.currentTimeMillis()
+        obd.applyPsaChannel(channel)
+        if (!channel.isObd) obd.enterPsaDiagnosticSession(channel)
+        val frames = linkedMapOf<String, String>()
+        val perCmd = StringBuilder()
+        var label = ""
+        var cmd = ""
+        var rank = Int.MIN_VALUE
+        var positive = 0
+        var refusals = 0
+        var feFailed = false
+        for (c in IDENTIFY_CMDS) {
+            val raw = try {
+                obd.sendCommand(c, timeoutMs = 1500).replace(" ", "").uppercase()
+            } catch (_: Exception) {
+                ""
+            }
+            perCmd.append(c).append('=')
+                .append(raw.take(18).ifBlank { "(пусто)" }).append(' ')
+            if (raw.isBlank()) {
+                if (c == "21FE") feFailed = true
+                continue
+            }
+            frames.putIfAbsent(c, raw)
+            if (!isPositiveFrame(raw, c)) {
+                val digits = raw.filter { it in '0'..'9' || it in 'A'..'F' }
+                if (isNegativeResponse(digits)) refusals++
+                if (c == "21FE" && isIdentifyBusFailure(raw)) feFailed = true
+                continue
+            }
+            positive++
+            for (candidate in identityCandidates(raw, c)) {
+                val cleaned = normalizeEcuLabel(candidate)
+                if (cleaned.length < 3) continue
+                val r = identityRank(cleaned, c)
+                if (r > rank) {
+                    rank = r
+                    label = cleaned
+                    cmd = c
                 }
             }
-            return positive
+        }
+        val ms = System.currentTimeMillis() - t0
+        if (positive == 0 && refusals == 0) {
+            DebugLog.d("PSA identify [${channel.label}] $ms ms: ${perCmd.toString().trim()}")
+            if (frames["21FE"].isNullOrBlank() ||
+                frames["21FE"]?.let { isIdentifyBusFailure(it) } == true
+            ) {
+                feFailed = true
+            }
+        } else if (positive == 0 && refusals > 0) {
+            DebugLog.w(
+                "PSA identify [${channel.label}]: ЭБУ ответил отказом ($refusals) — " +
+                    "адрес верный, канал подтверждён"
+            )
+        } else {
+            DebugLog.i(
+                "PSA identify [${channel.label}] $ms ms: ${perCmd.toString().trim()}\n" +
+                    "  ответов=$positive/${IDENTIFY_CMDS.size} метка=${label.ifBlank { "—" }} " +
+                    "rank=$rank через ${cmd.ifBlank { "—" }}"
+            )
+        }
+        return ChannelIdentifyHit(channel, frames, label, cmd, positive, refusals, feFailed)
+    }
+
+    /** NODATA / UNABLE / ERROR / BUSY / DATA — сигнал крутить prot_ (reference). */
+    private fun isIdentifyBusFailure(raw: String): Boolean {
+        val up = raw.uppercase()
+        return up.contains("NODATA") || up.contains("NO DATA") ||
+            up.contains("UNABLE") || up.contains("ERROR") ||
+            up.contains("BUSY") || up.contains("STOPPED") ||
+            (up.contains("DATA") && !up.contains("61") && !up.contains("62"))
+    }
+
+    private fun finishIdentify(
+        obd: ObdManager,
+        hit: ChannelIdentifyHit?,
+        restoreIfSilent: Boolean
+    ): EcuIdentity {
+        var rawByCmd: Map<String, String> = emptyMap()
+        var bestLabel = ""
+        var bestCmd = ""
+        var answered = 0
+
+        if (hit != null && (hit.positive > 0 || hit.refusals > 0)) {
+            rawByCmd = hit.frames
+            bestLabel = hit.label
+            bestCmd = hit.cmd
+            answered = hit.positive
+            activeChannel = hit.channel
+            channelVerified = true
+            DebugLog.i(
+                if (hit.positive > 0) "PSA канал подтверждён ЭБУ: ${hit.channel.label}"
+                else "PSA канал подтверждён ЭБУ (7F): ${hit.channel.label}"
+            )
+        } else {
+            activeChannel = PsaChannels.obdFunctional()
+            channelVerified = false
+            DebugLog.w("PSA identify: ни один канал не ответил")
+            if (restoreIfSilent) {
+                obd.restoreObdBusAfterPsa()
+                obd.adapterStateLine()
+            }
         }
 
-        if (collect() == 0 && busHeader != "7E0") {
-            // Блок может отвечать только на физический адрес — как и в пробе карт.
-            DebugLog.w("PSA identify: 7DF молчит → повтор на ATSH7E0")
-            obd.preparePsaOemBus("7E0")
-            if (collect() > 0) busHeader = "7E0"
-        } else if (bestLabel.isEmpty() && identityNumberFrom(rawByCmd) == null &&
-            busHeader != "7E0" && rawByCmd.isNotEmpty()
-        ) {
-            // Кадры были, но метки и номера в них нет — возможно, ответил не тот адрес.
-            DebugLog.w("PSA identify: метки нет → повтор на ATSH7E0")
-            obd.preparePsaOemBus("7E0")
-            rawByCmd.clear()
-            bestRank = Int.MIN_VALUE
-            if (collect() > 0) busHeader = "7E0"
+        if (answered > 0) {
+            DebugLog.i(
+                "PSA identity: канал ${activeChannel.label} (${answered}/${IDENTIFY_CMDS.size} ответов)"
+            )
         }
+
         val identity = if (bestLabel.isEmpty()) {
             EcuIdentity.EMPTY.copy(
                 rawByCmd = rawByCmd,
@@ -377,7 +579,6 @@ object PsaOemCatalog {
                 family = familyFromLabel(bestLabel),
                 sourceCmd = bestCmd,
                 rawByCmd = rawByCmd,
-                // FAP: отвечает 22xxxx → UDS-карта; 21xx → KWP/DPF-карта.
                 preferMode22 = bestCmd.startsWith("22"),
                 identityNumber = identityNumberFrom(rawByCmd)
             )
@@ -389,20 +590,19 @@ object PsaOemCatalog {
             DebugLog.i(
                 "PSA identify → ${identity.label} family=${identity.family} " +
                     "via ${identity.sourceCmd} mode22=${identity.preferMode22} " +
-                    "id=${identity.identityHex ?: "—"} bus=$busHeader"
+                    "id=${identity.identityHex ?: "—"} bus=${activeChannel.label}"
             )
         } else {
-            // Диагностика для «чужого» ЭБУ: что именно ответило на identify-команды.
             val preview = rawByCmd.entries.joinToString("; ") { (c, r) ->
                 "$c→${r.take(28).ifBlank { "—" }}"
             }.ifBlank { "нет кадров" }
-            DebugLog.w("PSA identify: метка не получена, bus=$busHeader, $preview")
-            WorkLog.append("PSA identity: не опознан, bus=$busHeader, $preview")
+            DebugLog.w("PSA identify: метка не получена, bus=${activeChannel.label}, $preview")
+            WorkLog.append("PSA identity: не опознан, bus=${activeChannel.label}, $preview")
         }
         return identity
     }
 
-    /** 3 байта из FAP-срезов (21FE: 48..54, 22F0FE: 50..56) — ключ таблицы reco. */
+    /** 3 байта из срезов (21FE: 48..54, 22F0FE: 50..56) — ключ таблицы reco. */
     internal fun identityNumberFrom(rawByCmd: Map<String, String>): Int? {
         val slices = listOf("21FE" to (48 to 54), "22F0FE" to (50 to 56))
         for ((cmd, range) in slices) {
@@ -419,10 +619,10 @@ object PsaOemCatalog {
         return null
     }
 
-    /** Срезы FAP по символам hex-кадра (start включительно, end исключительно):
+    /** Срезы по символам hex-кадра (start включительно, end исключительно):
      * 21FE/22F0FE — 3-байтовый номер ЭБУ, 2180/22F080 — 5-байтовая ASCII-метка.
      */
-    internal fun fapIdentitySlices(command: String): List<Pair<Int, Int>> =
+    internal fun identitySlices(command: String): List<Pair<Int, Int>> =
         when (command.uppercase()) {
             "21FE" -> listOf(48 to 54)
             "22F0FE" -> listOf(50 to 56)
@@ -431,12 +631,16 @@ object PsaOemCatalog {
             else -> emptyList()
         }
 
-    /** Кандидаты в метку ЭБУ: полезная нагрузка после маркера + FAP-срезы. */
+    @Deprecated("Use identitySlices", ReplaceWith("identitySlices(command)"))
+    internal fun fapIdentitySlices(command: String): List<Pair<Int, Int>> =
+        identitySlices(command)
+
+    /** Кандидаты в метку ЭБУ: полезная нагрузка после маркера + срезы. */
     internal fun identityCandidates(hexRaw: String, command: String): List<String> {
         val digits = hexRaw.filter { it in '0'..'9' || it in 'A'..'F' }
         val out = LinkedHashSet<String>()
         extractAsciiPayload(hexRaw, positiveMarker(command))?.let { out += it }
-        fapIdentitySlices(command).forEach { (from, to) ->
+        identitySlices(command).forEach { (from, to) ->
             if (from >= 0 && to <= digits.length && to > from) {
                 asciiOfHex(digits.substring(from, to))?.let { out += it }
             }
@@ -477,6 +681,133 @@ object PsaOemCatalog {
         return SelectResult(chosen, identity, score)
     }
 
+    data class BootstrapResult(
+        val identity: EcuIdentity,
+        val profile: OemProfile,
+        val score: Int,
+        val channelVerified: Boolean,
+        val channelLabel: String,
+        val note: String
+    )
+
+    /**
+     * PSA bootstrap: категория ЭБУ → ротация prot_ (CAN↔KWP) → identify → reco/карта.
+     * Без Mode 01 и без параллельного discoverSupportedPids.
+     */
+    fun psaBootstrap(
+        context: Context,
+        obd: ObdManager,
+        category: Int = ecuCategory
+    ): BootstrapResult? {
+        if (!tryBeginBusWork("psaBootstrap")) return null
+        return try {
+            ensureLoaded(context)
+            setEcuCategory(category)
+            val mod = PsaChannels.protModulus(category)
+            val startProt = savedProtIndex(context, category).coerceIn(0, mod - 1)
+            DebugLog.sep("PSA bootstrap")
+            DebugLog.i(
+                "PSA: ЭБУ=${PsaChannels.ECU_NAMES.getOrElse(category) { "?" }} " +
+                    "prot_$category start=$startProt (mod=$mod)"
+            )
+
+            var identity = EcuIdentity.EMPTY
+            var hit: ChannelIdentifyHit? = null
+            for (attempt in 0 until mod) {
+                val prot = (startProt + attempt) % mod
+                saveProtIndex(context, category, prot)
+                val channel = PsaChannels.channelForProt(category, prot)
+                DebugLog.i("PSA bootstrap: prot_$category=$prot → ${channel.label}")
+                hit = identifyOnChannel(obd, channel)
+                if (hit.positive > 0 || hit.refusals > 0) {
+                    identity = finishIdentify(obd, hit, restoreIfSilent = false)
+                    break
+                }
+                // Тишина / fail 21FE → следующая prot_ после паузы (reference e()+d(1000)).
+                DebugLog.w(
+                    "PSA bootstrap: молчит ${channel.label} " +
+                        "(21FE fail=${hit.identify21FeFailed}) → следующий prot_"
+                )
+                hit = null
+                val delay = protRotateDelayMs
+                if (attempt < mod - 1 && delay > 0) Thread.sleep(delay)
+            }
+
+            if (!channelVerified) {
+                // Deep: остальные CAN ЭБУ (prot 0), без Mode 01.
+                DebugLog.i("PSA bootstrap: deep по другим ЭБУ")
+                val primaryHeader = PsaChannels.channelForProt(category, 0).header
+                val deepChannels = PsaChannels.ECU_NAMES.indices
+                    .filter { it != category }
+                    .map { PsaChannels.canForEcu(it, atvMode = 0) }
+                    .filter { it.header != primaryHeader }
+                for (channel in deepChannels) {
+                    hit = identifyOnChannel(obd, channel)
+                    if (hit.positive > 0 || hit.refusals > 0) {
+                        identity = finishIdentify(obd, hit, restoreIfSilent = false)
+                        break
+                    }
+                    hit = null
+                }
+            }
+
+            if (!channelVerified) {
+                identity = finishIdentify(obd, null, restoreIfSilent = true)
+                val next = (startProt + 1) % mod
+                saveProtIndex(context, category, next)
+                DebugLog.w("PSA bootstrap: каналы молчат → prot_$category=$next")
+            }
+
+            // Проба карты не должна перезаписать успех identify (лог #8).
+            val identifyVerified = channelVerified
+            val identifyChannel = activeChannel
+            val (profile, score) = autoSelectProfileScored(context, obd, identity)
+            if (identifyVerified && !channelVerified) {
+                channelVerified = true
+                activeChannel = identifyChannel
+                DebugLog.w(
+                    "PSA bootstrap: восстановлен канал identify ${identifyChannel.label} " +
+                        "после пробы"
+                )
+            }
+            bootstrapReady = true
+            val verified = channelVerified || identifyVerified
+            val note = buildString {
+                append("PSA: ${identity.label} (${identity.family}) → карта ${profile.id}, ")
+                append("${profile.pids.size} PID, score=$score, ")
+                append(
+                    when {
+                        verified && identity.isKnown ->
+                            "канал подтверждён ЭБУ: ${activeChannel.label}"
+                        verified ->
+                            "канал подтверждён ЭБУ: ${activeChannel.label} (метка не в reco)"
+                        else ->
+                            "ЭБУ не ответил на PSA-каналах, bus=${activeChannel.label}"
+                    }
+                )
+            }
+            DebugLog.i(note)
+            WorkLog.append(note)
+            BootstrapResult(
+                identity = identity,
+                profile = profile,
+                score = score,
+                channelVerified = verified,
+                channelLabel = activeChannel.label,
+                note = note
+            )
+        } finally {
+            endBusWork()
+        }
+    }
+
+    @Deprecated("Use psaBootstrap", ReplaceWith("psaBootstrap(context, obd, category)"))
+    fun fapBootstrap(
+        context: Context,
+        obd: ObdManager,
+        category: Int = ecuCategory
+    ): BootstrapResult? = psaBootstrap(context, obd, category)
+
     fun autoSelectProfile(
         context: Context,
         obd: ObdManager,
@@ -487,7 +818,7 @@ object PsaOemCatalog {
      * Автовыбор карты + счёт (сколько датчиков карты декодировалось из проб).
      *
      * Порядок: выученный кэш по метке ЭБУ → совпадение id карты с меткой →
-     * проба сигнатурных команд по одной на карту (FAP-стиль) с ранним выходом.
+     * проба сигнатурных команд по одной на карту с ранним выходом.
      * Раньше проба брала первые 24 команды каталога — все из Mode-22 карт,
      * поэтому Mode-21 карты не получали кадров и выбор всегда падал на "v".
      */
@@ -509,7 +840,7 @@ object PsaOemCatalog {
             }
         }
 
-        // Таблица распознавания FAP: номер/имя ЭБУ → карта, без единой пробы.
+        // Таблица распознавания: номер/имя ЭБУ → карта, без единой пробы.
         val recoId = profileIdForIdentity(identity)
         val recoProfile = recoId?.let { id -> profiles.firstOrNull { it.id == id } }
         if (recoProfile != null) {
@@ -536,7 +867,6 @@ object PsaOemCatalog {
             }
         }
 
-        obd.preparePsaOemBus(busHeader)
         val frames = probeSignatureFrames(obd, identity)
         val best = chooseByProbes(frames, identity)
         val chosen = best ?: fallbackProfile(identity) ?: profiles.first()
@@ -612,22 +942,26 @@ object PsaOemCatalog {
         val total: Int,
         val bus: String,
         val answered: List<Pair<String, String>>,
-        val profile: OemProfile?
+        val profile: OemProfile?,
+        /** Перебранные каналы (CAN-таблица + K-line + OBD) — для лога и экрана. */
+        val channelsTried: List<String> = emptyList()
     )
 
     /**
      * Глубокий поиск: перебирает ВСЕ команды каталога (а не только 12 сигнатурных)
-     * на 7DF, при полной тишине — на физическом 7E0. Возвращает всё, что ответило,
-     * и лучшую карту. Нужен для ЭБУ, которых нет в плане проб.
+     * на каналах PSA (CAN 6A8/665, 9 адресов ЭБУ, K-line 8110F1), в конце — OBD 7DF/7E0.
+     * Возвращает всё, что ответило, и лучшую карту.
      */
     fun deepProbe(
         obd: ObdManager,
         timeoutMs: Long = 700,
-        budgetMs: Long = 60_000
+        budgetMs: Long = 60_000,
+        allChannels: Boolean = true
     ): DeepProbeResult {
         val cmds = allCommands()
         val frames = linkedMapOf<String, String>()
         val answered = mutableListOf<Pair<String, String>>()
+        val tried = mutableListOf<String>()
         val deadline = System.currentTimeMillis() + budgetMs
 
         fun sweep(): Int {
@@ -649,23 +983,42 @@ object PsaOemCatalog {
             return hits
         }
 
-        obd.preparePsaOemBus(busHeader)
-        var hits = sweep()
-        if (hits == 0 && busHeader != "7E0") {
-            DebugLog.w("PSA deep: 7DF молчит → 7E0")
-            obd.preparePsaOemBus("7E0")
-            busHeader = "7E0"
+        var hits = 0
+        val deepChannels = candidateChannels(obd, deep = allChannels)
+        DebugLog.sep("PSA deep: ${deepChannels.size} каналов × ${cmds.size} команд")
+        for (channel in deepChannels) {
+            if (System.currentTimeMillis() > deadline) {
+                DebugLog.w("PSA deep: бюджет ${budgetMs} ms исчерпан на ${channel.label}")
+                break
+            }
+            val t0 = System.currentTimeMillis()
+            obd.applyPsaChannel(channel)
+            if (!channel.isObd) obd.enterPsaDiagnosticSession(channel)
+            tried += channel.label
             hits = sweep()
+            DebugLog.d(
+                "PSA deep [${channel.label}]: +$hits ответов за ${System.currentTimeMillis() - t0} ms"
+            )
+            if (hits > 0) {
+                activeChannel = channel
+                channelVerified = true
+                DebugLog.i("PSA канал подтверждён ЭБУ (deep): ${channel.label}")
+                break
+            }
+        }
+        if (hits == 0) {
+            DebugLog.w("PSA deep: молчат все каналы ($tried)")
+            obd.adapterStateLine()
         }
         val best = chooseByProbes(frames, lastIdentity)
         DebugLog.i(
-            "PSA deep: ${answered.size}/${cmds.size} ответили, bus=$busHeader, " +
-                "карта=${best?.id ?: "—"}"
+            "PSA deep: ${answered.size}/${cmds.size} ответили, bus=${activeChannel.label}, " +
+                "каналы=$tried, карта=${best?.id ?: "—"}"
         )
-        return DeepProbeResult(cmds.size, busHeader, answered, best)
+        return DeepProbeResult(cmds.size, activeChannel.label, answered, best, tried)
     }
 
-    /** Проба сигнатурных команд; если broadcast 7DF молчит — повтор на физическом ECM. */
+    /** Проба сигнатурных команд; каналы перебираются, пока хоть один не ответит. */
     private fun probeSignatureFrames(
         obd: ObdManager,
         identity: EcuIdentity
@@ -677,19 +1030,60 @@ object PsaOemCatalog {
             else PROBE_BUDGET_BLIND
         )
         DebugLog.i("PSA проба: ${plan.size} команд (${plan.joinToString(",")})")
-        val frames = runProbePlan(obd, plan, identity)
-        if (frames.isNotEmpty()) return frames
-
-        // Часть PSA-блоков не отвечает на функциональный адрес — пробуем физический ECM.
-        DebugLog.w("PSA проба: 7DF молчит → повтор на ATSH7E0")
-        obd.preparePsaOemBus("7E0")
-        busHeader = "7E0"
-        val physical = runProbePlan(obd, plan, identity)
-        if (physical.isEmpty()) {
-            obd.preparePsaOemBus("7DF")
-            busHeader = "7DF"
+        // Если identify уже подтвердил канал — не крутим sibling с ATCRA и не уходим на 7DF
+        // (лог #8: повтор ATCRA убивал ответы).
+        val channels = if (channelVerified) {
+            listOf(activeChannel)
+        } else {
+            candidateChannels(obd)
         }
-        return physical
+        DebugLog.i("PSA проба: каналы [${channels.joinToString(" → ") { it.label }}]")
+        val hadVerified = channelVerified
+        val verifiedChannel = activeChannel
+        val deadline = System.currentTimeMillis() + PROBE_CHANNELS_BUDGET_MS
+        for ((index, channel) in channels.withIndex()) {
+            if (System.currentTimeMillis() > deadline) {
+                DebugLog.w("PSA проба: бюджет каналов исчерпан, не проверено ${channels.size - index}")
+                obd.adapterStateLine()
+                break
+            }
+            val t0 = System.currentTimeMillis()
+            obd.applyPsaChannel(channel)
+            if (!channel.isObd) obd.enterPsaDiagnosticSession(channel)
+            val frames = runProbePlan(obd, plan, identity)
+            val ms = System.currentTimeMillis() - t0
+            if (frames.isEmpty()) {
+                DebugLog.d("PSA проба [${channel.label}]: 0/${plan.size} ответов за $ms ms")
+                continue
+            }
+            DebugLog.i(
+                "PSA проба [${channel.label}]: ${frames.size}/${plan.size} ответов за $ms ms, " +
+                    "кадры=${frames.keys.joinToString(",")}"
+            )
+            activeChannel = channel
+            channelVerified = true
+            DebugLog.i("PSA канал подтверждён ЭБУ (проба): ${channel.label}")
+            return frames
+        }
+        if (hadVerified) {
+            // Identify уже нашёл ЭБУ — не обнуляем verified и не уходим на OBD 7DF.
+            activeChannel = verifiedChannel
+            channelVerified = true
+            DebugLog.w(
+                "PSA проба: кадры не набраны на ${verifiedChannel.label}, " +
+                    "но канал identify сохранён"
+            )
+            obd.applyPsaChannel(verifiedChannel)
+            if (!verifiedChannel.isObd) obd.enterPsaDiagnosticSession(verifiedChannel)
+            return emptyMap()
+        }
+        // Никто не ответил и identify не подтверждал — штатная OBD-адресация.
+        DebugLog.w("PSA проба: молчат все каналы (${channels.joinToString { it.label }})")
+        obd.adapterStateLine()
+        activeChannel = PsaChannels.obdFunctional()
+        channelVerified = false
+        obd.restoreObdBusAfterPsa()
+        return emptyMap()
     }
 
     private fun runProbePlan(
@@ -698,14 +1092,23 @@ object PsaOemCatalog {
         identity: EcuIdentity
     ): Map<String, String> {
         val frames = linkedMapOf<String, String>()
+        // Что именно пришло вместо ответа: «NODATA» и «7F 21 12» — разные диагнозы.
+        val misses = mutableListOf<String>()
+        var refusals = 0
         for (cmd in plan) {
             val raw = try {
                 obd.sendCommand(cmd, timeoutMs = PROBE_TIMEOUT_MS)
                     .replace(" ", "").uppercase()
             } catch (_: Exception) {
+                misses += "$cmd=исключение"
                 continue
             }
-            if (!isPositiveFrame(raw, cmd)) continue
+            if (!isPositiveFrame(raw, cmd)) {
+                val digits = raw.filter { it in '0'..'9' || it in 'A'..'F' }
+                if (raw.isNotBlank() && isNegativeResponse(digits)) refusals++
+                misses += "$cmd=${raw.take(18).ifBlank { "(пусто)" }}"
+                continue
+            }
             frames[cmd] = raw
             val best = chooseByProbes(frames, identity) ?: continue
             val matched = matchedCount(best, frames)
@@ -713,6 +1116,20 @@ object PsaOemCatalog {
             if (matched >= EARLY_MATCH && coverage >= EARLY_COVERAGE) {
                 DebugLog.i("PSA проба: ранний выход на ${best.id} ($matched/${best.pids.size})")
                 break
+            }
+        }
+        if (frames.isEmpty()) {
+            val channel = obd.psaChannel?.label ?: "?"
+            DebugLog.d(
+                "PSA проба [$channel]: ответов нет, было: " +
+                    misses.take(8).joinToString(" ").ifBlank { "—" }
+            )
+            // 7F <SID> <код>: адрес и канал верные, но сервис/сессия не приняты.
+            if (refusals > 0) {
+                DebugLog.w(
+                    "PSA проба [$channel]: ЭБУ ответил отказом ($refusals из ${plan.size}) — " +
+                        "канал верный, нужен вход в сессию (10C0/10A4/1003) или другой сервис"
+                )
             }
         }
         return frames
@@ -762,9 +1179,9 @@ object PsaOemCatalog {
         if (!identity.isKnown) return 0
         var score = 0
         if (identity.preferMode22 && prof.isMode22Map) score += 8
-        if (!identity.preferMode22 && prof.isMode21FapMap) score += 8
+        if (!identity.preferMode22 && prof.isMode21Map) score += 8
         when (identity.family) {
-            "DCM", "SID" -> if (prof.isMode21FapMap) score += 4
+            "DCM", "SID" -> if (prof.isMode21Map) score += 4
             "EDC17", "MED17", "MD1" -> if (prof.isMode22Map) score += 4
         }
         return score
@@ -772,8 +1189,8 @@ object PsaOemCatalog {
 
     private fun familyRank(prof: OemProfile, identity: EcuIdentity): Int = when {
         identity.preferMode22 && prof.isMode22Map -> 0
-        !identity.preferMode22 && prof.isMode21FapMap -> 0
-        identity.preferMode22 && prof.isMode21FapMap -> 2
+        !identity.preferMode22 && prof.isMode21Map -> 0
+        identity.preferMode22 && prof.isMode21Map -> 2
         !identity.preferMode22 && prof.isMode22Map -> 2
         else -> 1
     }
@@ -783,8 +1200,8 @@ object PsaOemCatalog {
             return profiles.filter { it.isMode22Map }.maxByOrNull { it.pids.size }
         }
         // Неизвестный ЭБУ: дефолтная DPF-карта PSA (EDC17C10_BR2 = v), иначе самая широкая Mode 21.
-        profiles.firstOrNull { it.id == "v" && it.isMode21FapMap }?.let { return it }
-        return profiles.filter { it.isMode21FapMap }.maxByOrNull { it.pids.size }
+        profiles.firstOrNull { it.id == "v" && it.isMode21Map }?.let { return it }
+        return profiles.filter { it.isMode21Map }.maxByOrNull { it.pids.size }
             ?: profiles.firstOrNull()
     }
 
@@ -847,10 +1264,22 @@ object PsaOemCatalog {
     /** Кадр положительный и содержит маркер именно этой команды. */
     fun isPositiveFrame(raw: String, command: String): Boolean {
         if (!isPositiveFrame(raw)) return false
-        val marker = positiveMarker(command)
-        if (marker.isEmpty()) return true
         val digits = raw.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
-        return payloadStart(digits, marker) != null
+        return resolvePayloadMarker(digits, command) != null
+    }
+
+    /**
+     * Маркер полезной нагрузки: штатный `61xx`/`62xxxx`, либо PSA-quirk **`61FF`**
+     * для Mode 21 (лог #8: `21C38001` → `61FF…` вместо `61C3`).
+     * null — маркера нет.
+     */
+    fun resolvePayloadMarker(digits: String, command: String): String? {
+        val marker = positiveMarker(command)
+        if (marker.isEmpty()) return ""
+        if (payloadStart(digits, marker) != null) return marker
+        val cmd = command.uppercase()
+        if (cmd.startsWith("21") && payloadStart(digits, "61FF") != null) return "61FF"
+        return null
     }
 
     /**
@@ -906,7 +1335,7 @@ object PsaOemCatalog {
 
     private fun decodeSlice(def: PidDef, hexRaw: String): Double? {
         val digits = hexRaw.uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
-        val marker = positiveMarker(def.command)
+        val marker = resolvePayloadMarker(digits, def.command) ?: return null
         val base = if (marker.isEmpty()) 0
         else payloadStart(digits, marker) ?: return null
         val frame = digits.substring(base)
@@ -933,9 +1362,20 @@ object PsaOemCatalog {
     }
 
     fun isPsaSession(): Boolean =
-        ObdSession.brandId.equals("psa", ignoreCase = true) ||
+        ObdSession.brandId.equals(BRAND_ID, ignoreCase = true) ||
             ObdSession.profileLabel.contains("PSA", ignoreCase = true) ||
             looksLikePsaVin(ObdSession.vin)
+
+    /** Марка PSA выбрана вручную на экране «Подключение» — пользователь уже в PSA-режиме. */
+    fun isPsaBrandChosen(brandId: String?): Boolean =
+        brandId.equals(BRAND_ID, ignoreCase = true)
+
+    /**
+     * Спрашивать ли «открыть окно PSA или продолжить в универсальном OBD».
+     * При ручном выборе марки PSA не спрашиваем: предлагать уход в универсальный
+     * (авто) режим незачем — сразу открываем PSA.
+     */
+    fun needsPsaOffer(chosenBrandId: String?): Boolean = !isPsaBrandChosen(chosenBrandId)
 
     /** Минимальный fallback, если asset не загрузился. */
     private val OEM_21CB_FALLBACK: List<PidDef> = listOf(

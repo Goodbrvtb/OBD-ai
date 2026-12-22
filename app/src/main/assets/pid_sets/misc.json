@@ -1,0 +1,442 @@
+{
+ "id": "misc",
+ "title": "Прочие — Suzuki, Subaru, Daihatsu, Fiat, Mercedes, Ford, VW",
+ "description": "Swift, Forester ABS, Terios Kid, Doblo 1.4 8v, W203 CDI, Focus 1.8 TDCi/Focus II, VW T5 и Haldex Kodiaq.",
+ "initString": "ATSP5\\nATSH8111F1",
+ "pids": [
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Температура ОЖ",
+   "unit": "град C",
+   "expr": "O-40"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Обороты",
+   "unit": "об/мин",
+   "expr": "U*64+V*63/255"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Скорость",
+   "unit": "км/час",
+   "expr": "W"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Угол опережения зажигания",
+   "unit": "град",
+   "expr": "X/2-64"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Температура наружного воздуха",
+   "unit": "град C",
+   "expr": "Y-40"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Датчик MAF",
+   "unit": "гр/сек",
+   "expr": "(Z*256+AA)*0.01"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Открытие дроссельной заслонки %",
+   "unit": "%",
+   "expr": "AB*100/255"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Датчик кислорода передний",
+   "unit": "вольт",
+   "expr": "AD*1.28/255"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Датчик кислорода задний",
+   "unit": "вольт",
+   "expr": "AE*1.28/255"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Заданные обороты хх",
+   "unit": "об/мин",
+   "expr": "AJ*2000/255"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Время впрыска топлива",
+   "unit": "мсек",
+   "expr": "(AL*256+AM)*0.001"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Напряжение батареи",
+   "unit": "вольт",
+   "expr": "AX*20/255"
+  },
+  {
+   "command": "2100",
+   "header": "8011F1",
+   "name": "Swift Уровень топлива литры(40л)",
+   "unit": "литры",
+   "expr": "BA*40/255"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Forester ABS_CM Power voltage",
+   "unit": "Volt",
+   "expr": "I*20.4/255"
+  },
+  {
+   "command": "2101",
+   "header": "8028F1",
+   "name": "Forester Main Relay monitor voltage",
+   "unit": "Volt",
+   "expr": "M*20.4/255"
+  },
+  {
+   "command": "2100",
+   "header": "8028F1",
+   "name": "Forester Front left speed",
+   "unit": "km/h",
+   "expr": "(B+C*256)*3686/65535"
+  },
+  {
+   "command": "2100",
+   "header": "8028F1",
+   "name": "Forester Front right speed",
+   "unit": "km/h",
+   "expr": "(D+E*256)*3686/65535"
+  },
+  {
+   "command": "2100",
+   "header": "8028F1",
+   "name": "Forester Rear left speed",
+   "unit": "km/h",
+   "expr": "(F+G*256)*3686/65535"
+  },
+  {
+   "command": "2100",
+   "header": "8028F1",
+   "name": "Forester Rear right speed",
+   "unit": "km/h",
+   "expr": "(H+I*256)*3686/65535"
+  },
+  {
+   "command": "210401",
+   "header": "8310F0",
+   "name": "Расчетная нагрузка на двигатель",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "210501",
+   "header": "8310F0",
+   "name": "Температура охлаждающей жидкости",
+   "unit": "°C",
+   "expr": "A-40"
+  },
+  {
+   "command": "210801",
+   "header": "8310F0",
+   "name": "Кратковременная топливная коррекция.Банк 2",
+   "unit": "%",
+   "expr": "A"
+  },
+  {
+   "command": "210901",
+   "header": "8310F0",
+   "name": "Долговременная топливная коррекция.Банк 2",
+   "unit": "%",
+   "expr": "A"
+  },
+  {
+   "command": "210A01",
+   "header": "8310F0",
+   "name": "Давление топлива",
+   "unit": "-",
+   "expr": "A*3"
+  },
+  {
+   "command": "210B01",
+   "header": "8310F0",
+   "name": "Абсолютное давление во впускном коллекторе",
+   "unit": "кПа",
+   "expr": "A"
+  },
+  {
+   "command": "210B01",
+   "header": "8310F0",
+   "name": "Расход воздуха на впуске (расчет по MAP)",
+   "unit": "гр/сек",
+   "expr": "A*371.6/255"
+  },
+  {
+   "command": "210B01",
+   "header": "8310F0",
+   "name": "Расход топлива мгновенный (расчет по MAP)",
+   "unit": "мл/час",
+   "expr": "A*143109/255"
+  },
+  {
+   "command": "210B01",
+   "header": "8310F0",
+   "name": "Расход топлива мгновенный (расчет по MAP)",
+   "unit": "л/100км",
+   "expr": "A*56.12/255"
+  },
+  {
+   "command": "210C01",
+   "header": "8310F0",
+   "name": "Обороты двигателя",
+   "unit": "об/мин",
+   "expr": "(A*64)+(B*0.25)"
+  },
+  {
+   "command": "210D01",
+   "header": "8310F0",
+   "name": "Скорость автомобиля",
+   "unit": "км/час",
+   "expr": "A"
+  },
+  {
+   "command": "210E01",
+   "header": "8310F0",
+   "name": "Угол опережения зажигания",
+   "unit": "град",
+   "expr": "(A*63.5/127)-64"
+  },
+  {
+   "command": "210F01",
+   "header": "8310F0",
+   "name": "Температура воздуха на впуске",
+   "unit": "°C",
+   "expr": "A-40"
+  },
+  {
+   "command": "211101",
+   "header": "8310F0",
+   "name": "Положение дросельной заслонки",
+   "unit": "%",
+   "expr": "A*100/256"
+  },
+  {
+   "command": "211401",
+   "header": "8310F0",
+   "name": "U датчика кислорода №1. Банк 1",
+   "unit": "Вольт",
+   "expr": "A*1.275/255"
+  },
+  {
+   "command": "211401",
+   "header": "8310F0",
+   "name": "Кратковременная топливная коррекция по датчику №1. Банк1",
+   "unit": "%",
+   "expr": "(B*99.16/127)-100"
+  },
+  {
+   "command": "211501",
+   "header": "8310F0",
+   "name": "U датчика кислорода №2. Банк 1",
+   "unit": "Вольт",
+   "expr": "A*1.275/255"
+  },
+  {
+   "command": "211501",
+   "header": "8310F0",
+   "name": "Кратковременная топливная коррекция по датчику №2. Банк1",
+   "unit": "%",
+   "expr": "(B*99.16/127)-100"
+  },
+  {
+   "command": "213001",
+   "header": "8310F0",
+   "name": "Бортовое напряжение",
+   "unit": "Вольт",
+   "expr": "A*19.92/255"
+  },
+  {
+   "command": "213101",
+   "header": "8310F0",
+   "name": "Электрическая нагрузка",
+   "unit": "бит",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "213201",
+   "header": "8310F0",
+   "name": "Кондиционер",
+   "unit": "бит",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "213401",
+   "header": "8310F0",
+   "name": "Время открытия форсунки",
+   "unit": "мкс",
+   "expr": "A*32640/255"
+  },
+  {
+   "command": "213501",
+   "header": "8310F0",
+   "name": "Открытие клапана ХХ",
+   "unit": "%",
+   "expr": "A*99.61/255"
+  },
+  {
+   "command": "213601",
+   "header": "8310F0",
+   "name": "Угол поворота муфты VVTi",
+   "unit": "град",
+   "expr": "A*160/65536"
+  },
+  {
+   "command": "213701",
+   "header": "8310F0",
+   "name": "Задание угла поворота муфты VVTi",
+   "unit": "град",
+   "expr": "A*160/65536"
+  },
+  {
+   "command": "2130",
+   "header": "8210F1",
+   "name": "Fiat Doblo Обороты двигателя",
+   "unit": "об/мин",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "2153",
+   "header": "8210F1",
+   "name": "Fiat Doblo Скорость автомобиля",
+   "unit": "км/час",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2132",
+   "header": "8210F1",
+   "name": "Fiat Doblo Температура воздуха на впуске",
+   "unit": "Град С",
+   "expr": "(A*256+B)-40"
+  },
+  {
+   "command": "2133",
+   "header": "8210F1",
+   "name": "Fiat Doblo Температура ОЖ",
+   "unit": "Град С",
+   "expr": "(A*256+B)-40"
+  },
+  {
+   "command": "21D9",
+   "header": "8210F1",
+   "name": "Fiat Doblo Температура масла двигателя",
+   "unit": "град С",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2134",
+   "header": "8210F1",
+   "name": "Fiat Doblo Положение дроссельной заслонки",
+   "unit": "%",
+   "expr": "(A*256+B)*0.1"
+  },
+  {
+   "command": "2137",
+   "header": "8210F1",
+   "name": "Fiat Doblo Угол опережения зажигания",
+   "unit": "град",
+   "expr": "(A*256+B)*0.1"
+  },
+  {
+   "command": "2138",
+   "header": "8210F1",
+   "name": "Fiat Doblo Нагрузка",
+   "unit": "кг/час",
+   "expr": "(A*256+B)*0.125"
+  },
+  {
+   "command": "2139",
+   "header": "8210F1",
+   "name": "Fiat Doblo Длительность импульса форсунки",
+   "unit": "мс",
+   "expr": "(A*256+B)*0.002"
+  },
+  {
+   "command": "2141",
+   "header": "8210F1",
+   "name": "Fiat Doblo Напряжение датч. детонации 1",
+   "unit": "вольт",
+   "expr": "(A*256+B)*0.0044"
+  },
+  {
+   "command": "2142",
+   "header": "8210F1",
+   "name": "Fiat Doblo Напряжение датч. детонации 2",
+   "unit": "вольт",
+   "expr": "(A*256+B)*0.0044"
+  },
+  {
+   "command": "2143",
+   "header": "8210F1",
+   "name": "Fiat Doblo Напряжение датч. детонации 3",
+   "unit": "вольт",
+   "expr": "(A*256+B)*0.0044"
+  },
+  {
+   "command": "2144",
+   "header": "8210F1",
+   "name": "Fiat Doblo Напряжение датч. детонации 4",
+   "unit": "вольт",
+   "expr": "(A*256+B)*0.0044"
+  },
+  {
+   "command": "2112",
+   "header": "8212F1",
+   "name": "W203 Состояние загрузки DPF",
+   "unit": "%",
+   "expr": "BN*797/255+BO*3/255"
+  },
+  {
+   "command": "226185",
+   "header": "720",
+   "name": "Focus Уровень топлива",
+   "unit": "литры",
+   "expr": "A*55/255"
+  },
+  {
+   "command": "222BF1",
+   "header": "70F",
+   "name": "VW Kodiag Температура муфты Haldex",
+   "unit": "С",
+   "expr": "(B*256+A)*0.01-227.67"
+  },
+  {
+   "command": "222BF3",
+   "header": "70F",
+   "name": "VW Kodiag Муфта Haldex степень блокировки",
+   "unit": "%",
+   "expr": "A*100.39/255"
+  },
+  {
+   "command": "222BF3",
+   "header": "70F",
+   "name": "VW Kodiag Муфта Haldex ток",
+   "unit": "A",
+   "expr": "(A*256+B)*0.001"
+  }
+ ]
+}

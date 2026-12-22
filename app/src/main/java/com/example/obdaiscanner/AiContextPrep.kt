@@ -38,7 +38,8 @@ object AiContextPrep {
         val workLogSessionId: String? = null,
         val tripSummary: String = "",
         val tripLabel: String = "",
-        val tripSessionId: String? = null
+        val tripSessionId: String? = null,
+        val permanentDtcs: List<String> = emptyList()
     ) {
         fun summary(): String {
             val df = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
@@ -57,6 +58,9 @@ object AiContextPrep {
                 if (options.includeDtcs) {
                     append("DTC: ").append(if (dtcs.isEmpty()) "нет" else dtcs.joinToString(", "))
                     if (pendingDtcs.isNotEmpty()) append(" · ожид. ").append(pendingDtcs.joinToString(", "))
+                    if (permanentDtcs.isNotEmpty()) {
+                        append(" · пост. ").append(permanentDtcs.joinToString(", "))
+                    }
                     append(" · MIL ").append(if (milOn) "ON" else "OFF")
                     if (milCount > 0) append(" ($milCount)")
                     append('\n')
@@ -134,28 +138,52 @@ object AiContextPrep {
         )
     }
 
+    /** Активна ли сейчас сессия именно этого режима (чтобы не смешивать контекст). */
+    fun isActiveMode(mode: AiMode): Boolean = ObdSession.activeAiMode() == mode
+
+    private fun sessionDtcs(mode: AiMode): List<String> =
+        if (isActiveMode(mode)) ObdSession.lastDtcs else emptyList()
+
+    private fun sessionPendingDtcs(mode: AiMode): List<String> =
+        if (isActiveMode(mode)) ObdSession.lastPendingDtcs else emptyList()
+
+    private fun sessionPermanentDtcs(mode: AiMode): List<String> =
+        if (isActiveMode(mode)) ObdSession.lastPermanentDtcs else emptyList()
+
+    private fun sessionMil(mode: AiMode): Pair<Boolean, Int> =
+        if (isActiveMode(mode)) ObdSession.milOn to ObdSession.milCount else false to 0
+
+    private fun sessionSensors(mode: AiMode): Map<String, Double> =
+        if (isActiveMode(mode)) ObdSession.sensorSnapshot() else emptyMap()
+
     /**
      * Срез для запуска анализа с учётом текущих галочек.
-     * Берёт свежий pack, если он есть, иначе — данные из сессии / лога на лету.
+     * Берёт свежий pack, если он есть, иначе — данные из сессии того же режима / лога на лету.
      */
     fun sliceForAnalysis(
         options: Options,
         prepared: Pack?,
         workLogSession: WorkLog.SessionInfo?,
-        tripSession: TripRecorder.TripInfo? = null
+        tripSession: TripRecorder.TripInfo? = null,
+        mode: AiMode = AiMode.OBD
     ): Pack {
+        val activeSensors = sessionSensors(mode)
+        val activeMil = sessionMil(mode)
         val base = prepared ?: Pack(
             options = options,
-            dtcs = ObdSession.lastDtcs,
-            pendingDtcs = ObdSession.lastPendingDtcs,
-            milOn = ObdSession.milOn,
-            milCount = ObdSession.milCount,
-            sensors = ObdSession.sensorSnapshot(),
+            dtcs = sessionDtcs(mode),
+            pendingDtcs = sessionPendingDtcs(mode),
+            milOn = activeMil.first,
+            milCount = activeMil.second,
+            sensors = activeSensors,
             workLog = "",
             workLogLabel = "",
             preparedAtMs = System.currentTimeMillis(),
-            notes = listOf("Контекст не готовили — взяты текущие данные сессии"),
-            workLogSessionId = null
+            notes = listOf(
+                "Контекст не готовили — взяты текущие данные сессии (${mode.shortLabel})"
+            ),
+            workLogSessionId = null,
+            permanentDtcs = sessionPermanentDtcs(mode)
         )
         val logText: String
         val logLabel: String
@@ -212,21 +240,26 @@ object AiContextPrep {
         return Pack(
             options = options,
             dtcs = if (options.includeDtcs) {
-                if (prepared != null && prepared.options.includeDtcs) prepared.dtcs else ObdSession.lastDtcs
+                if (prepared != null && prepared.options.includeDtcs) prepared.dtcs else sessionDtcs(mode)
             } else emptyList(),
             pendingDtcs = if (options.includeDtcs) {
-                if (prepared != null && prepared.options.includeDtcs) prepared.pendingDtcs else ObdSession.lastPendingDtcs
+                if (prepared != null && prepared.options.includeDtcs) prepared.pendingDtcs
+                else sessionPendingDtcs(mode)
+            } else emptyList(),
+            permanentDtcs = if (options.includeDtcs) {
+                if (prepared != null && prepared.options.includeDtcs) prepared.permanentDtcs
+                else sessionPermanentDtcs(mode)
             } else emptyList(),
             milOn = if (options.includeDtcs) {
-                if (prepared != null && prepared.options.includeDtcs) prepared.milOn else ObdSession.milOn
+                if (prepared != null && prepared.options.includeDtcs) prepared.milOn else activeMil.first
             } else false,
             milCount = if (options.includeDtcs) {
-                if (prepared != null && prepared.options.includeDtcs) prepared.milCount else ObdSession.milCount
+                if (prepared != null && prepared.options.includeDtcs) prepared.milCount else activeMil.second
             } else 0,
             sensors = if (options.includeSensors) {
                 if (prepared != null && prepared.options.includeSensors && prepared.sensors.isNotEmpty()) {
                     prepared.sensors
-                } else ObdSession.sensorSnapshot()
+                } else activeSensors
             } else emptyMap(),
             workLog = logText,
             workLogLabel = logLabel,
@@ -247,13 +280,14 @@ object AiContextPrep {
         val notes = mutableListOf<String>()
         var dtcs = emptyList<String>()
         var pending = emptyList<String>()
+        var permanent = emptyList<String>()
         var milOn = false
         var milCount = 0
         var sensors = linkedMapOf<String, Double>()
 
         if (obd != null) {
             try {
-                obd.preparePsaOemBus(PsaOemCatalog.busHeader)
+                PsaOemCatalog.prepareActiveBus(obd)
             } catch (e: Exception) {
                 notes += "Шина PSA: ${e.message}"
             }
@@ -263,14 +297,21 @@ object AiContextPrep {
                 milCount = mil.second
                 dtcs = obd.readDtcs()
                 pending = obd.readPendingDtcs()
+                permanent = try {
+                    obd.readPermanentDtcs()
+                } catch (_: Exception) {
+                    emptyList()
+                }
                 ObdSession.milOn = milOn
                 ObdSession.milCount = milCount
                 ObdSession.lastDtcs = dtcs
                 ObdSession.lastPendingDtcs = pending
+                ObdSession.lastPermanentDtcs = permanent
                 notes += "DTC с адаптера"
             } catch (e: Exception) {
                 dtcs = ObdSession.lastDtcs
                 pending = ObdSession.lastPendingDtcs
+                permanent = ObdSession.lastPermanentDtcs
                 milOn = ObdSession.milOn
                 milCount = ObdSession.milCount
                 notes += "DTC из кэша (${e.message})"
@@ -292,6 +333,7 @@ object AiContextPrep {
         } else {
             dtcs = ObdSession.lastDtcs
             pending = ObdSession.lastPendingDtcs
+            permanent = ObdSession.lastPermanentDtcs
             milOn = ObdSession.milOn
             milCount = ObdSession.milCount
             sensors.putAll(ObdSession.sensorSnapshot())
@@ -322,7 +364,8 @@ object AiContextPrep {
             workLogLabel = workLogLabel,
             preparedAtMs = System.currentTimeMillis(),
             notes = notes,
-            workLogSessionId = workLogSessionId
+            workLogSessionId = workLogSessionId,
+            permanentDtcs = permanent
         )
     }
 
@@ -343,6 +386,7 @@ object AiContextPrep {
         val notes = mutableListOf<String>()
         var dtcs = emptyList<String>()
         var pending = emptyList<String>()
+        var permanent = emptyList<String>()
         var milOn = false
         var milCount = 0
         var sensors = emptyMap<String, Double>()
@@ -353,23 +397,26 @@ object AiContextPrep {
         if (options.includeDtcs) {
             if (liveAdapter && obd != null) {
                 try {
-                    val mil = obd.readMilStatus()
-                    milOn = mil.first
-                    milCount = mil.second
-                    dtcs = obd.readDtcs()
-                    pending = obd.readPendingDtcs()
+                    val snapshot = obd.readDtcSnapshot()
+                    milOn = snapshot.milOn
+                    milCount = snapshot.milCount
+                    dtcs = snapshot.stored
+                    pending = snapshot.pending
+                    permanent = snapshot.permanent
                     ObdSession.milOn = milOn
                     ObdSession.milCount = milCount
                     ObdSession.lastDtcs = dtcs
                     ObdSession.lastPendingDtcs = pending
+                    ObdSession.lastPermanentDtcs = permanent
                     WorkLog.append(
                         "AI-контекст DTC: MIL=${if (milOn) "ON" else "OFF"} " +
-                            "count=$milCount stored=$dtcs pending=$pending"
+                            "count=$milCount stored=$dtcs pending=$pending permanent=$permanent"
                     )
                     notes += "DTC считаны с адаптера"
                 } catch (e: Exception) {
                     dtcs = ObdSession.lastDtcs
                     pending = ObdSession.lastPendingDtcs
+                    permanent = ObdSession.lastPermanentDtcs
                     milOn = ObdSession.milOn
                     milCount = ObdSession.milCount
                     notes += "DTC с адаптера не удалось (${e.message}) — взяты кэш сессии"
@@ -377,6 +424,7 @@ object AiContextPrep {
             } else {
                 dtcs = ObdSession.lastDtcs
                 pending = ObdSession.lastPendingDtcs
+                permanent = ObdSession.lastPermanentDtcs
                 milOn = ObdSession.milOn
                 milCount = ObdSession.milCount
                 notes += when {
@@ -459,8 +507,272 @@ object AiContextPrep {
             workLogSessionId = workLogSessionId,
             tripSummary = tripSummary,
             tripLabel = tripLabel,
-            tripSessionId = tripSessionId
+            tripSessionId = tripSessionId,
+            permanentDtcs = permanent
         )
+    }
+
+    /**
+     * Контекст универсального режима: только broadcast 7DF, без профиля марки/модели.
+     * Датчики — подтверждённый скан Mode 01 через discoverUniversalSensors, DTC — 03/07/0A.
+     */
+    fun prepareUniversal(
+        obd: ObdManager?,
+        options: Options,
+        workLogSession: WorkLog.SessionInfo?,
+        tripSession: TripRecorder.TripInfo? = null,
+        frozenWorkLog: Triple<String, String, String?>? = null,
+        frozenTrip: Triple<String, String, String?>? = null,
+        useSessionCache: Boolean = false
+    ): Pack {
+        if (!options.any()) throw IllegalStateException("Отметьте хотя бы один источник")
+        val active = isActiveMode(AiMode.UNIVERSAL)
+        val notes = mutableListOf<String>()
+        var dtcs = emptyList<String>()
+        var pending = emptyList<String>()
+        var permanent = emptyList<String>()
+        var milOn = false
+        var milCount = 0
+        var sensors = emptyMap<String, Double>()
+        val liveAdapter = active && obd != null && !useSessionCache
+        if (liveAdapter && obd != null) {
+            try {
+                // Гарантируем контекст именно универсального режима: broadcast 7DF без профиля/наборов.
+                obd.prepareUniversalMode()
+            } catch (e: Exception) {
+                notes += "Подготовка универсальной шины: ${e.message}"
+            }
+        }
+
+        if (options.includeDtcs) {
+            if (liveAdapter && obd != null) {
+                try {
+                    val snapshot = obd.readDtcSnapshot()
+                    milOn = snapshot.milOn
+                    milCount = snapshot.milCount
+                    dtcs = snapshot.stored
+                    pending = snapshot.pending
+                    permanent = snapshot.permanent
+                    ObdSession.milOn = milOn
+                    ObdSession.milCount = milCount
+                    ObdSession.lastDtcs = dtcs
+                    ObdSession.lastPendingDtcs = pending
+                    ObdSession.lastPermanentDtcs = permanent
+                    WorkLog.append(
+                        "AI-контекст (универсальный) DTC: MIL=${if (milOn) "ON" else "OFF"} " +
+                            "count=$milCount stored=$dtcs pending=$pending permanent=$permanent"
+                    )
+                    notes += "DTC универсального режима с адаптера (MIL, 03/07/0A)"
+                } catch (e: Exception) {
+                    dtcs = if (active) ObdSession.lastDtcs else emptyList()
+                    pending = if (active) ObdSession.lastPendingDtcs else emptyList()
+                    permanent = if (active) ObdSession.lastPermanentDtcs else emptyList()
+                    milOn = if (active) ObdSession.milOn else false
+                    milCount = if (active) ObdSession.milCount else 0
+                    notes += "DTC универсального режима не удалось (${e.message}) — кэш сессии"
+                }
+            } else {
+                dtcs = if (active) ObdSession.lastDtcs else emptyList()
+                pending = if (active) ObdSession.lastPendingDtcs else emptyList()
+                permanent = if (active) ObdSession.lastPermanentDtcs else emptyList()
+                milOn = if (active) ObdSession.milOn else false
+                milCount = if (active) ObdSession.milCount else 0
+                notes += when {
+                    !active -> "Активна другая сессия — данных DTC универсального режима нет"
+                    useSessionCache ->
+                        "Универсальный: DTC на момент нажатия из кэша сессии"
+                    else -> "Нет подключения — DTC универсального режима из кэша (${dtcs.size})"
+                }
+            }
+        }
+
+        if (options.includeSensors) {
+            if (liveAdapter && obd != null) {
+                try {
+                    val found = obd.discoverUniversalSensors(full = true)
+                    ObdSession.applyFoundSensors(found)
+                    sensors = found.associate { it.def.name to it.value }
+                    WorkLog.append("AI-контекст (универсальный) датчики: найдено ${found.size}")
+                    notes += "Универсальный скан Mode 01 (broadcast 7DF): ${found.size} датчиков"
+                } catch (e: Exception) {
+                    sensors = sessionSensors(AiMode.UNIVERSAL)
+                    notes += "Универсальный скан не удался (${e.message}) — кэш сессии (${sensors.size})"
+                }
+            } else {
+                sensors = sessionSensors(AiMode.UNIVERSAL)
+                notes += when {
+                    !active -> "Активна другая сессия — показаний универсального режима нет"
+                    useSessionCache ->
+                        "Универсальный: датчики на момент нажатия (${sensors.size})"
+                    sensors.isEmpty() ->
+                        "Нет подключения и показаний универсального режима"
+                    else ->
+                        "Нет подключения — показания универсального режима из кэша (${sensors.size})"
+                }
+            }
+        }
+
+        val logAndTrip = prepareLogAndTrip(
+            options = options,
+            notes = notes,
+            workLogSession = workLogSession,
+            tripSession = tripSession,
+            frozenWorkLog = frozenWorkLog,
+            frozenTrip = frozenTrip
+        )
+        appendVehicleFuelNote(notes)
+        return Pack(
+            options = options,
+            dtcs = dtcs,
+            pendingDtcs = pending,
+            milOn = milOn,
+            milCount = milCount,
+            sensors = sensors,
+            workLog = logAndTrip.workLog,
+            workLogLabel = logAndTrip.workLogLabel,
+            preparedAtMs = System.currentTimeMillis(),
+            notes = notes,
+            workLogSessionId = logAndTrip.workLogSessionId,
+            tripSummary = logAndTrip.tripSummary,
+            tripLabel = logAndTrip.tripLabel,
+            tripSessionId = logAndTrip.tripSessionId,
+            permanentDtcs = permanent
+        )
+    }
+
+    private data class LogTrip(
+        val workLog: String,
+        val workLogLabel: String,
+        val workLogSessionId: String?,
+        val tripSummary: String,
+        val tripLabel: String,
+        val tripSessionId: String?
+    )
+
+    private fun prepareLogAndTrip(
+        options: Options,
+        notes: MutableList<String>,
+        workLogSession: WorkLog.SessionInfo?,
+        tripSession: TripRecorder.TripInfo?,
+        frozenWorkLog: Triple<String, String, String?>?,
+        frozenTrip: Triple<String, String, String?>?
+    ): LogTrip {
+        var workLog = ""
+        var workLogLabel = ""
+        var workLogSessionId: String? = null
+        if (options.includeWorkLog) {
+            val loaded = frozenWorkLog ?: loadWorkLog(workLogSession)
+            workLog = truncateLog(loaded.first)
+            workLogLabel = loaded.second
+            workLogSessionId = loaded.third
+            notes += when {
+                workLog.isBlank() -> "Лог работы пуст ($workLogLabel)"
+                frozenWorkLog != null -> "Лог зафиксирован на момент нажатия: $workLogLabel"
+                else -> "Лог работы: $workLogLabel"
+            }
+        }
+        var tripSummary = ""
+        var tripLabel = ""
+        var tripSessionId: String? = null
+        if (options.includeTrip) {
+            val loaded = frozenTrip ?: loadTrip(tripSession)
+            tripSummary = truncateLog(loaded.first, 4_000)
+            tripLabel = loaded.second
+            tripSessionId = loaded.third
+            notes += when {
+                tripSummary.isBlank() -> "Поездка пуста ($tripLabel)"
+                frozenTrip != null -> "Поездка зафиксирована: $tripLabel"
+                else -> "Поездка: $tripLabel"
+            }
+        }
+        return LogTrip(
+            workLog,
+            workLogLabel,
+            workLogSessionId,
+            tripSummary,
+            tripLabel,
+            tripSessionId
+        )
+    }
+
+    /** Пакет для режима, который сейчас не активен: без чужих DTC/датчиков. */
+    private fun prepareInactiveMode(
+        mode: AiMode,
+        options: Options,
+        workLogSession: WorkLog.SessionInfo?,
+        tripSession: TripRecorder.TripInfo?,
+        frozenWorkLog: Triple<String, String, String?>?,
+        frozenTrip: Triple<String, String, String?>?
+    ): Pack {
+        val notes = mutableListOf<String>()
+        notes += "Активный режим: ${ObdSession.activeAiMode().shortLabel}. " +
+            "Для контекста «${mode.shortLabel}» подключитесь в этом режиме."
+        if (options.includeDtcs) notes += "DTC режима «${mode.shortLabel}»: нет активной сессии"
+        if (options.includeSensors) notes += "Датчики режима «${mode.shortLabel}»: нет активной сессии"
+        val logAndTrip = prepareLogAndTrip(
+            options = options,
+            notes = notes,
+            workLogSession = workLogSession,
+            tripSession = tripSession,
+            frozenWorkLog = frozenWorkLog,
+            frozenTrip = frozenTrip
+        )
+        appendVehicleFuelNote(notes)
+        return Pack(
+            options = options,
+            dtcs = emptyList(),
+            pendingDtcs = emptyList(),
+            milOn = false,
+            milCount = 0,
+            sensors = emptyMap(),
+            workLog = logAndTrip.workLog,
+            workLogLabel = logAndTrip.workLogLabel,
+            preparedAtMs = System.currentTimeMillis(),
+            notes = notes,
+            workLogSessionId = logAndTrip.workLogSessionId,
+            tripSummary = logAndTrip.tripSummary,
+            tripLabel = logAndTrip.tripLabel,
+            tripSessionId = logAndTrip.tripSessionId,
+            permanentDtcs = emptyList()
+        )
+    }
+
+    /** Единая точка подготовки контекста: режим определяет источник DTC/датчиков. */
+    fun prepareForMode(
+        mode: AiMode,
+        obd: ObdManager?,
+        options: Options,
+        workLogSession: WorkLog.SessionInfo?,
+        tripSession: TripRecorder.TripInfo? = null,
+        frozenWorkLog: Triple<String, String, String?>? = null,
+        frozenTrip: Triple<String, String, String?>? = null,
+        useSessionCache: Boolean = false
+    ): Pack = when (mode) {
+        AiMode.PSA -> if (isActiveMode(AiMode.PSA)) {
+            preparePsa(obd, includeWorkLog = options.includeWorkLog)
+        } else {
+            prepareInactiveMode(
+                mode, options, workLogSession, tripSession, frozenWorkLog, frozenTrip
+            )
+        }
+        AiMode.UNIVERSAL -> if (isActiveMode(AiMode.UNIVERSAL)) {
+            prepareUniversal(
+                obd, options, workLogSession, tripSession, frozenWorkLog, frozenTrip, useSessionCache
+            )
+        } else {
+            prepareInactiveMode(
+                mode, options, workLogSession, tripSession, frozenWorkLog, frozenTrip
+            )
+        }
+        AiMode.OBD -> if (isActiveMode(AiMode.OBD)) {
+            prepare(
+                obd, options, workLogSession, tripSession, frozenWorkLog, frozenTrip, useSessionCache
+            )
+        } else {
+            prepareInactiveMode(
+                mode, options, workLogSession, tripSession, frozenWorkLog, frozenTrip
+            )
+        }
     }
 
     private fun appendVehicleFuelNote(notes: MutableList<String>) {

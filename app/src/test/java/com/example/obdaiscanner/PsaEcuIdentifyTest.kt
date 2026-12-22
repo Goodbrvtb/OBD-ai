@@ -113,6 +113,29 @@ class PsaEcuIdentifyTest {
     }
 
     @Test
+    fun isPositiveFrame_mode21_accepts61FfQuirk() {
+        // Лог #8: 21C38001 / 21C18001 отвечают 61FF… вместо 61C3 / 61C1.
+        assertThat(
+            PsaOemCatalog.isPositiveFrame("01B0:61FF006367321", "21C38001")
+        ).isTrue()
+        assertThat(
+            PsaOemCatalog.isPositiveFrame("0110:61FF03646A581", "21C18001")
+        ).isTrue()
+        assertThat(PsaOemCatalog.resolvePayloadMarker(
+            "01B061FF006367321".filter { it in '0'..'9' || it in 'A'..'F' },
+            "21C38001"
+        )).isEqualTo("61FF")
+        // Штатный маркер по-прежнему предпочтительнее
+        assertThat(
+            PsaOemCatalog.isPositiveFrame("7E8 06 61 CB 80 01 00", "21CB8001")
+        ).isTrue()
+        assertThat(PsaOemCatalog.resolvePayloadMarker(
+            "7E80661CB800100".filter { it in '0'..'9' || it in 'A'..'F' },
+            "21CB8001"
+        )).isEqualTo("61CB")
+    }
+
+    @Test
     fun payloadStart_skipsCanHeaderAndPci() {
         assertThat(PsaOemCatalog.payloadStart("62F0804544", "62F080")).isEqualTo(0)
         assertThat(PsaOemCatalog.payloadStart("7E80662F0804544", "62F080")).isEqualTo(5)

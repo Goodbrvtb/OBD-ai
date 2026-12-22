@@ -29,6 +29,10 @@ object ObdSession {
     @Volatile
     var brandId: String = "generic"
 
+    /** Текущая сессия открыта в универсальном режиме (broadcast 7DF, без профиля марки). */
+    @Volatile
+    var universalSession: Boolean = false
+
     @Volatile
     var connLabel: String = "Не подключено"
 
@@ -157,6 +161,7 @@ object ObdSession {
 
     var lastDtcs: List<String> = emptyList()
     var lastPendingDtcs: List<String> = emptyList()
+    var lastPermanentDtcs: List<String> = emptyList()
     var milOn: Boolean = false
     var milCount: Int = 0
     var lastFoundSensors: List<ObdManager.SensorReading> = emptyList()
@@ -168,7 +173,32 @@ object ObdSession {
     @Volatile
     var sensorsDiscovering: Boolean = false
 
-    var lastAiReport: String = ""
+    /** Какой режим сейчас активен: от него зависит меню AI и источник контекста. */
+    fun activeAiMode(): AiMode = when {
+        universalSession -> AiMode.UNIVERSAL
+        PsaOemCatalog.isPsaSession() -> AiMode.PSA
+        else -> AiMode.OBD
+    }
+
+    private val aiPreparedByMode = java.util.concurrent.ConcurrentHashMap<AiMode, AiContextPrep.Pack>()
+    private val aiReportByMode = java.util.concurrent.ConcurrentHashMap<AiMode, String>()
+
+    fun aiPrepared(mode: AiMode): AiContextPrep.Pack? = aiPreparedByMode[mode]
+
+    fun setAiPrepared(mode: AiMode, pack: AiContextPrep.Pack) {
+        aiPreparedByMode[mode] = pack
+    }
+
+    fun aiReport(mode: AiMode): String = aiReportByMode[mode].orEmpty()
+
+    fun setAiReport(mode: AiMode, report: String) {
+        aiReportByMode[mode] = report
+    }
+
+    /** Совместимость со старым API: общий отчёт/контекст относятся к OBD-режиму. */
+    var lastAiReport: String
+        get() = aiReport(AiMode.OBD)
+        set(value) = setAiReport(AiMode.OBD, value)
 
     /** Сохранить список датчиков после connect/discover (значения ещё могут быть пустыми). */
     fun applySupportedPids(pids: List<PidDef>) {
@@ -182,6 +212,15 @@ object ObdSession {
         }
     }
 
+    /** Сохранить подтверждённо обнаруженные датчики вместе с их первыми значениями. */
+    fun applyFoundSensors(readings: List<ObdManager.SensorReading>) {
+        supportedPids = readings.map { it.def }
+        lastFoundSensors = readings
+        readings.forEach {
+            if (it.value.isFinite()) putSensor(it.def.name, it.value, it.def.unit)
+        }
+    }
+
     fun clearSupportedSensors() {
         supportedPids = emptyList()
         lastFoundSensors = emptyList()
@@ -192,9 +231,12 @@ object ObdSession {
         clearSensorHistory()
     }
 
-    /** Последний собранный контекст для AI (DTC / датчики / лог). */
-    @Volatile
-    var aiPreparedContext: AiContextPrep.Pack? = null
+    /** Совместимость: подготовленный контекст OBD-режима (для остальных — aiPrepared(mode)). */
+    var aiPreparedContext: AiContextPrep.Pack?
+        get() = aiPrepared(AiMode.OBD)
+        set(value) {
+            if (value == null) aiPreparedByMode.remove(AiMode.OBD) else setAiPrepared(AiMode.OBD, value)
+        }
 
     fun ensureManager(): ObdManager {
         val existing = manager
@@ -281,6 +323,7 @@ object ObdSession {
         ecuLabel = "—"
         moduleId = BrandCatalog.DEFAULT_MODULE_ID
         brandId = "generic"
+        universalSession = false
         vin = null
         profileLabel = "—"
         psaEcuIdentity = "—"

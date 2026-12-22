@@ -79,14 +79,15 @@ class OnDeviceModelStore(context: Context) {
 
         val dest = localFile(spec)
         val part = File(dest.absolutePath + ".part")
-        var existing = if (part.exists()) part.length() else 0L
-
-        val urls = spec.downloadUrls()
         var lastError: Exception? = null
 
-        for (startUrl in urls) {
+        for (source in spec.downloadSources()) {
             try {
-                downloadFromUrl(startUrl, token, part, existing, spec, onProgress)
+                if (source.size == 1) {
+                    downloadFromUrl(source[0], token, part, spec, onProgress)
+                } else {
+                    downloadParts(source, token, part, spec, onProgress)
+                }
                 // успех
                 if (part.length() < MIN_VALID_BYTES) {
                     part.delete()
@@ -102,7 +103,7 @@ class OnDeviceModelStore(context: Context) {
                 return
             } catch (e: Exception) {
                 lastError = e
-                DebugLog.w("download fail $startUrl: ${e.message}")
+                DebugLog.w("download fail ${source.firstOrNull()}: ${e.message}")
                 if (cancelFlag.get()) throw e
                 // при 401/403 нет смысла пробовать зеркало без доступа — но зеркало иногда открыто
                 val msg = e.message.orEmpty()
@@ -116,44 +117,19 @@ class OnDeviceModelStore(context: Context) {
         startUrl: String,
         token: String,
         part: File,
-        existingIn: Long,
         spec: OnDeviceModelSpec,
         onProgress: (Int, Long, Long) -> Unit
     ) {
-        var existing = existingIn
-        val conn = openAuthenticated(startUrl, token, existing)
+        var existing = if (part.exists()) part.length() else 0L
+        val conn = openAuthenticated(startUrl, token, if (existing > 0) "bytes=$existing-" else null)
         val code = conn.responseCode
         val errBody = if (code !in 200..299 && code != 206) {
             conn.errorStream?.bufferedReader()?.readText()?.take(280).orEmpty()
         } else ""
 
-        when {
-            code == 401 || code == 403 -> {
-                conn.disconnect()
-                val gated = errBody.contains("restricted", true) ||
-                    errBody.contains("authorized list", true) ||
-                    errBody.contains("ask for access", true)
-                throw Exception(
-                    if (gated) {
-                        "HTTP $code: модель закрыта (gated) — ваш аккаунт не в списке доступа.\n" +
-                            "1) Войдите на Hugging Face тем же аккаунтом, что и HF-токен\n" +
-                            "2) Откройте ${spec.licenseUrl}\n" +
-                            "3) Нажмите «Request access» / «Agree and access» и дождитесь одобрения (иногда мгновенно, иногда вручную)\n" +
-                            "4) Повторите скачивание с тем же токеном\n" +
-                            "Пока нет доступа — выберите Qwen2.5 1.5B или Gemma 3 270M/1B.\n" +
-                            errBody.take(200)
-                    } else {
-                        "HTTP $code: нет доступа к модели.\n" +
-                            "• Проверьте HF-токен (Read)\n" +
-                            "• Откройте ${spec.licenseUrl} и нажмите Agree/Access\n" +
-                            errBody.take(120)
-                    }
-                )
-            }
-            code !in 200..299 && code != 206 -> {
-                conn.disconnect()
-                throw Exception("HTTP $code: ${errBody.ifBlank { "ошибка сервера" }}")
-            }
+        if (code !in 200..299 && code != 206) {
+            conn.disconnect()
+            throw errorForHttp(code, errBody, spec)
         }
 
         val totalFromHeader = conn.getHeaderField("Content-Length")?.toLongOrNull()
@@ -199,20 +175,175 @@ class OnDeviceModelStore(context: Context) {
         }
     }
 
-    /** Ручные редиректы с сохранением Authorization (HF → CDN). */
-    private fun openAuthenticated(url: String, token: String, existing: Long): HttpURLConnection {
+    /**
+     * Загрузка файла, разбитого на части (GitHub Release: ассет ≤ 2 ГиБ).
+     * Части пишутся подряд в один `.part`; после обрыва каждая часть
+     * докачивается через Range со своего смещения в итоговом файле.
+     */
+    internal fun downloadParts(
+        urls: List<String>,
+        token: String,
+        part: File,
+        spec: OnDeviceModelSpec,
+        onProgress: (Int, Long, Long) -> Unit
+    ) {
+        val total = spec.sizeBytes
+        require(total > 0 && urls.size == spec.githubAssets.size) {
+            "Некорректное описание частей модели"
+        }
+        if (part.exists() && part.length() > total) part.delete()
+        if (!part.exists()) part.createNewFile()
+
+        var lastPct = -1
+        var lastCb = 0L
+        fun report(force: Boolean = false) {
+            val done = part.length()
+            val pct = ((done * 100) / total).toInt().coerceIn(0, 100)
+            val now = System.currentTimeMillis()
+            if (force || (pct != lastPct && now - lastCb >= 200)) {
+                lastPct = pct
+                lastCb = now
+                onProgress(pct, done, total)
+            }
+        }
+
+        for (i in urls.indices) {
+            val range = spec.githubPartRange(i)
+            val partStart = range.first
+            val partLen = range.last - range.first + 1
+            if (part.length() < partStart) {
+                part.delete()
+                part.createNewFile()
+                downloadParts(urls, token, part, spec, onProgress)
+                return
+            }
+            val have = (part.length() - partStart).coerceIn(0L, partLen)
+            if (have >= partLen) continue
+
+            appendPartRange(
+                url = urls[i],
+                token = token,
+                part = part,
+                partStart = partStart,
+                have = have,
+                partLen = partLen,
+                spec = spec,
+                onProgress = { report() }
+            )
+            val expected = partStart + partLen
+            if (part.length() < expected) {
+                throw Exception(
+                    "Часть ${i + 1}/${urls.size} скачана не полностью: ${part.length()} из $expected байт"
+                )
+            }
+            report(force = true)
+        }
+        if (part.length() != total) {
+            throw Exception("Итоговый файл ${part.length()} байт, ожидалось $total")
+        }
+        onProgress(100, part.length(), total)
+    }
+
+    private fun appendPartRange(
+        url: String,
+        token: String,
+        part: File,
+        partStart: Long,
+        have: Long,
+        partLen: Long,
+        spec: OnDeviceModelSpec,
+        onProgress: () -> Unit
+    ) {
+        // Range — в координатах ассета-части (0..partLen-1), а не итогового файла.
+        val conn = openAuthenticated(url, token, "bytes=$have-${partLen - 1}")
+        val code = conn.responseCode
+        val errBody = if (code !in 200..299 && code != 206) {
+            conn.errorStream?.bufferedReader()?.readText()?.take(280).orEmpty()
+        } else ""
+        if (code !in 200..299 && code != 206) {
+            conn.disconnect()
+            throw errorForHttp(code, errBody, spec)
+        }
+        var appendFrom = partStart + have
+        var remaining = partLen - have
+        try {
+            if (code == 200) {
+                // Сервер проигнорировал Range — докачиваем эту часть с её начала.
+                appendFrom = partStart
+                remaining = partLen
+                java.io.RandomAccessFile(part, "rw").use { it.setLength(partStart) }
+            }
+            conn.inputStream.use { input ->
+                FileOutputStream(part, appendFrom > 0).use { out ->
+                    val buf = ByteArray(256 * 1024)
+                    var lastCb = 0L
+                    while (remaining > 0) {
+                        if (cancelFlag.get()) throw Exception("Скачивание отменено")
+                        val want = minOf(buf.size.toLong(), remaining).toInt()
+                        val n = input.read(buf, 0, want)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        remaining -= n
+                        val now = System.currentTimeMillis()
+                        if (now - lastCb >= 200) {
+                            lastCb = now
+                            onProgress()
+                        }
+                    }
+                    out.fd.sync()
+                    onProgress()
+                }
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun errorForHttp(code: Int, errBody: String, spec: OnDeviceModelSpec): Exception {
+        if (code == 401 || code == 403) {
+            val gated = errBody.contains("restricted", true) ||
+                errBody.contains("authorized list", true) ||
+                errBody.contains("ask for access", true)
+            return Exception(
+                if (gated) {
+                    "HTTP $code: модель закрыта (gated) — ваш аккаунт не в списке доступа.\n" +
+                        "1) Войдите на Hugging Face тем же аккаунтом, что и HF-токен\n" +
+                        "2) Откройте ${spec.licenseUrl}\n" +
+                        "3) Нажмите «Request access» / «Agree and access» и дождитесь одобрения (иногда мгновенно, иногда вручную)\n" +
+                        "4) Повторите скачивание с тем же токеном\n" +
+                        "Пока нет доступа — выберите Qwen2.5 1.5B или Gemma 3 270M/1B.\n" +
+                        errBody.take(200)
+                } else {
+                    "HTTP $code: нет доступа к модели.\n" +
+                        "• Проверьте HF-токен (Read)\n" +
+                        "• Откройте ${spec.licenseUrl} и нажмите Agree/Access\n" +
+                        errBody.take(120)
+                }
+            )
+        }
+        val ghHint = if (spec.hasGithubSource()) {
+            "\n• Проверьте, что репозиторий ${spec.githubRepo} публичный и в Release «${spec.githubTag}» есть части файла"
+        } else ""
+        return Exception("HTTP $code: ${errBody.ifBlank { "ошибка сервера" }}$ghHint")
+    }
+
+    /** Ручные редиректы с сохранением Range и Authorization только для доменов HF. */
+    private fun openAuthenticated(url: String, token: String, rangeHeader: String?): HttpURLConnection {
         var current = url
         repeat(8) {
             if (cancelFlag.get()) throw Exception("Скачивание отменено")
+            val host = URL(current).host.orEmpty().lowercase()
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
                 connectTimeout = 45_000
                 readTimeout = 180_000
-                setRequestProperty("User-Agent", "OBD-AI-Scanner/1.0 (Android; HF)")
+                setRequestProperty("User-Agent", "OBD-AI-Scanner/1.0 (Android)")
                 setRequestProperty("Accept", "*/*")
-                // HF принимает и Bearer, и token; для публичных GGUF токен не обязателен
-                if (token.isNotBlank()) setRequestProperty("Authorization", "Bearer $token")
-                if (existing > 0) setRequestProperty("Range", "bytes=$existing-")
+                // HF-токен не отправляем на сторонние домены (GitHub/CDN)
+                if (token.isNotBlank() && isHuggingFaceHost(host)) {
+                    setRequestProperty("Authorization", "Bearer $token")
+                }
+                if (!rangeHeader.isNullOrBlank()) setRequestProperty("Range", rangeHeader)
             }
             val code = conn.responseCode
             if (code in REDIRECTS) {
@@ -232,6 +363,11 @@ class OnDeviceModelStore(context: Context) {
         localFile(spec).delete()
         File(localFile(spec).absolutePath + ".part").delete()
     }
+
+    private fun isHuggingFaceHost(host: String): Boolean =
+        host.endsWith("huggingface.co") ||
+            host.endsWith("hf.co") ||
+            host.endsWith("hf-mirror.com")
 
     companion object {
         private const val PREFS = "obd_ondevice_model"

@@ -16,7 +16,12 @@ data class EcuProfile(
     val responseFilter: String?,
     val vinPrefixes: List<String>,
     val detectCommands: List<String>,
-    val pids: List<PidDef>
+    val pids: List<PidDef>,
+    /**
+     * Строка инициализации ELM327 именно для этого блока (ATSP/ATSH/ATIB…).
+     * Применяется после ATSH профиля; пусто — штатная инициализация приложения.
+     */
+    val initSequence: List<String> = emptyList()
 )
 
 object EcuProfiles {
@@ -154,7 +159,12 @@ object EcuProfiles {
             responseFilter = root.optString("responseFilter").takeIf { it.isNotBlank() },
             vinPrefixes = root.optJSONArray("vinPrefixes").toStringList(),
             detectCommands = root.optJSONArray("detectCommands").toStringList(),
-            pids = pids
+            pids = pids,
+            initSequence = buildList {
+                addAll(root.optJSONArray("initSequence").toStringList())
+                val single = root.optString("initString")
+                if (single.isNotBlank()) add(single)
+            }.flatMap { ElmInitCatalog.splitSequence(it) }.distinct()
         )
     }
 

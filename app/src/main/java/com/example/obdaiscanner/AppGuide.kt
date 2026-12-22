@@ -81,6 +81,9 @@ object AppGuide {
         appendLine("Токены HF: $HF_TOKENS_URL")
         appendLine("Скачать вручную:")
         spec.downloadUrls().forEach { appendLine(it) }
+        if (spec.githubAssets.size > 1) {
+            appendLine("Части GitHub скачать все и склеить по порядку (copy /b part1+part2+... в ${spec.fileName}).")
+        }
     }
 
     fun setLinkifiedText(tv: TextView, text: CharSequence) {

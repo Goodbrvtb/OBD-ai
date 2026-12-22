@@ -1,0 +1,329 @@
+{
+ "note": "AT Z / AT WS / AT D / AT E / AT L / AT S0 / AT S1 / AT H0 / AT H1 ?? ????? ????????????? ??? ??????????: ??? ?????? ?????????? ?????? ????.",
+ "presets": [
+  {
+   "id": "byd_f3",
+   "title": "BYD F3",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8111F1\\nATSW00"
+  },
+  {
+   "id": "byd_f3_abs",
+   "title": "BYD F3 ABS",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8128F1\\nATFI"
+  },
+  {
+   "id": "chery_tiggo_delphi",
+   "title": "Chery Tiggo Delphi 2.0/2.4 (4G63/4G64)",
+   "protocol": "KWP2000",
+   "sequence": "ATAL\\nATSP5\\nATIB10\\nATSH8011F1\\nATST10\\nATSW00"
+  },
+  {
+   "id": "dacia_logan",
+   "title": "Dacia Logan 1.4 (2007)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH817AF1"
+  },
+  {
+   "id": "daihatsu_terios_kid",
+   "title": "Daihatsu Terios Kid (2002)",
+   "protocol": "ISO9141",
+   "sequence": "ATIB10\\nATIIA10\\nATSH8110F0\\nATSPA5\\nATSW00"
+  },
+  {
+   "id": "delphi_mr240",
+   "title": "Delphi MR240",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATSH8111F1\\nATWM8111F13E"
+  },
+  {
+   "id": "honda_accord_24",
+   "title": "Honda Accord 2.4 (2009)",
+   "protocol": "CAN29",
+   "sequence": "ATSP7\\nATSHDA1DF1"
+  },
+  {
+   "id": "hyundai_elantra",
+   "title": "Hyundai Elantra 2.0 (2003, АКПП)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8111F1"
+  },
+  {
+   "id": "fiat_pre_obd",
+   "title": "Fiat pre-OBD",
+   "protocol": "KWP2000",
+   "sequence": "ATSH8110F1"
+  },
+  {
+   "id": "greatwall_mt20u2",
+   "title": "GreatWall Delphi MT20U2 EOBD",
+   "protocol": "KWP2000",
+   "sequence": "ATAL\\nATIB10\\nATSP5\\nATSH8111F1\\nATST10\\nATSW00"
+  },
+  {
+   "id": "lifan_mando",
+   "title": "Lifan Solano ABS (Mando)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8028F1\\nATWM8028F1021081\\nATFI"
+  },
+  {
+   "id": "lifan_wanxiang",
+   "title": "Lifan Solano ABS (Wanxiang)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8128F1\\nATWM8028F1021080\\nATFI"
+  },
+  {
+   "id": "mitsubishi_mut",
+   "title": "Mitsubishi MUT",
+   "protocol": "KWP2000",
+   "sequence": "ATSP0\\nATAL\\nATIB10"
+  },
+  {
+   "id": "mk70_abs",
+   "title": "MK70 ABS (Geely и др.)",
+   "protocol": "ISO9141",
+   "sequence": "ATAL\\nATSP4\\nATIIA83\\nATSH8128F1\\nATST10\\nATSW00"
+  },
+  {
+   "id": "nissan_jdm",
+   "title": "Nissan JDM (внутренний рынок Японии)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATIB10\\nATSH8110FC\\nATST32\\nATSW00"
+  },
+  {
+   "id": "opel_kwp2000",
+   "title": "Opel KWP2000",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL"
+  },
+  {
+   "id": "opel_vectra_simtec",
+   "title": "Opel Vectra Simtec 56.5",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8111F1\\nATSW00"
+  },
+  {
+   "id": "renault_scenic_rx4",
+   "title": "Renault Scenic RX4 2002 Diesel",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATIB10\\nATSH817AF1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "renault_kangoo_dcm12",
+   "title": "Renault Kangoo 1.5 dCi (DCM12), сессия 10C0",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH817AF1\\nATSW00\\n10C0"
+  },
+  {
+   "id": "sagem2000",
+   "title": "Sagem2000 (Peugeot / Citroën)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8110F1\\nATFI\\n3E"
+  },
+  {
+   "id": "siemens_acr167",
+   "title": "Siemens ACR167 KWP",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATSH8111F1\\n81"
+  },
+  {
+   "id": "sirius_d42",
+   "title": "Sirius D42",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATIB10\\nATSH8211F1\\nATST32\\nATSW00\\nATFI"
+  },
+  {
+   "id": "ssangyong_kyron_iso",
+   "title": "SsangYong Kyron (ISO 14230)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATIB10\\nATSH8110F1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "ssangyong_mse",
+   "title": "SsangYong 2.3 MSE (Kyron, Rexton, Actyon, Musso)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATIB10\\nATSH8101F3\\nATST32\\nATSW00"
+  },
+  {
+   "id": "suzuki_swift",
+   "title": "Suzuki Swift 1.5 АКПП (2005)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8111F1"
+  },
+  {
+   "id": "tiggo_mt20u",
+   "title": "Chery Tiggo Delphi MT20U",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATIB10\\nATSH8111F1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "toyota_celica_zzt230",
+   "title": "Toyota Celica ZZT230",
+   "protocol": "ISO9141",
+   "sequence": "ATIB96\\nATIIA13\\nATSH8113F1\\nATSPA4\\nATSW00"
+  },
+  {
+   "id": "toyota_caldina",
+   "title": "Toyota Caldina (1998)",
+   "protocol": "ISO9141",
+   "sequence": "ATIB96\\nATIIA13\\nATSH8113F1\\nATSP4\\nATSW00"
+  },
+  {
+   "id": "toyota_fielder",
+   "title": "Toyota Fielder (2005)",
+   "protocol": "ISO9141",
+   "sequence": "ATIB96\\nATIIA13\\nATSH8113F1\\nATAL"
+  },
+  {
+   "id": "toyota_vitz_2002",
+   "title": "Toyota Vitz (01.2002)",
+   "protocol": "ISO9141",
+   "sequence": "ATSH8213F1\\nATIB96\\nATIIA13"
+  },
+  {
+   "id": "toyota_vitz_1kr",
+   "title": "Toyota Vitz 1KR-FE (2009)",
+   "protocol": "CAN11",
+   "sequence": "ATSP6\\nATSH7E0"
+  },
+  {
+   "id": "toyota_hilux",
+   "title": "Toyota Hilux Pick Up (2006)",
+   "protocol": "ISO9141",
+   "sequence": "ATIB10\\nATIIA10\\nATSH8110F0\\nATSPA5\\nATSW00"
+  },
+  {
+   "id": "toyota_mark2",
+   "title": "Toyota Mark II / Aristo 161",
+   "protocol": "ISO9141",
+   "sequence": "ATIB96\\nATIIA13\\nATSH8113F1\\nATAL"
+  },
+  {
+   "id": "toyota_jdm_iso",
+   "title": "Toyota JDM ISO 9141",
+   "protocol": "ISO9141",
+   "sequence": "ATSP3\\nATAL\\nATIIA33\\nATIB10\\nATSH686AF1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "toyota_jdm_common",
+   "title": "Toyota JDM (общая)",
+   "protocol": "ISO9141",
+   "sequence": "ATIB96\\nATIIA13\\nATSH8113F1\\nATSPA4\\nATSW00"
+  },
+  {
+   "id": "toyota_jdm_10400",
+   "title": "Toyota JDM 10400 baud",
+   "protocol": "ISO9141",
+   "sequence": "ATIB10\\nATIIA13\\nATSH8013F1\\nATSPA4\\nATSW00"
+  },
+  {
+   "id": "toyota_jdm_can",
+   "title": "Toyota JDM CAN mode 21",
+   "protocol": "CAN11",
+   "sequence": "ATSP6\\nATAL\\nATSH7E0\\nATCRA7E8\\nATST32\\nATSW00"
+  },
+  {
+   "id": "toyota_gt86",
+   "title": "Toyota GT86",
+   "protocol": "CAN11",
+   "sequence": "ATSP6\\nATAL\\nATSH7E0"
+  },
+  {
+   "id": "toyota_nadia_harrier",
+   "title": "Toyota Nadia / Harrier JDM",
+   "protocol": "ISO9141",
+   "sequence": "ATIB10\\nATIIA13\\nATSH8013F1\\nATSPA4\\nATSW00"
+  },
+  {
+   "id": "toyota_prius_nhw10",
+   "title": "Toyota Prius NHW10",
+   "protocol": "ISO9141",
+   "sequence": "ATSP4\\nATIB96\\nATIIA13\\nATSH8113F1\\nATSW00"
+  },
+  {
+   "id": "toyota_sienta_cvt",
+   "title": "Toyota Sienta 1NZ-FE (CVT)",
+   "protocol": "ISO9141",
+   "sequence": "ATSPA4\\nATIB96\\nATIIA13\\nATSH8113F1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "toyota_allex",
+   "title": "Toyota Allex 1NZ-FE 4WD (2002)",
+   "protocol": "ISO9141",
+   "sequence": "ATSPA4\\nATIB96\\nATIIA13\\nATSH8113F1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "toyota_passo_kgc1",
+   "title": "Toyota Passo KGC1 (1KR-FE)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8110F0\\nATFI"
+  },
+  {
+   "id": "vw_caddy_kwp",
+   "title": "VW Caddy 1.9 TDI (2006, KWP2000)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATIB10\\nATSH8110F1\\nATST10\\nATSW00"
+  },
+  {
+   "id": "lada_largus_abs",
+   "title": "LADA Largus ABS",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATIB10\\nATSH8101F1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "lada_largus_srs",
+   "title": "LADA Largus SRS",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATIB10\\nATSH812CF1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "vaz_yanvar",
+   "title": "ВАЗ Январь",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATIB10\\nATSH8110F1\\nATST32\\nATSW00"
+  },
+  {
+   "id": "vaz_yanvar_511",
+   "title": "ВАЗ Январь 5.1.1",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATIB10\\nATSH8110F1\\nATST10\\nATSW00"
+  },
+  {
+   "id": "vaz_yanvar_72",
+   "title": "ВАЗ Январь 7.2 Евро-2",
+   "protocol": "KWP2000",
+   "sequence": "ATAL\\nATSP5\\nATIB10\\nATSH8110F1\\nATST32\\nATSW00\\nATFI"
+  },
+  {
+   "id": "vaz_bosch_mp7",
+   "title": "ВАЗ Bosch MP7",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATIB10\\nATSH8111F1\\nATST32\\nATSW00\\nATFI"
+  },
+  {
+   "id": "vaz_bosch_797",
+   "title": "ВАЗ Bosch 797",
+   "protocol": "KWP2000",
+   "sequence": "ATFI\\nATAL"
+  },
+  {
+   "id": "mikas_103_zaz",
+   "title": "Микас 10.3 (ZAZ Sens)",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATSH8110F1\\nATFI"
+  },
+  {
+   "id": "uaz_1797",
+   "title": "УАЗ 1797",
+   "protocol": "KWP2000",
+   "sequence": "ATSP5\\nATAL\\nATSH8110F1\\nATFI"
+  },
+  {
+   "id": "uaz_patriot_m1797",
+   "title": "УАЗ Патриот Bosch M17.9.7",
+   "protocol": "KWP2000",
+   "sequence": "ATZ\\nATSP5\\nATIB10\\nATSH8110F1\\nATSW00"
+  }
+ ]
+}

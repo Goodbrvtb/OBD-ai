@@ -43,8 +43,9 @@ class AiActivity : BaseScreenActivity() {
     private var workLogSessions: List<WorkLog.SessionInfo> = emptyList()
     private var tripSessions: List<TripRecorder.TripInfo> = emptyList()
     @Volatile private var preparing = false
-    /** Открыт с экрана PSA: контекст собирается по OEM-карте, Mode 01 и PSA DTC. */
-    private var psaMode = false
+    /** Режим, из которого открыт AI: определяет источник контекста и отдельное хранилище. */
+    private var aiMode: AiMode = AiMode.OBD
+    private val psaMode: Boolean get() = aiMode == AiMode.PSA
 
     private var suppressSpinner = false
     @Volatile private var analyzing = false
@@ -57,11 +58,12 @@ class AiActivity : BaseScreenActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        psaMode = intent?.getStringExtra(EXTRA_MODE) == MODE_PSA
-        setupScreen(
-            if (psaMode) "AI / диагностика PSA" else "AI / диагностика",
-            R.layout.content_ai
-        )
+        aiMode = if (intent?.hasExtra(EXTRA_MODE) == true) {
+            AiMode.fromKey(intent?.getStringExtra(EXTRA_MODE))
+        } else {
+            ObdSession.activeAiMode()
+        }
+        setupScreen(aiMode.title, R.layout.content_ai)
         ai = AiAnalyzer(this)
         store = ai.onDeviceStore()
 
@@ -107,7 +109,7 @@ class AiActivity : BaseScreenActivity() {
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
 
-        if (ObdSession.lastAiReport.isNotBlank()) txtResult.text = ObdSession.lastAiReport
+        if (ObdSession.aiReport(aiMode).isNotBlank()) txtResult.text = ObdSession.aiReport(aiMode)
 
         findViewById<Button>(R.id.btnOpenAiSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -136,7 +138,9 @@ class AiActivity : BaseScreenActivity() {
         reloadSpinnersFromPrefs()
         reloadWorkLogSessions()
         reloadTripSessions()
-        ObdSession.aiPreparedContext?.let { txtContext.text = it.summary() }
+        ObdSession.aiPrepared(aiMode)?.let {
+            txtContext.text = "Режим: ${aiMode.shortLabel}\n" + it.summary()
+        }
         refreshContextUi()
     }
 
@@ -276,14 +280,17 @@ class AiActivity : BaseScreenActivity() {
             try {
                 val pack = AiContextPrep.sliceForAnalysis(
                     options = opts,
-                    prepared = ObdSession.aiPreparedContext,
+                    prepared = ObdSession.aiPrepared(aiMode),
                     workLogSession = workLogSession,
-                    tripSession = tripSession
+                    tripSession = tripSession,
+                    mode = aiMode
                 )
                 val report = ai.analyzeQuick(pack)
                 val ms = SystemClock.elapsedRealtime() - started
-                ObdSession.lastAiReport = report
-                WorkLog.append("AI быстрый разбор (правила) · ${opts.label()} · ${ms}мс")
+                ObdSession.setAiReport(aiMode, report)
+                WorkLog.append(
+                    "AI быстрый разбор [${aiMode.shortLabel}] · ${opts.label()} · ${ms}мс"
+                )
                 runOnUiSafe {
                     quickBusy = false
                     btnQuick.text = "Быстрый разбор"
@@ -361,15 +368,25 @@ class AiActivity : BaseScreenActivity() {
         spinWorkLog.isEnabled = !analyzing && !preparing && chkWorkLog.isChecked
         spinTrip.isEnabled = !analyzing && !preparing && chkTrip.isChecked
         val opts = selectedContextOptions()
-        val prepared = ObdSession.aiPreparedContext
+        val prepared = ObdSession.aiPrepared(aiMode)
         if (prepared != null) {
-            txtContext.text = prepared.summary() +
+            txtContext.text = "Режим: ${aiMode.shortLabel}\n" +
+                prepared.summary() +
                 "\n\nДля анализа сейчас: ${opts.label()}"
         } else {
             txtContext.text = buildString {
-                if (psaMode) {
-                    append("PSA: контекст собирается из OEM-карты ЭБУ, Mode 01 и DTC.\n")
-                }
+                append(
+                    when (aiMode) {
+                        AiMode.PSA ->
+                            "PSA: контекст собирается из OEM-карты ЭБУ, Mode 01 и DTC.\n"
+                        AiMode.UNIVERSAL ->
+                            "Универсальный режим: контекст собирается из broadcast 7DF, " +
+                                "подтверждённых датчиков Mode 01 и DTC.\n"
+                        AiMode.OBD ->
+                            "OBD-режим: контекст собирается из выбранного блока/профиля, " +
+                                "DTC и датчиков.\n"
+                    }
+                )
                 append("Контекст ещё не собран.\n")
                 append("Выбрано: ${opts.label()}\n")
                 append("Нажмите «Подготовить контекст», чтобы считать отмеченные источники ")
@@ -407,36 +424,41 @@ class AiActivity : BaseScreenActivity() {
         showProgress(
             10,
             if (logBusy) {
-                "Лог/опрос идёт — контекст на момент нажатия, затем проверка…"
+                "Лог/опрос идёт — контекст на момент нажатия (${aiMode.shortLabel}), затем проверка…"
             } else {
-                "Подготовка контекста: ${opts.label()}…"
+                "Подготовка контекста (${aiMode.shortLabel}): ${opts.label()}…"
             }
         )
         thread(name = "ai-ctx") {
             try {
-                DebugLog.i("AI-ctx start ${opts.label()} connected=${obd != null} logBusy=$logBusy")
-                val pack = if (psaMode) {
-                    // PSA-режим: OEM-карта + Mode 01 + DTC (те же данные, что на экране PSA)
-                    AiContextPrep.preparePsa(obd, includeWorkLog = opts.includeWorkLog)
-                } else {
-                    AiContextPrep.prepare(
-                        obd = obd,
-                        options = opts,
-                        workLogSession = session,
-                        tripSession = trip,
-                        frozenWorkLog = frozenLog,
-                        frozenTrip = frozenTrip,
-                        useSessionCache = logBusy
-                    )
-                }
-                ObdSession.aiPreparedContext = pack
-                WorkLog.append("AI-контекст подготовлен: ${opts.label()}")
-                DebugLog.i("AI-ctx OK sensors=${pack.sensors.size} log=${pack.workLog.length}")
+                DebugLog.i(
+                    "AI-ctx start mode=${aiMode.key} ${opts.label()} " +
+                        "connected=${obd != null} logBusy=$logBusy"
+                )
+                val pack = AiContextPrep.prepareForMode(
+                    mode = aiMode,
+                    obd = obd,
+                    options = opts,
+                    workLogSession = session,
+                    tripSession = trip,
+                    frozenWorkLog = frozenLog,
+                    frozenTrip = frozenTrip,
+                    useSessionCache = logBusy
+                )
+                ObdSession.setAiPrepared(aiMode, pack)
+                WorkLog.append("AI-контекст подготовлен [${aiMode.shortLabel}]: ${opts.label()}")
+                DebugLog.i(
+                    "AI-ctx OK mode=${aiMode.key} sensors=${pack.sensors.size} " +
+                        "dtc=${pack.dtcs.size}+${pack.pendingDtcs.size}+${pack.permanentDtcs.size} " +
+                        "log=${pack.workLog.length}"
+                )
                 runOnUiSafe {
                     preparing = false
                     btnPrepare.text = "Подготовить контекст"
                     refreshContextUi()
-                    txtResult.text = "Контекст снят и отправлен на проверку.\n\n" + pack.summary()
+                    txtResult.text =
+                        "Контекст снят и отправлен на проверку (${aiMode.shortLabel}).\n\n" +
+                            pack.summary()
                     runAi()
                 }
             } catch (t: Throwable) {
@@ -520,8 +542,8 @@ class AiActivity : BaseScreenActivity() {
         } else {
             "⛔ Проверка отменена."
         }
-        txtResult.text = if (ObdSession.lastAiReport.isNotBlank()) {
-            note + "\n\n— Предыдущий отчёт —\n" + ObdSession.lastAiReport
+        txtResult.text = if (ObdSession.aiReport(aiMode).isNotBlank()) {
+            note + "\n\n— Предыдущий отчёт —\n" + ObdSession.aiReport(aiMode)
         } else note
         WorkLog.append("AI анализ отменён пользователем")
         toast("Проверка отменена")
@@ -549,13 +571,17 @@ class AiActivity : BaseScreenActivity() {
 
         thread(name = "ai-run") {
             try {
-                DebugLog.i("AI-run start opts=${opts.label()} prepared=${ObdSession.aiPreparedContext != null}")
+                DebugLog.i(
+                    "AI-run start mode=${aiMode.key} opts=${opts.label()} " +
+                        "prepared=${ObdSession.aiPrepared(aiMode) != null}"
+                )
                 DebugLog.persistNow()
                 val pack = AiContextPrep.sliceForAnalysis(
                     options = opts,
-                    prepared = ObdSession.aiPreparedContext,
+                    prepared = ObdSession.aiPrepared(aiMode),
                     workLogSession = workLogSession,
-                    tripSession = tripSession
+                    tripSession = tripSession,
+                    mode = aiMode
                 )
                 DebugLog.i(
                     "AI-run pack dtc=${pack.dtcs.size} sensors=${pack.sensors.size} " +
@@ -577,13 +603,13 @@ class AiActivity : BaseScreenActivity() {
                     return@thread
                 }
                 if (myRun != runId) return@thread
-                WorkLog.append("AI локальный анализ выполнен (${opts.label()})")
+                WorkLog.append("AI локальный анализ выполнен [${aiMode.shortLabel}] (${opts.label()})")
                 val cfg = ai.loadRemoteConfig()
                 DebugLog.i("AI-run provider=${cfg.provider.id} model=${cfg.model}")
 
                 when {
                     cfg.provider.id == "local_only" -> {
-                        ObdSession.lastAiReport = local
+                        ObdSession.setAiReport(aiMode, local)
                         ui {
                             txtResult.text = local
                             finishProgressOk(
@@ -596,7 +622,7 @@ class AiActivity : BaseScreenActivity() {
                     cfg.provider.id == "ondevice_llm" -> {
                         if (!store.isDownloaded()) {
                             val out = local + "\n\n— Локальная нейросеть не скачана."
-                            ObdSession.lastAiReport = out
+                            ObdSession.setAiReport(aiMode, out)
                             ui {
                                 txtResult.text = out
                                 showError(
@@ -621,7 +647,7 @@ class AiActivity : BaseScreenActivity() {
                                 return@thread
                             }
                             val out = local + "\n\n=== On-device: ${ai.onDeviceEngine().modelLabel()} ===\n" + text
-                            ObdSession.lastAiReport = out
+                            ObdSession.setAiReport(aiMode, out)
                             WorkLog.append("AI on-device OK")
                             DebugLog.i("AI-run on-device OK")
                             ui {
@@ -633,7 +659,7 @@ class AiActivity : BaseScreenActivity() {
                             DebugLog.e("ondevice-ai", t as? Exception ?: Exception(t))
                             val msg = t.message ?: t.javaClass.simpleName
                             val out = local + "\n\n❌ On-device LLM: $msg"
-                            ObdSession.lastAiReport = out
+                            ObdSession.setAiReport(aiMode, out)
                             WorkLog.append("AI on-device ошибка: $msg")
                             ui {
                                 txtResult.text = out
@@ -647,7 +673,7 @@ class AiActivity : BaseScreenActivity() {
                     }
                     !ai.isRemoteEnabled() -> {
                         val out = local + "\n\n— Облако не настроено (нет API-ключа)."
-                        ObdSession.lastAiReport = out
+                        ObdSession.setAiReport(aiMode, out)
                         ui {
                             txtResult.text = out
                             showError(
@@ -658,7 +684,7 @@ class AiActivity : BaseScreenActivity() {
                     }
                     !VehicleProfiles.cloudConsent(this@AiActivity) -> {
                         val out = local + "\n\n— Нет согласия на облачный AI."
-                        ObdSession.lastAiReport = out
+                        ObdSession.setAiReport(aiMode, out)
                         ui {
                             txtResult.text = out
                             showError(getString(R.string.ai_cloud_consent_needed))
@@ -674,7 +700,7 @@ class AiActivity : BaseScreenActivity() {
                             val remote = ai.analyzeRemote(pack, isCancelled = { myRun != runId })
                             if (myRun != runId) return@thread
                             val out = local + "\n\n=== ${cfg.provider.title} / ${remote.modelUsed} ===\n" + remote.text
-                            ObdSession.lastAiReport = out
+                            ObdSession.setAiReport(aiMode, out)
                             WorkLog.append("AI облако OK: ${remote.modelUsed}")
                             ui {
                                 txtResult.text = out
@@ -685,7 +711,7 @@ class AiActivity : BaseScreenActivity() {
                         } catch (e: Exception) {
                             if (myRun != runId) return@thread
                             val out = local + "\n\n❌ Облако: ${e.message}"
-                            ObdSession.lastAiReport = out
+                            ObdSession.setAiReport(aiMode, out)
                             WorkLog.append("AI облако ошибка: ${e.message}")
                             DebugLog.e("ai-remote", e)
                             ui {
@@ -735,8 +761,10 @@ class AiActivity : BaseScreenActivity() {
     }
 
     companion object {
-        /** Режим экрана: PSA-контекст (OEM-карта + Mode 01 + DTC) вместо универсального. */
+        /** Режим экрана: OBD / универсальный / PSA — от него зависит контекст и отчёт. */
         const val EXTRA_MODE = "ai_mode"
+        const val MODE_OBD = "obd"
+        const val MODE_UNIVERSAL = "universal"
         const val MODE_PSA = "psa"
     }
 }

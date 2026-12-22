@@ -1,0 +1,400 @@
+{
+ "id": "ssangyong",
+ "title": "SsangYong",
+ "description": "Kyron D20DT (ISO 14230) и бензиновый 2.3 MSE (Kyron, Rexton, Actyon, Musso).",
+ "initString": "ATSP5\\nATIB10\\nATSH8101F3\\nATST32\\nATSW00",
+ "pids": [
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Температура ОЖ",
+   "unit": "Град С",
+   "expr": "M-50"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Температура воздуха",
+   "unit": "Град С",
+   "expr": "P-50"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Температура топлива",
+   "unit": "Град С",
+   "expr": "B-50"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Скорость автомобиля",
+   "unit": "км/час",
+   "expr": "V"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Подача топлива",
+   "unit": "мг/такт",
+   "expr": "C/2"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Обороты двигателя",
+   "unit": "об/мин",
+   "expr": "D*32"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Вращающий момент двигателя",
+   "unit": "Нм",
+   "expr": "E*4-100"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Давление рейка",
+   "unit": "бар",
+   "expr": "J*10"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Давление наддува",
+   "unit": "мбар",
+   "expr": "E*13"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Сажевый фильр перепад давлений",
+   "unit": "мбар",
+   "expr": "AN*3000/256"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Датчик массового расхода воздуха",
+   "unit": "мг/такт",
+   "expr": "K*10"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Основное топливопотребление",
+   "unit": "мг/такт",
+   "expr": "U/2"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Передача для DC5AT",
+   "unit": "-",
+   "expr": "X"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT Педаль газа",
+   "unit": "%",
+   "expr": "I*100/255"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Режим работы турбонагнетателя",
+   "unit": "%",
+   "expr": "L*100/255"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Клапан EGR",
+   "unit": "%",
+   "expr": "M*100/255"
+  },
+  {
+   "command": "21B1",
+   "header": "8210F1",
+   "name": "Kyron D20DT Холостые обороты",
+   "unit": "об/мин",
+   "expr": "AB*32"
+  },
+  {
+   "command": "21B0",
+   "header": "8210F1",
+   "name": "Kyron D20DT напряжение батареи",
+   "unit": "вольт",
+   "expr": "S/10"
+  },
+  {
+   "command": "2143",
+   "header": "7E1",
+   "name": "Kyron DSI 6TH Manual Shift Control",
+   "unit": "-",
+   "expr": "D"
+  },
+  {
+   "command": "2150",
+   "header": "8210F1",
+   "name": "Kyron D20DT Текущее давление в рейке(Offset value 0)",
+   "unit": "Nm",
+   "expr": "(A*256+B)/2"
+  },
+  {
+   "command": "2150",
+   "header": "8210F1",
+   "name": "Kyron D20DT Текущее давление в рейке(Offset value 1)",
+   "unit": "Nm",
+   "expr": "(C*256+D)/2"
+  },
+  {
+   "command": "221101",
+   "header": "8301F3",
+   "name": "SsangYong Engine Coolant Temperature",
+   "unit": "DEG C",
+   "expr": "A-60"
+  },
+  {
+   "command": "221103",
+   "header": "8301F3",
+   "name": "SsangYong Intake Air Temperature",
+   "unit": "DEG C",
+   "expr": "A-60"
+  },
+  {
+   "command": "221104",
+   "header": "8301F3",
+   "name": "SsangYong Engine RPM",
+   "unit": "rpm",
+   "expr": "A+B*256"
+  },
+  {
+   "command": "221105",
+   "header": "8301F3",
+   "name": "SsangYong Regular RPM",
+   "unit": "rpm",
+   "expr": "A+B*256"
+  },
+  {
+   "command": "221106",
+   "header": "8301F3",
+   "name": "SsangYong Engine Load",
+   "unit": "%",
+   "expr": "A*127/255"
+  },
+  {
+   "command": "221107",
+   "header": "8301F3",
+   "name": "SsangYong Mass Air Flow Meter",
+   "unit": "kg/h",
+   "expr": "A/10+B*25.6"
+  },
+  {
+   "command": "22110A",
+   "header": "8301F3",
+   "name": "SsangYong TP Sensor",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "22110B",
+   "header": "8301F3",
+   "name": "SsangYong Spark Advance",
+   "unit": "DEG",
+   "expr": "(A*0.1+B*6522.5/255)-55"
+  },
+  {
+   "command": "22110C",
+   "header": "8301F3",
+   "name": "SsangYong Engine Torque",
+   "unit": "Nm",
+   "expr": "A*3"
+  },
+  {
+   "command": "22110D",
+   "header": "8301F3",
+   "name": "SsangYong Injection Time",
+   "unit": "mS",
+   "expr": "A*2.3/255+B*587.5/255"
+  },
+  {
+   "command": "221110",
+   "header": "8301F3",
+   "name": "SsangYong Battery Voltage",
+   "unit": "Volt",
+   "expr": "A*19.9/255"
+  },
+  {
+   "command": "221113",
+   "header": "8301F3",
+   "name": "SsangYong Front Axle Speed",
+   "unit": "km/h",
+   "expr": "A*306/255"
+  },
+  {
+   "command": "221114",
+   "header": "8301F3",
+   "name": "SsangYong Rear Axle Speed",
+   "unit": "km/h",
+   "expr": "A*4/255+B/1018/255"
+  },
+  {
+   "command": "221115",
+   "header": "8301F3",
+   "name": "SsangYong Accel Pedal Position 1",
+   "unit": "Volt",
+   "expr": "A*1.2/255+B*319.3/255"
+  },
+  {
+   "command": "221116",
+   "header": "8301F3",
+   "name": "SsangYong Accel Pedal Position 2",
+   "unit": "Volt",
+   "expr": "A*1.2/255+B*319.3/255"
+  },
+  {
+   "command": "221117",
+   "header": "8301F3",
+   "name": "SsangYong Throttle Position 1",
+   "unit": "Volt",
+   "expr": "A*1.2/255+B*319.3/255"
+  },
+  {
+   "command": "221118",
+   "header": "8301F3",
+   "name": "SsangYong Throttle Position 2",
+   "unit": "Volt",
+   "expr": "10-(A*1.2/255+B*319.0/255)"
+  },
+  {
+   "command": "22111B",
+   "header": "8301F3",
+   "name": "SsangYong Fuel Integrator 1",
+   "unit": "-",
+   "expr": "B*2.0/255"
+  },
+  {
+   "command": "22111F",
+   "header": "8301F3",
+   "name": "SsangYong Oxygen Sensor",
+   "unit": "Volt",
+   "expr": "(A*277.9/255+B*71155.1255)*0.001"
+  },
+  {
+   "command": "221147",
+   "header": "8301F3",
+   "name": "SsangYong Idle Switch State",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221147",
+   "header": "8301F3",
+   "name": "SsangYong Full Load State",
+   "unit": "OFF/ON",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221147",
+   "header": "8301F3",
+   "name": "SsangYong Shift Gear State(A/T)",
+   "unit": "OFF/ON",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221147",
+   "header": "8301F3",
+   "name": "SsangYong A/C Control State",
+   "unit": "OFF/ON",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221147",
+   "header": "8301F3",
+   "name": "SsangYong Clutch Switch(M/T)",
+   "unit": "OFF/ON",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221148",
+   "header": "8301F3",
+   "name": "SsangYong Cam Actuator State",
+   "unit": "OFF/ON",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221148",
+   "header": "8301F3",
+   "name": "SsangYong Knocking Control",
+   "unit": "OFF/ON",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221148",
+   "header": "8301F3",
+   "name": "SsangYong Protest Mission",
+   "unit": "OFF/ON",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221148",
+   "header": "8301F3",
+   "name": "SsangYong Purge Control Valve",
+   "unit": "OFF/ON",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221148",
+   "header": "8301F3",
+   "name": "SsangYong Lambda Function",
+   "unit": "OFF/ON",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221149",
+   "header": "8301F3",
+   "name": "SsangYong Catallist Heating",
+   "unit": "OFF/ON",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221149",
+   "header": "8301F3",
+   "name": "SsangYong Overrun Fuel Cut",
+   "unit": "OFF/ON",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221149",
+   "header": "8301F3",
+   "name": "SsangYong Full Fuel Cut",
+   "unit": "OFF/ON",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221149",
+   "header": "8301F3",
+   "name": "SsangYong Brake SW(Some Parts)",
+   "unit": "OFF/ON",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221150",
+   "header": "8301F3",
+   "name": "SsangYong Idle RPM Setting(P/N)",
+   "unit": "rpm",
+   "expr": "A-128"
+  },
+  {
+   "command": "221151",
+   "header": "8301F3",
+   "name": "SsangYong Idle RPM Setting(D/R)",
+   "unit": "rpm",
+   "expr": "A-128"
+  }
+ ]
+}

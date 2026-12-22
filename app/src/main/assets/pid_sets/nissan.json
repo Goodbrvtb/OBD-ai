@@ -1,0 +1,4537 @@
+{
+ "id": "nissan",
+ "title": "Nissan",
+ "description": "Универсальный набор Nissan (JDM, ATSH8510FC) и Murano (CAN, режим 22).",
+ "initString": "ATSP5\\nATAL\\nATIB10\\nATSH8110FC\\nATST32\\nATSW00",
+ "pids": [
+  {
+   "command": "2211010401",
+   "header": "8510FC",
+   "name": "ECU Температура охлаждающей жидкости",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "2211020401",
+   "header": "8510FC",
+   "name": "ECU Скорость автомобиля",
+   "unit": "км/ч",
+   "expr": "A*2"
+  },
+  {
+   "command": "2211030401",
+   "header": "8510FC",
+   "name": "ECU Напряжение бортовой сети",
+   "unit": "V",
+   "expr": "A*0.08"
+  },
+  {
+   "command": "2211050401",
+   "header": "8510FC",
+   "name": "ECU Температура EGR",
+   "unit": "°C",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "2211060401",
+   "header": "8510FC",
+   "name": "ECU Температура воздуха на впуске",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "2211070401",
+   "header": "8510FC",
+   "name": "ECU Угол опережения зажигания",
+   "unit": "BTDC",
+   "expr": "50-A"
+  },
+  {
+   "command": "2211080401",
+   "header": "8510FC",
+   "name": "ECU Угол опережения зажигания 2",
+   "unit": "BTDC",
+   "expr": "70-A"
+  },
+  {
+   "command": "2211090401",
+   "header": "8510FC",
+   "name": "ECU Угол опережения зажигания 3",
+   "unit": "BTDC",
+   "expr": "80-A"
+  },
+  {
+   "command": "22110A0401",
+   "header": "8510FC",
+   "name": "ECU Угол опережения зажигания 4",
+   "unit": "BTDC",
+   "expr": "110-A"
+  },
+  {
+   "command": "22110B0401",
+   "header": "8510FC",
+   "name": "ECU Положение клапана ХХ",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22110C0401",
+   "header": "8510FC",
+   "name": "ECU Положение клапана ХХ шаг",
+   "unit": "Шаг",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22110D0401",
+   "header": "8510FC",
+   "name": "ECU Базовое значение оборотов ХХ",
+   "unit": "об/мин",
+   "expr": "A*12.5"
+  },
+  {
+   "command": "22110E0401",
+   "header": "8510FC",
+   "name": "ECU Давление во впускном коллекторе",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "22110F0401",
+   "header": "8510FC",
+   "name": "ECU Положение клапана продувки угольного фильтра",
+   "unit": "шаг",
+   "expr": "A"
+  },
+  {
+   "command": "2211100401",
+   "header": "8510FC",
+   "name": "ECU Положение клапана продувки угольного фильтра 2",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "2211120401",
+   "header": "8510FC",
+   "name": "ECU Положение клапана рецирк. отработавших газов (EGR)",
+   "unit": "шаг",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "2211130401",
+   "header": "8510FC",
+   "name": "ECU FPCM Driver Volts",
+   "unit": "V",
+   "expr": "A*0.04"
+  },
+  {
+   "command": "2211140401",
+   "header": "8510FC",
+   "name": "ECU Уровень топлива",
+   "unit": "V",
+   "expr": "A*0.04"
+  },
+  {
+   "command": "2211150401",
+   "header": "8510FC",
+   "name": "ECU Давление в системе EVAP",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "2211160401",
+   "header": "8510FC",
+   "name": "ECU Абсолютное давление",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "2211170401",
+   "header": "8510FC",
+   "name": "ECU Расчетная нагрузка на двигатель",
+   "unit": "%",
+   "expr": "A*100/256"
+  },
+  {
+   "command": "2211180401",
+   "header": "8510FC",
+   "name": "ECU Напряжение на датчике O2 B1 S1",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "2211190401",
+   "header": "8510FC",
+   "name": "ECU Напряжение на датчике O2 B2 S1",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "22111A0401",
+   "header": "8510FC",
+   "name": "ECU Напряжение на датчике O2 B1 S2",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "22111B0401",
+   "header": "8510FC",
+   "name": "ECU Напряжение на датчике O2 B2 S2",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "22111C0401",
+   "header": "8510FC",
+   "name": "ECU Положение дроссельной заслонки 1",
+   "unit": "V",
+   "expr": "A*0,02"
+  },
+  {
+   "command": "22111D0401",
+   "header": "8510FC",
+   "name": "ECU Положение дроссельной заслонки 2",
+   "unit": "V",
+   "expr": "A*0,02"
+  },
+  {
+   "command": "22111E0401",
+   "header": "8510FC",
+   "name": "ECU Абсолютное положение дроссельной заслонки",
+   "unit": "%",
+   "expr": "A*0,35"
+  },
+  {
+   "command": "2211210401",
+   "header": "8510FC",
+   "name": "ECU Температура выхлопных газов B1",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "2211220401",
+   "header": "8510FC",
+   "name": "ECU Температура выхлопных газов B2",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "2211230401",
+   "header": "8510FC",
+   "name": "ECU Кратковременная топливная коррекция B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "2211240401",
+   "header": "8510FC",
+   "name": "ECU Кратковременная топливная коррекция B2",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "2211250401",
+   "header": "8510FC",
+   "name": "ECU Долговременная топливная коррекция B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "2211260401",
+   "header": "8510FC",
+   "name": "ECU Долговременная топливная коррекция B2",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "2211270401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM-B1",
+   "unit": "°",
+   "expr": "A"
+  },
+  {
+   "command": "2211280401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM-B2",
+   "unit": "°",
+   "expr": "A"
+  },
+  {
+   "command": "2211290401",
+   "header": "8510FC",
+   "name": "ECU Атмосферное давление",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "22112A0401",
+   "header": "8510FC",
+   "name": "ECU MAP SENSOR",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "22112B0401",
+   "header": "8510FC",
+   "name": "ECU EVAP DIAG STATUS???",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22112E0401",
+   "header": "8510FC",
+   "name": "ECU Корректировка оборотов ХХ",
+   "unit": "об/мин",
+   "expr": "A*12.5"
+  },
+  {
+   "command": "22112F0401",
+   "header": "8510FC",
+   "name": "ECU POS COUNT",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "2211300401",
+   "header": "8510FC",
+   "name": "ECU Регулятор давления",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "2211310401",
+   "header": "8510FC",
+   "name": "ECU Угол впрыска топлива",
+   "unit": "BTDC",
+   "expr": "50-A"
+  },
+  {
+   "command": "2211320401",
+   "header": "8510FC",
+   "name": "ECU Угол впрыска топлива 2",
+   "unit": "BTDC",
+   "expr": "60-A"
+  },
+  {
+   "command": "2211330401",
+   "header": "8510FC",
+   "name": "ECU Угол впрыска топлива 3",
+   "unit": "BTDC",
+   "expr": "110-A"
+  },
+  {
+   "command": "2211340401",
+   "header": "8510FC",
+   "name": "ECU A/F RATIO",
+   "unit": "",
+   "expr": "A*256"
+  },
+  {
+   "command": "2211350401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM(B1)",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "2211360401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM(B1) 2",
+   "unit": "°CA",
+   "expr": "A-128"
+  },
+  {
+   "command": "2211370401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM(B2)",
+   "unit": "°CA",
+   "expr": "A-128"
+  },
+  {
+   "command": "2211380401",
+   "header": "8510FC",
+   "name": "ECU INT/V SOL(B1)",
+   "unit": "%",
+   "expr": "A*100/256"
+  },
+  {
+   "command": "2211390401",
+   "header": "8510FC",
+   "name": "ECU INT/V SOL(B2)",
+   "unit": "%",
+   "expr": "A*100/256"
+  },
+  {
+   "command": "22113A0401",
+   "header": "8510FC",
+   "name": "ECU VTC Angel Intake",
+   "unit": "°",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "22113B0401",
+   "header": "8510FC",
+   "name": "ECU VTC Angel Intake 2",
+   "unit": "°",
+   "expr": "A-128"
+  },
+  {
+   "command": "22113C0401",
+   "header": "8510FC",
+   "name": "ECU IGN TIMING (3)",
+   "unit": "BTDC",
+   "expr": "112-A"
+  },
+  {
+   "command": "22113D0401",
+   "header": "8510FC",
+   "name": "ECU Угол впрыска топлива (4)",
+   "unit": "BTDC",
+   "expr": "112-A"
+  },
+  {
+   "command": "2211440401",
+   "header": "8510FC",
+   "name": "ECU EVAP DIAG STATUS",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "2211460401",
+   "header": "8510FC",
+   "name": "ECU EVAP SYSTEM CLOSE STATUS",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "2211470401",
+   "header": "8510FC",
+   "name": "ECU Ниж. предел кратковременной топливной коррекции B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "2211480401",
+   "header": "8510FC",
+   "name": "ECU Верх. предел кратковременной топливной коррекции B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "22114E0401",
+   "header": "8510FC",
+   "name": "ECU A/F S1 Heater Bank 1",
+   "unit": "%",
+   "expr": "A*0.4"
+  },
+  {
+   "command": "22114F0401",
+   "header": "8510FC",
+   "name": "ECU A/F S1 Heater Bank 2",
+   "unit": "%",
+   "expr": "A*0.4"
+  },
+  {
+   "command": "2211500401",
+   "header": "8510FC",
+   "name": "ECU O2 Sensor Heater Duty",
+   "unit": "%",
+   "expr": "A*10"
+  },
+  {
+   "command": "2211570401",
+   "header": "8510FC",
+   "name": "ECU A/C POS SIG",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22115B0401",
+   "header": "8510FC",
+   "name": "ECU IGN TIMING (4)",
+   "unit": "BTDC",
+   "expr": "A*0.75"
+  },
+  {
+   "command": "22115C0401",
+   "header": "8510FC",
+   "name": "ECU IDL LNG F/T",
+   "unit": "мкс",
+   "expr": "A*4-512"
+  },
+  {
+   "command": "22115F0401",
+   "header": "8510FC",
+   "name": "ECU Кратковременная топливная коррекция",
+   "unit": "%",
+   "expr": "A*200/256"
+  },
+  {
+   "command": "2211610401",
+   "header": "8510FC",
+   "name": "ECU Долговременная топливная коррекция",
+   "unit": "%",
+   "expr": "A*200/256"
+  },
+  {
+   "command": "2211620401",
+   "header": "8510FC",
+   "name": "ECU IGN TIMING (5)",
+   "unit": "BTDC",
+   "expr": "60-A"
+  },
+  {
+   "command": "2211630401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM(B2)",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "2211640401",
+   "header": "8510FC",
+   "name": "ECU EXH/V TIM B1",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "2211650401",
+   "header": "8510FC",
+   "name": "ECU EXH/V TIM B2",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "2211670401",
+   "header": "8510FC",
+   "name": "ECU COOLAN TEMP/S",
+   "unit": "°C",
+   "expr": "A*0.75-48"
+  },
+  {
+   "command": "2211680401",
+   "header": "8510FC",
+   "name": "ECU VHCL SPEED SE",
+   "unit": "км/ч",
+   "expr": "A"
+  },
+  {
+   "command": "22116A0401",
+   "header": "8510FC",
+   "name": "ECU INT/A TEMP SE",
+   "unit": "°C",
+   "expr": "A*0.75-48"
+  },
+  {
+   "command": "22116B0401",
+   "header": "8510FC",
+   "name": "ECU IACV-AAC/V",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "22116D0401",
+   "header": "8510FC",
+   "name": "ECU PURG VOL C/V",
+   "unit": "%",
+   "expr": "A*0.39"
+  },
+  {
+   "command": "22116E0401",
+   "header": "8510FC",
+   "name": "ECU HO2S1 (B1)",
+   "unit": "V",
+   "expr": "A*0.0049-0.07"
+  },
+  {
+   "command": "22116F0401",
+   "header": "8510FC",
+   "name": "ECU HO2S2 (B1)",
+   "unit": "V",
+   "expr": "A*0.0049-0.07"
+  },
+  {
+   "command": "2211700401",
+   "header": "8510FC",
+   "name": "ECU ABSOL TH-P/S",
+   "unit": "%",
+   "expr": "A*0.4165"
+  },
+  {
+   "command": "2211710401",
+   "header": "8510FC",
+   "name": "ECU MAS A/F SE-B1",
+   "unit": "V",
+   "expr": "A*5/255"
+  },
+  {
+   "command": "2211720401",
+   "header": "8510FC",
+   "name": "ECU B/FUEL SCHDL",
+   "unit": "мс",
+   "expr": "A*0.05"
+  },
+  {
+   "command": "2211730401",
+   "header": "8510FC",
+   "name": "ECU THRTL POS SEN",
+   "unit": "V",
+   "expr": "A*5/255"
+  },
+  {
+   "command": "2211750401",
+   "header": "8510FC",
+   "name": "ECU SLOW INJ",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "2211760401",
+   "header": "8510FC",
+   "name": "ECU MAIN INJ",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "2211770401",
+   "header": "8510FC",
+   "name": "ECU ETHANOL M/R",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "2211780401",
+   "header": "8510FC",
+   "name": "ECU FAN DUTY",
+   "unit": "%",
+   "expr": "A"
+  },
+  {
+   "command": "2211790401",
+   "header": "8510FC",
+   "name": "ECU AC EVA TEMP",
+   "unit": "°C",
+   "expr": "A*0.33-30"
+  },
+  {
+   "command": "22117A0401",
+   "header": "8510FC",
+   "name": "ECU AC EVA TARGET",
+   "unit": "°C",
+   "expr": "A*0.33-30"
+  },
+  {
+   "command": "22117B0401",
+   "header": "8510FC",
+   "name": "ECU ALT DUTY",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22117C0401",
+   "header": "8510FC",
+   "name": "ECU ACCEL PEDAL POSI",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22117D0401",
+   "header": "8510FC",
+   "name": "ECU VVEL SEN LEARN-B1",
+   "unit": "V",
+   "expr": "A*0.026"
+  },
+  {
+   "command": "22117E0401",
+   "header": "8510FC",
+   "name": "ECU VVEL SEN LEARN-B2",
+   "unit": "V",
+   "expr": "A*0.026"
+  },
+  {
+   "command": "22117F0401",
+   "header": "8510FC",
+   "name": "ECU FUEL PUMP DUTY",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "2211810401",
+   "header": "8510FC",
+   "name": "ECU IGN TIMING (6)",
+   "unit": "°",
+   "expr": "A*0.75"
+  },
+  {
+   "command": "2211820401",
+   "header": "8510FC",
+   "name": "ECU BAT TEMP SEN?",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "2211830401",
+   "header": "8510FC",
+   "name": "ECU GEAR POSITION",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "2211840401",
+   "header": "8510FC",
+   "name": "ECU ALCOHOL MIX",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "2211850401",
+   "header": "8510FC",
+   "name": "ECU ETHANOL DENS",
+   "unit": "",
+   "expr": "A/255"
+  },
+  {
+   "command": "2211870401",
+   "header": "8510FC",
+   "name": "ECU HO2S1 HTR VOLT",
+   "unit": "mV",
+   "expr": "A*20"
+  },
+  {
+   "command": "22118A0401",
+   "header": "8510FC",
+   "name": "ECU THRTL STK CNT B1",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22118B0401",
+   "header": "8510FC",
+   "name": "ECU THRTL STK CNT B2",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22118C0401",
+   "header": "8510FC",
+   "name": "ECU FUEL INJ TIMG(6)",
+   "unit": "°",
+   "expr": "80-A"
+  },
+  {
+   "command": "22118F0401",
+   "header": "8510FC",
+   "name": "ECU FP STATUS(Lo-2,Med-1,Hi-0)",
+   "unit": "°C",
+   "expr": "A"
+  },
+  {
+   "command": "2212010401",
+   "header": "8510FC",
+   "name": "ECU Обороты двигателя",
+   "unit": "RPM",
+   "expr": "(A*256+B)*12.5"
+  },
+  {
+   "command": "2212020401",
+   "header": "8510FC",
+   "name": "ECU CKPS-RPM(POS)",
+   "unit": "RPM",
+   "expr": "(A*256+B)*12.5"
+  },
+  {
+   "command": "2212030401",
+   "header": "8510FC",
+   "name": "ECU Пройденное расстояние с активной лампой CheckEngine",
+   "unit": "км",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "2212040401",
+   "header": "8510FC",
+   "name": "ECU Датчик MAF B1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212050401",
+   "header": "8510FC",
+   "name": "ECU Датчик MAF B2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212060401",
+   "header": "8510FC",
+   "name": "ECU Длительность впрыска B1",
+   "unit": "мс",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "2212070401",
+   "header": "8510FC",
+   "name": "ECU Длительность впрыска B2",
+   "unit": "мс",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "2212080401",
+   "header": "8510FC",
+   "name": "ECU Базовая длительность впрыска топлива",
+   "unit": "мс",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "2212090401",
+   "header": "8510FC",
+   "name": "ECU Датчик MAF",
+   "unit": "гр/сек",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "22120D0401",
+   "header": "8510FC",
+   "name": "ECU Положение педали акселератора S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "22120E0401",
+   "header": "8510FC",
+   "name": "ECU Положение педали акселератора S2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "22120F0401",
+   "header": "8510FC",
+   "name": "ECU Положение дроссельной заслонки S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212100401",
+   "header": "8510FC",
+   "name": "ECU Положение дроссельной заслонки S2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212110401",
+   "header": "8510FC",
+   "name": "ECU Длительность впрыска B1 (2)",
+   "unit": "мкс",
+   "expr": "(A*256+B)*12.8"
+  },
+  {
+   "command": "2212120401",
+   "header": "8510FC",
+   "name": "ECU Длительность впрыска B2 (2)",
+   "unit": "мкс",
+   "expr": "(A*256+B)*12.8"
+  },
+  {
+   "command": "2212130401",
+   "header": "8510FC",
+   "name": "ECU F/INJ EG STRT",
+   "unit": "мкс",
+   "expr": "(A*256+B)*12.8"
+  },
+  {
+   "command": "2212140401",
+   "header": "8510FC",
+   "name": "ECU BRAKE BST PRESS SE 1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212150401",
+   "header": "8510FC",
+   "name": "ECU BRAKE BST PRESS SE 2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212190401",
+   "header": "8510FC",
+   "name": "ECU I/P PULLY SPD",
+   "unit": "шаг",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22121B0401",
+   "header": "8510FC",
+   "name": "ECU Базовая длительность впрыска топлива XX (Минимум)",
+   "unit": "мс",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "22121C0401",
+   "header": "8510FC",
+   "name": "ECU Базовая длительность впрыска топлива XX (Максимум)",
+   "unit": "мс",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "22121F0401",
+   "header": "8510FC",
+   "name": "ECU TMBL POS SEN",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212210401",
+   "header": "8510FC",
+   "name": "ECU Нижний порог показаний датчика MAF",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212220401",
+   "header": "8510FC",
+   "name": "ECU Верхний порог показаний датчика MAF",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212230401",
+   "header": "8510FC",
+   "name": "ECU AC PRESS SEN",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212250401",
+   "header": "8510FC",
+   "name": "ECU Напряжение на широкополосном датчике O2 B1 S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212260401",
+   "header": "8510FC",
+   "name": "ECU Напряжение на широкополосном датчике O2 B2 S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "2212270401",
+   "header": "8510FC",
+   "name": "ECU SWL/C POSI SE(1)",
+   "unit": "°",
+   "expr": "(A*256+B)*0.11"
+  },
+  {
+   "command": "22122A0401",
+   "header": "8510FC",
+   "name": "ECU Скорость автомобиля для круиза",
+   "unit": "км/ч",
+   "expr": "(A*256+B)*0.05625"
+  },
+  {
+   "command": "22122B0401",
+   "header": "8510FC",
+   "name": "ECU Заданая скорость круиза",
+   "unit": "км/ч",
+   "expr": "(A*256+B)*0.05625"
+  },
+  {
+   "command": "22122D0401",
+   "header": "8510FC",
+   "name": "ECU VTC DTY IN B1",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "22122E0401",
+   "header": "8510FC",
+   "name": "ECU VTC DTY IN B2",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "22122F0401",
+   "header": "8510FC",
+   "name": "ECU VTC DTY EX B1",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "2212300401",
+   "header": "8510FC",
+   "name": "ECU VTC DTY EX B2",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "2212320401",
+   "header": "8510FC",
+   "name": "ECU INJ PULSE-B1",
+   "unit": "мс",
+   "expr": "(A*256+B)*0.001518"
+  },
+  {
+   "command": "2212460401",
+   "header": "8510FC",
+   "name": "ECU BAT CUR SEN(Norm 2600-3500 on XX)",
+   "unit": "мВ",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22124B0401",
+   "header": "8510FC",
+   "name": "ECU TP SEN 1-B2 (4B)",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22124C0401",
+   "header": "8510FC",
+   "name": "ECU TP SEN 2-B2 (4C)",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22124D0401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM(B1) (4D)",
+   "unit": "°CA",
+   "expr": "(A*256+B)*0.5-16384"
+  },
+  {
+   "command": "22124E0401",
+   "header": "8510FC",
+   "name": "ECU INT/V TIM(B2) (4E)",
+   "unit": "°CA",
+   "expr": "(A*256+B)*0.5-16384"
+  },
+  {
+   "command": "2212570401",
+   "header": "8510FC",
+   "name": "ECU ENG POWER RQST",
+   "unit": "kW",
+   "expr": "(A*256+B)*0.03125"
+  },
+  {
+   "command": "2212640401",
+   "header": "8510FC",
+   "name": "ECU ETHANOL CONS(64)",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22126A0401",
+   "header": "8510FC",
+   "name": "ECU H/P FUEL PUMP DEG",
+   "unit": "°",
+   "expr": "(A*256+B)*0.1"
+  },
+  {
+   "command": "2212770401",
+   "header": "8510FC",
+   "name": "ECU FUEL PRES SEN V",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "2212780401",
+   "header": "8510FC",
+   "name": "ECU EOP SENSOR",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "2212790401",
+   "header": "8510FC",
+   "name": "ECU L/FUEL PRES SEN",
+   "unit": "MPa",
+   "expr": "(A*256+B)*0.001"
+  },
+  {
+   "command": "2212790401",
+   "header": "8510FC",
+   "name": "ECU L/FUEL PRES SEN V",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22127D0401",
+   "header": "8510FC",
+   "name": "ECU STRT LEARN VALUE",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22127F0401",
+   "header": "8510FC",
+   "name": "ECU CML B/DCHG CRNT",
+   "unit": "",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "2212810401",
+   "header": "8510FC",
+   "name": "ECU TRGT ALT VLTG",
+   "unit": "mV",
+   "expr": "(A*256+B)*20"
+  },
+  {
+   "command": "2212820401",
+   "header": "8510FC",
+   "name": "ECU FUEL PRES 1",
+   "unit": "MPa",
+   "expr": "(A*256+B)*0.00023375"
+  },
+  {
+   "command": "2212830401",
+   "header": "8510FC",
+   "name": "ECU FUEL PRES 2",
+   "unit": "MPa",
+   "expr": "(A*256+B)*0.00023375"
+  },
+  {
+   "command": "2212840401",
+   "header": "8510FC",
+   "name": "ECU INJ PULSE",
+   "unit": "us",
+   "expr": "(A*256+B)*10"
+  },
+  {
+   "command": "2212850401",
+   "header": "8510FC",
+   "name": "ECU PROPANE RATIO",
+   "unit": "%",
+   "expr": "(A*256+B)*1600/32768-100"
+  },
+  {
+   "command": "2212860401",
+   "header": "8510FC",
+   "name": "ECU A/F ADJ(86)",
+   "unit": "",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "2212880401",
+   "header": "8510FC",
+   "name": "ECU A/F LRN CNTR B2(88)",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "2212890401",
+   "header": "8510FC",
+   "name": "ECU A/F LRN CNTR B1(89)",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22128A0401",
+   "header": "8510FC",
+   "name": "ECU G SENSOR",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "2213010401",
+   "header": "8510FC",
+   "name": "ECU Режим 'Snow'",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213010401",
+   "header": "8510FC",
+   "name": "ECU Дроссельная заслонка закрыта",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213010401",
+   "header": "8510FC",
+   "name": "ECU CVTC LEARNING",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU Дроссельная заслонка закрыта(02)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU Стартер",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU Переключатель CVT в положении P/N",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU Усилитель рулевого управления",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU Кондиционер",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU Дополнительная нагрузка на бортовую сеть",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU CAN CON VC SW",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2213020401",
+   "header": "8510FC",
+   "name": "ECU AMB TEMP SW",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU Shift Solenoid B",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU Shift Solenoid A",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU A/T Data 2 In",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU A/T Data 1 In",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU Датчик O2 B2 S2",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU Датчик O2 B1 S2",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU Датчик O2 B2 S1",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2213030401",
+   "header": "8510FC",
+   "name": "ECU Датчик O2 B1 S1",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU Susp Unload",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU Датчик давления в кондиционере",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU TCC SWITCH",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU OD SWITCH",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU Вентилятор системы отопления/кондиционирования",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU CLUTCH P/P SW",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU SWL CON VC SW",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2213040401",
+   "header": "8510FC",
+   "name": "ECU Зажигание",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213050401",
+   "header": "8510FC",
+   "name": "ECU Датчик нажатия на педаль тормоза",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213050401",
+   "header": "8510FC",
+   "name": "ECU REV UNIT DR",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213050401",
+   "header": "8510FC",
+   "name": "ECU BOOST VCUM SW",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213050401",
+   "header": "8510FC",
+   "name": "ECU FTVOLNEX",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213050401",
+   "header": "8510FC",
+   "name": "ECU Обучение подачи воздуха на ХХ",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2213050401",
+   "header": "8510FC",
+   "name": "ECU FQCAL",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU VVL S/V-EXH",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU VVL S/V-INT",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU INT/V SOL-B2",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU INT/V SOL-B1",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU VIAS S/V-1",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU VARI DUCT S/V",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU VARI RESO S/V",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2213060401",
+   "header": "8510FC",
+   "name": "ECU SWRL CONT S/V",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU A/T Data 3 Out",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU Режим ХХ",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU ENGINE MOUNT",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU OD CANCEL S/V",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU TCC SOL/V",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU Электроклапан EGRC",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU Реле кондиционера",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2213070401",
+   "header": "8510FC",
+   "name": "ECU IACV-IDLE/UP",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213080401",
+   "header": "8510FC",
+   "name": "ECU Реле топливного насоса",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213080401",
+   "header": "8510FC",
+   "name": "ECU VVL S/V",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213080401",
+   "header": "8510FC",
+   "name": "ECU FUEL C/V ENG",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213080401",
+   "header": "8510FC",
+   "name": "ECU FUEL C/V CYL",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2213080401",
+   "header": "8510FC",
+   "name": "ECU Электроклапан EGRC (08)",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213090401",
+   "header": "8510FC",
+   "name": "ECU PURG CONT S/V (09)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213090401",
+   "header": "8510FC",
+   "name": "ECU VENT CONT S/V (09)",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213090401",
+   "header": "8510FC",
+   "name": "ECU PURG CONT S/V1 (09)",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213090401",
+   "header": "8510FC",
+   "name": "ECU VC/V BYPAS S/V (09)",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213090401",
+   "header": "8510FC",
+   "name": "ECU MAP/BARO SW/V (09)",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213090401",
+   "header": "8510FC",
+   "name": "ECU P/REG CONT/V (09)",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130A0401",
+   "header": "8510FC",
+   "name": "ECU IACV-FICD S/V (0A)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130A0401",
+   "header": "8510FC",
+   "name": "ECU AUXI CONT S/V (0A)",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130A0401",
+   "header": "8510FC",
+   "name": "ECU AIR PUMP RLY (0A)",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130A0401",
+   "header": "8510FC",
+   "name": "ECU AIR/P CNT S/V (0A)",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130A0401",
+   "header": "8510FC",
+   "name": "ECU Реле дроссельной заслонки",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130A",
+   "header": "8510FC",
+   "name": "ECU COLD START/V",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130B0401",
+   "header": "8510FC",
+   "name": "ECU HO2S2 HTR (B2)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130B0401",
+   "header": "8510FC",
+   "name": "ECU HO2S2 HTR (B1)",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130B0401",
+   "header": "8510FC",
+   "name": "ECU HO2S1 HTR (B2)",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130B0401",
+   "header": "8510FC",
+   "name": "ECU HO2S1 HTR (B1)",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130B0401",
+   "header": "8510FC",
+   "name": "ECU Вентилятор радиатора ОЖ Mode",
+   "unit": "off/Low/Hi",
+   "expr": "{A:4}+{A:5}"
+  },
+  {
+   "command": "22130B0401",
+   "header": "8510FC",
+   "name": "ECU W/G SOL/V-B2",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130B0401",
+   "header": "8510FC",
+   "name": "ECU W/G SOL/V-B1",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: CATALYST",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: HEATED CAT",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: EVAP SYSTEM",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: S-AIR SYSTEM",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: REFRIGERANT",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: HO2S",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: HO2S HTR",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130C0401",
+   "header": "8510FC",
+   "name": "ECU SRT STATUS: EGR/VVT SYSTEM",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "22130D0401",
+   "header": "8510FC",
+   "name": "ECU MAIN SW",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130D0401",
+   "header": "8510FC",
+   "name": "ECU CANCEL SW",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130D0401",
+   "header": "8510FC",
+   "name": "ECU RESUME/ACC SW",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130D0401",
+   "header": "8510FC",
+   "name": "ECU SET SW",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130D0401",
+   "header": "8510FC",
+   "name": "ECU BRAKE SW1",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130D0401",
+   "header": "8510FC",
+   "name": "ECU BRAKE SW2",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130D0401",
+   "header": "8510FC",
+   "name": "ECU DIST SW",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130E0401",
+   "header": "8510FC",
+   "name": "ECU VHCL SPD CUT",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130E0401",
+   "header": "8510FC",
+   "name": "ECU LO SPEED CUT",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130E0401",
+   "header": "8510FC",
+   "name": "ECU CRUISE LAMP",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130E0401",
+   "header": "8510FC",
+   "name": "ECU AT OD MONITOR",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130E0401",
+   "header": "8510FC",
+   "name": "ECU AT OD CANCEL",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130E0401",
+   "header": "8510FC",
+   "name": "ECU SET LAMP",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU Initial Diagnostic",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU Transmit Diagnostic",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU TCM",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU VDC/TCS/ABS",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU Meter/M and A",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU ICC",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU BCM/SEC",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130F0401",
+   "header": "8510FC",
+   "name": "ECU IPDM E/R",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2213110401",
+   "header": "8510FC",
+   "name": "ECU SCB/V CON S/V",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213110401",
+   "header": "8510FC",
+   "name": "ECU VT CONT LEARN",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213120401",
+   "header": "8510FC",
+   "name": "ECU LPG CUT S/V",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2213120401",
+   "header": "8510FC",
+   "name": "ECU SLOW CUT S/V",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213130401",
+   "header": "8510FC",
+   "name": "ECU COOLING FAN(0-Off/4-Low/2,6-Mid/1,3,5,7-Hi) ,",
+   "unit": "off/on",
+   "expr": "A&7"
+  },
+  {
+   "command": "2213130401",
+   "header": "8510FC",
+   "name": "ECU ALT DUTY SIG",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213130401",
+   "header": "8510FC",
+   "name": "ECU VIAS S/V-2",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213140401",
+   "header": "8510FC",
+   "name": "ECU BLOWER FAN SW",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "2213140401",
+   "header": "8510FC",
+   "name": "ECU DEFOGGER SW",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "2213140401",
+   "header": "8510FC",
+   "name": "ECU FR FOG SW",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "2213140401",
+   "header": "8510FC",
+   "name": "ECU HI BEAM SW",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2213140401",
+   "header": "8510FC",
+   "name": "ECU LOW BEAM SW",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2213140401",
+   "header": "8510FC",
+   "name": "ECU LIGHT SW 1ST",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221101",
+   "header": "7E0",
+   "name": "ECU Температура охлаждающей жидкости",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221102",
+   "header": "7E0",
+   "name": "ECU Скорость автомобиля",
+   "unit": "км/ч",
+   "expr": "A*2"
+  },
+  {
+   "command": "221103",
+   "header": "7E0",
+   "name": "ECU Напряжение бортовой сети",
+   "unit": "V",
+   "expr": "A*0.08"
+  },
+  {
+   "command": "221104",
+   "header": "7E0",
+   "name": "ECU Температура топлива",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221105",
+   "header": "7E0",
+   "name": "ECU Температура EGR",
+   "unit": "°C",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221106",
+   "header": "7E0",
+   "name": "ECU Температура воздуха на впуске",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221107",
+   "header": "7E0",
+   "name": "ECU Угол опережения зажигания",
+   "unit": "BTDC",
+   "expr": "50-A"
+  },
+  {
+   "command": "221108",
+   "header": "7E0",
+   "name": "ECU Угол опережения зажигания 2",
+   "unit": "BTDC",
+   "expr": "70-A"
+  },
+  {
+   "command": "221109",
+   "header": "7E0",
+   "name": "ECU Угол опережения зажигания 3",
+   "unit": "BTDC",
+   "expr": "80-A"
+  },
+  {
+   "command": "22110A",
+   "header": "7E0",
+   "name": "ECU Угол опережения зажигания 4",
+   "unit": "BTDC",
+   "expr": "110-A"
+  },
+  {
+   "command": "22110B",
+   "header": "7E0",
+   "name": "ECU Положение клапана ХХ",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22110C",
+   "header": "7E0",
+   "name": "ECU Положение клапана ХХ шаг",
+   "unit": "Шаг",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22110D",
+   "header": "7E0",
+   "name": "ECU Базовое значение оборотов ХХ",
+   "unit": "об/мин",
+   "expr": "A*12.5"
+  },
+  {
+   "command": "22110E",
+   "header": "7E0",
+   "name": "ECU Давление во впускном коллекторе",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "22110F",
+   "header": "7E0",
+   "name": "ECU Положение клапана продувки угольного фильтра",
+   "unit": "шаг",
+   "expr": "A"
+  },
+  {
+   "command": "221110",
+   "header": "7E0",
+   "name": "ECU Положение клапана продувки угольного фильтра 2",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "221111",
+   "header": "7E0",
+   "name": "ECU Температура в топливной магистрали",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221112",
+   "header": "7E0",
+   "name": "ECU Положение клапана рецирк. отработавших газов (EGR)",
+   "unit": "шаг",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "221113",
+   "header": "7E0",
+   "name": "ECU FPCM Driver Volts",
+   "unit": "V",
+   "expr": "A*0.04"
+  },
+  {
+   "command": "221114",
+   "header": "7E0",
+   "name": "ECU Уровень топлива",
+   "unit": "V",
+   "expr": "A*0.04"
+  },
+  {
+   "command": "221115",
+   "header": "7E0",
+   "name": "ECU Давление в системе EVAP",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221116",
+   "header": "7E0",
+   "name": "ECU Абсолютное давление",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221117",
+   "header": "7E0",
+   "name": "ECU Расчетная нагрузка на двигатель",
+   "unit": "%",
+   "expr": "A*100/256"
+  },
+  {
+   "command": "221118",
+   "header": "7E0",
+   "name": "ECU Напряжение на датчике O2 B1 S1",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "221119",
+   "header": "7E0",
+   "name": "ECU Напряжение на датчике O2 B2 S1",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "22111A",
+   "header": "7E0",
+   "name": "ECU Напряжение на датчике O2 B1 S2",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "22111B",
+   "header": "7E0",
+   "name": "ECU Напряжение на датчике O2 B2 S2",
+   "unit": "V",
+   "expr": "A*0,01"
+  },
+  {
+   "command": "22111C",
+   "header": "7E0",
+   "name": "ECU Положение дроссельной заслонки 1",
+   "unit": "V",
+   "expr": "A*0,02"
+  },
+  {
+   "command": "22111D",
+   "header": "7E0",
+   "name": "ECU Положение дроссельной заслонки 2",
+   "unit": "V",
+   "expr": "A*0,02"
+  },
+  {
+   "command": "22111E",
+   "header": "7E0",
+   "name": "ECU Абсолютное положение дроссельной заслонки",
+   "unit": "%",
+   "expr": "A*0,35"
+  },
+  {
+   "command": "22111F",
+   "header": "7E0",
+   "name": "ECU Температура масла в двигателе",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221121",
+   "header": "7E0",
+   "name": "ECU Температура выхлопных газов B1",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221122",
+   "header": "7E0",
+   "name": "ECU Температура выхлопных газов B2",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221123",
+   "header": "7E0",
+   "name": "ECU Кратковременная топливная коррекция B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "221124",
+   "header": "7E0",
+   "name": "ECU Кратковременная топливная коррекция B2",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "221125",
+   "header": "7E0",
+   "name": "ECU Долговременная топливная коррекция B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "221126",
+   "header": "7E0",
+   "name": "ECU Долговременная топливная коррекция B2",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "221127",
+   "header": "7E0",
+   "name": "ECU INT/V TIM-B1",
+   "unit": "°",
+   "expr": "A"
+  },
+  {
+   "command": "221128",
+   "header": "7E0",
+   "name": "ECU INT/V TIM-B2",
+   "unit": "°",
+   "expr": "A"
+  },
+  {
+   "command": "221129",
+   "header": "7E0",
+   "name": "ECU Атмосферное давление",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "22112A",
+   "header": "7E0",
+   "name": "ECU MAP SENSOR",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "22112B",
+   "header": "7E0",
+   "name": "ECU EVAP DIAG STATUS???",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22112E",
+   "header": "7E0",
+   "name": "ECU Корректировка оборотов ХХ",
+   "unit": "об/мин",
+   "expr": "A*12.5"
+  },
+  {
+   "command": "22112F",
+   "header": "7E0",
+   "name": "ECU POS COUNT",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "221130",
+   "header": "7E0",
+   "name": "ECU Регулятор давления",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "221131",
+   "header": "7E0",
+   "name": "ECU Угол впрыска топлива",
+   "unit": "BTDC",
+   "expr": "50-A"
+  },
+  {
+   "command": "221132",
+   "header": "7E0",
+   "name": "ECU Угол впрыска топлива 2",
+   "unit": "BTDC",
+   "expr": "60-A"
+  },
+  {
+   "command": "221133",
+   "header": "7E0",
+   "name": "ECU Угол впрыска топлива 3",
+   "unit": "BTDC",
+   "expr": "110-A"
+  },
+  {
+   "command": "221134",
+   "header": "7E0",
+   "name": "ECU A/F RATIO",
+   "unit": "",
+   "expr": "A*256"
+  },
+  {
+   "command": "221135",
+   "header": "7E0",
+   "name": "ECU INT/V TIM(B1)",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "221136",
+   "header": "7E0",
+   "name": "ECU INT/V TIM(B1) 2",
+   "unit": "°CA",
+   "expr": "A-128"
+  },
+  {
+   "command": "221137",
+   "header": "7E0",
+   "name": "ECU INT/V TIM(B2)",
+   "unit": "°CA",
+   "expr": "A-128"
+  },
+  {
+   "command": "221138",
+   "header": "7E0",
+   "name": "ECU INT/V SOL(B1)",
+   "unit": "%",
+   "expr": "A*100/256"
+  },
+  {
+   "command": "221139",
+   "header": "7E0",
+   "name": "ECU INT/V SOL(B2)",
+   "unit": "%",
+   "expr": "A*100/256"
+  },
+  {
+   "command": "22113A",
+   "header": "7E0",
+   "name": "ECU VTC Angel Intake",
+   "unit": "°",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "22113B",
+   "header": "7E0",
+   "name": "ECU VTC Angel Intake 2",
+   "unit": "°",
+   "expr": "A-128"
+  },
+  {
+   "command": "22113C",
+   "header": "7E0",
+   "name": "ECU IGN TIMING (3)",
+   "unit": "BTDC",
+   "expr": "112-A"
+  },
+  {
+   "command": "22113D",
+   "header": "7E0",
+   "name": "ECU Угол впрыска топлива (4)",
+   "unit": "BTDC",
+   "expr": "112-A"
+  },
+  {
+   "command": "221143",
+   "header": "7E0",
+   "name": "ECU Температура EGR2",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221144",
+   "header": "7E0",
+   "name": "ECU EVAP DIAG STATUS",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "221146",
+   "header": "7E0",
+   "name": "ECU EVAP SYSTEM CLOSE STATUS",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "221147",
+   "header": "7E0",
+   "name": "ECU Ниж. предел кратковременной топливной коррекции B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "221148",
+   "header": "7E0",
+   "name": "ECU Верх. предел кратковременной топливной коррекции B1",
+   "unit": "%",
+   "expr": "A-100"
+  },
+  {
+   "command": "22114A",
+   "header": "7E0",
+   "name": "ECU Обороты вентилятора радиатора?",
+   "unit": "об/мин",
+   "expr": "A*12.5"
+  },
+  {
+   "command": "22114B",
+   "header": "7E0",
+   "name": "ECU Температура радиатора?",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "22114C",
+   "header": "7E0",
+   "name": "ECU Напряжение на датчике O2 B1 S3",
+   "unit": "V",
+   "expr": "A*0.01"
+  },
+  {
+   "command": "22114D",
+   "header": "7E0",
+   "name": "ECU Напряжение на датчике O2 B2 S3",
+   "unit": "V",
+   "expr": "A*0.01"
+  },
+  {
+   "command": "22114E",
+   "header": "7E0",
+   "name": "ECU A/F S1 Heater Bank 1",
+   "unit": "%",
+   "expr": "A*0.4"
+  },
+  {
+   "command": "22114F",
+   "header": "7E0",
+   "name": "ECU A/F S1 Heater Bank 2",
+   "unit": "%",
+   "expr": "A*0.4"
+  },
+  {
+   "command": "221150",
+   "header": "7E0",
+   "name": "ECU O2 Sensor Heater Duty",
+   "unit": "%",
+   "expr": "A*10"
+  },
+  {
+   "command": "221151",
+   "header": "7E0",
+   "name": "ECU Процент заряда аккумулятора?",
+   "unit": "%",
+   "expr": "A"
+  },
+  {
+   "command": "221152",
+   "header": "7E0",
+   "name": "ECU Температура топлива в двигателе?",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221153",
+   "header": "7E0",
+   "name": "ECU Температура топлива в цилиндрах?",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221154",
+   "header": "7E0",
+   "name": "ECU Давление топлива в двигателе",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221155",
+   "header": "7E0",
+   "name": "ECU Давление топлива в цилиндрах",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221156",
+   "header": "7E0",
+   "name": "ECU Температура смеси в цилиндрах?",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "221157",
+   "header": "7E0",
+   "name": "ECU A/C POS SIG",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22115B",
+   "header": "7E0",
+   "name": "ECU IGN TIMING (4)",
+   "unit": "BTDC",
+   "expr": "A*0.75"
+  },
+  {
+   "command": "22115C",
+   "header": "7E0",
+   "name": "ECU IDL LNG F/T",
+   "unit": "мкс",
+   "expr": "A*4-512"
+  },
+  {
+   "command": "22115F",
+   "header": "7E0",
+   "name": "ECU Кратковременная топливная коррекция",
+   "unit": "%",
+   "expr": "A*200/256"
+  },
+  {
+   "command": "221161",
+   "header": "7E0",
+   "name": "ECU Долговременная топливная коррекция",
+   "unit": "%",
+   "expr": "A*200/256"
+  },
+  {
+   "command": "221162",
+   "header": "7E0",
+   "name": "ECU IGN TIMING (5)",
+   "unit": "BTDC",
+   "expr": "60-A"
+  },
+  {
+   "command": "221163",
+   "header": "7E0",
+   "name": "ECU INT/V TIM(B2)",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "221164",
+   "header": "7E0",
+   "name": "ECU EXH/V TIM B1",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "221165",
+   "header": "7E0",
+   "name": "ECU EXH/V TIM B2",
+   "unit": "°CA",
+   "expr": "A*0.5-64"
+  },
+  {
+   "command": "221167",
+   "header": "7E0",
+   "name": "ECU COOLAN TEMP/S",
+   "unit": "°C",
+   "expr": "A*0.75-48"
+  },
+  {
+   "command": "221168",
+   "header": "7E0",
+   "name": "ECU VHCL SPEED SE",
+   "unit": "км/ч",
+   "expr": "A"
+  },
+  {
+   "command": "221169",
+   "header": "7E0",
+   "name": "ECU Напряжение батареи 2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.1"
+  },
+  {
+   "command": "22116A",
+   "header": "7E0",
+   "name": "ECU INT/A TEMP SE",
+   "unit": "°C",
+   "expr": "A*0.75-48"
+  },
+  {
+   "command": "22116B",
+   "header": "7E0",
+   "name": "ECU IACV-AAC/V",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "22116D",
+   "header": "7E0",
+   "name": "ECU PURG VOL C/V",
+   "unit": "%",
+   "expr": "A*0.39"
+  },
+  {
+   "command": "22116E",
+   "header": "7E0",
+   "name": "ECU HO2S1 (B1)",
+   "unit": "V",
+   "expr": "A*0.0049-0.07"
+  },
+  {
+   "command": "22116F",
+   "header": "7E0",
+   "name": "ECU HO2S2 (B1)",
+   "unit": "V",
+   "expr": "A*0.0049-0.07"
+  },
+  {
+   "command": "221170",
+   "header": "7E0",
+   "name": "ECU ABSOL TH-P/S",
+   "unit": "%",
+   "expr": "A*0.4165"
+  },
+  {
+   "command": "221171",
+   "header": "7E0",
+   "name": "ECU MAS A/F SE-B1",
+   "unit": "V",
+   "expr": "A*5/255"
+  },
+  {
+   "command": "221172",
+   "header": "7E0",
+   "name": "ECU B/FUEL SCHDL",
+   "unit": "мс",
+   "expr": "A*0.05"
+  },
+  {
+   "command": "221173",
+   "header": "7E0",
+   "name": "ECU THRTL POS SEN",
+   "unit": "V",
+   "expr": "A*5/255"
+  },
+  {
+   "command": "221175",
+   "header": "7E0",
+   "name": "ECU SLOW INJ",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "221176",
+   "header": "7E0",
+   "name": "ECU MAIN INJ",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "221177",
+   "header": "7E0",
+   "name": "ECU ETHANOL M/R",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "221178",
+   "header": "7E0",
+   "name": "ECU FAN DUTY",
+   "unit": "%",
+   "expr": "A"
+  },
+  {
+   "command": "221179",
+   "header": "7E0",
+   "name": "ECU AC EVA TEMP",
+   "unit": "°C",
+   "expr": "A*0.33-30"
+  },
+  {
+   "command": "22117A",
+   "header": "7E0",
+   "name": "ECU AC EVA TARGET",
+   "unit": "°C",
+   "expr": "A*0.33-30"
+  },
+  {
+   "command": "22117B",
+   "header": "7E0",
+   "name": "ECU ALT DUTY",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22117C",
+   "header": "7E0",
+   "name": "ECU ACCEL PEDAL POSI",
+   "unit": "%",
+   "expr": "A*0.5"
+  },
+  {
+   "command": "22117D",
+   "header": "7E0",
+   "name": "ECU VVEL SEN LEARN-B1",
+   "unit": "V",
+   "expr": "A*0.026"
+  },
+  {
+   "command": "22117E",
+   "header": "7E0",
+   "name": "ECU VVEL SEN LEARN-B2",
+   "unit": "V",
+   "expr": "A*0.026"
+  },
+  {
+   "command": "22117F",
+   "header": "7E0",
+   "name": "ECU FUEL PUMP DUTY",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "221181",
+   "header": "7E0",
+   "name": "ECU IGN TIMING (6)",
+   "unit": "°",
+   "expr": "A*0.75"
+  },
+  {
+   "command": "221182",
+   "header": "7E0",
+   "name": "ECU BAT TEMP SEN?",
+   "unit": "V",
+   "expr": "A*0.02"
+  },
+  {
+   "command": "221183",
+   "header": "7E0",
+   "name": "ECU GEAR POSITION",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "221184",
+   "header": "7E0",
+   "name": "ECU ALCOHOL MIX",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "221185",
+   "header": "7E0",
+   "name": "ECU ETHANOL DENS",
+   "unit": "",
+   "expr": "A/255"
+  },
+  {
+   "command": "221186",
+   "header": "7E0",
+   "name": "ECU Уровень топлива в литрах?",
+   "unit": "l",
+   "expr": "A"
+  },
+  {
+   "command": "221187",
+   "header": "7E0",
+   "name": "ECU HO2S1 HTR VOLT",
+   "unit": "mV",
+   "expr": "A*20"
+  },
+  {
+   "command": "22118A",
+   "header": "7E0",
+   "name": "ECU THRTL STK CNT B1",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22118B",
+   "header": "7E0",
+   "name": "ECU THRTL STK CNT B2",
+   "unit": "",
+   "expr": "A"
+  },
+  {
+   "command": "22118C",
+   "header": "7E0",
+   "name": "ECU FUEL INJ TIMG(6)",
+   "unit": "°",
+   "expr": "80-A"
+  },
+  {
+   "command": "22118D",
+   "header": "7E0",
+   "name": "ECU Температура топлива 2",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "22118E",
+   "header": "7E0",
+   "name": "ECU Температура топлива 3",
+   "unit": "°C",
+   "expr": "A-50"
+  },
+  {
+   "command": "22118F",
+   "header": "7E0",
+   "name": "ECU FP STATUS(Lo-2,Med-1,Hi-0)",
+   "unit": "°C",
+   "expr": "A"
+  },
+  {
+   "command": "221190",
+   "header": "7E0",
+   "name": "ECU Обороты генератора?",
+   "unit": "RPM",
+   "expr": "A*0.75"
+  },
+  {
+   "command": "221191",
+   "header": "7E0",
+   "name": "ECU Температура генератора?",
+   "unit": "°C",
+   "expr": "A*4-42"
+  },
+  {
+   "command": "221201",
+   "header": "7E0",
+   "name": "ECU Обороты двигателя",
+   "unit": "RPM",
+   "expr": "(A*256+B)*12.5"
+  },
+  {
+   "command": "221202",
+   "header": "7E0",
+   "name": "ECU CKPS-RPM(POS)",
+   "unit": "RPM",
+   "expr": "(A*256+B)*12.5"
+  },
+  {
+   "command": "221203",
+   "header": "7E0",
+   "name": "ECU Пройденное расстояние с активной лампой CheckEngine",
+   "unit": "км",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "221204",
+   "header": "7E0",
+   "name": "ECU Датчик MAF B1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221205",
+   "header": "7E0",
+   "name": "ECU Датчик MAF B2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221206",
+   "header": "7E0",
+   "name": "ECU Длительность впрыска B1",
+   "unit": "мс",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "221207",
+   "header": "7E0",
+   "name": "ECU Длительность впрыска B2",
+   "unit": "мс",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "221208",
+   "header": "7E0",
+   "name": "ECU Базовая длительность впрыска топлива",
+   "unit": "мс",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "221209",
+   "header": "7E0",
+   "name": "ECU Датчик MAF",
+   "unit": "гр/сек",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "22120C",
+   "header": "7E0",
+   "name": "ECU Давление топлива",
+   "unit": "MPa",
+   "expr": "(A*256+B)*20/65536"
+  },
+  {
+   "command": "22120D",
+   "header": "7E0",
+   "name": "ECU Положение педали акселератора S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "22120E",
+   "header": "7E0",
+   "name": "ECU Положение педали акселератора S2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "22120F",
+   "header": "7E0",
+   "name": "ECU Положение дроссельной заслонки S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221210",
+   "header": "7E0",
+   "name": "ECU Положение дроссельной заслонки S2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221211",
+   "header": "7E0",
+   "name": "ECU Длительность впрыска B1 (2)",
+   "unit": "мкс",
+   "expr": "(A*256+B)*12.8"
+  },
+  {
+   "command": "221212",
+   "header": "7E0",
+   "name": "ECU Длительность впрыска B2 (2)",
+   "unit": "мкс",
+   "expr": "(A*256+B)*12.8"
+  },
+  {
+   "command": "221213",
+   "header": "7E0",
+   "name": "ECU F/INJ EG STRT",
+   "unit": "мкс",
+   "expr": "(A*256+B)*12.8"
+  },
+  {
+   "command": "221214",
+   "header": "7E0",
+   "name": "ECU BRAKE BST PRESS SE 1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221215",
+   "header": "7E0",
+   "name": "ECU BRAKE BST PRESS SE 2",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221219",
+   "header": "7E0",
+   "name": "ECU I/P PULLY SPD",
+   "unit": "шаг",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22121A",
+   "header": "7E0",
+   "name": "ECU Скорость автомобиля 3",
+   "unit": "км/ч",
+   "expr": "(A*256+B)*0.1"
+  },
+  {
+   "command": "22121B",
+   "header": "7E0",
+   "name": "ECU Базовая длительность впрыска топлива XX (Минимум)",
+   "unit": "мс",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "22121C",
+   "header": "7E0",
+   "name": "ECU Базовая длительность впрыска топлива XX (Максимум)",
+   "unit": "мс",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "22121F",
+   "header": "7E0",
+   "name": "ECU TMBL POS SEN",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221221",
+   "header": "7E0",
+   "name": "ECU Нижний порог показаний датчика MAF",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221222",
+   "header": "7E0",
+   "name": "ECU Верхний порог показаний датчика MAF",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221223",
+   "header": "7E0",
+   "name": "ECU AC PRESS SEN",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221224",
+   "header": "7E0",
+   "name": "ECU ток вентилятора",
+   "unit": "mA",
+   "expr": "(A*256+B)*0.0291"
+  },
+  {
+   "command": "221225",
+   "header": "7E0",
+   "name": "ECU Напряжение на широкополосном датчике O2 B1 S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221226",
+   "header": "7E0",
+   "name": "ECU Напряжение на широкополосном датчике O2 B2 S1",
+   "unit": "V",
+   "expr": "(A*256+B)*0.005"
+  },
+  {
+   "command": "221227",
+   "header": "7E0",
+   "name": "ECU SWL/C POSI SE(1)",
+   "unit": "°",
+   "expr": "(A*256+B)*0.11"
+  },
+  {
+   "command": "22122A",
+   "header": "7E0",
+   "name": "ECU Скорость автомобиля для круиза",
+   "unit": "км/ч",
+   "expr": "(A*256+B)*0.05625"
+  },
+  {
+   "command": "22122B",
+   "header": "7E0",
+   "name": "ECU Заданая скорость круиза",
+   "unit": "км/ч",
+   "expr": "(A*256+B)*0.05625"
+  },
+  {
+   "command": "22122D",
+   "header": "7E0",
+   "name": "ECU VTC DTY IN B1",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "22122E",
+   "header": "7E0",
+   "name": "ECU VTC DTY IN B2",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "22122F",
+   "header": "7E0",
+   "name": "ECU VTC DTY EX B1",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "221230",
+   "header": "7E0",
+   "name": "ECU VTC DTY EX B2",
+   "unit": "%",
+   "expr": "(A*256+B)*3200/32768"
+  },
+  {
+   "command": "221232",
+   "header": "7E0",
+   "name": "ECU INJ PULSE-B1",
+   "unit": "мс",
+   "expr": "(A*256+B)*0.001518"
+  },
+  {
+   "command": "221233",
+   "header": "7E0",
+   "name": "ECU Датчик MAF2",
+   "unit": "гр/сек",
+   "expr": "(A*256+B)*0.034722"
+  },
+  {
+   "command": "221246",
+   "header": "7E0",
+   "name": "ECU BAT CUR SEN(Norm 2600-3500 on XX)",
+   "unit": "мВ",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22124B",
+   "header": "7E0",
+   "name": "ECU TP SEN 1-B2 (4B)",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22124C",
+   "header": "7E0",
+   "name": "ECU TP SEN 2-B2 (4C)",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22124D",
+   "header": "7E0",
+   "name": "ECU INT/V TIM(B1) (4D)",
+   "unit": "°CA",
+   "expr": "(A*256+B)*0.5-16384"
+  },
+  {
+   "command": "22124E",
+   "header": "7E0",
+   "name": "ECU INT/V TIM(B2) (4E)",
+   "unit": "°CA",
+   "expr": "(A*256+B)*0.5-16384"
+  },
+  {
+   "command": "221257",
+   "header": "7E0",
+   "name": "ECU ENG POWER RQST",
+   "unit": "kW",
+   "expr": "(A*256+B)*0.03125"
+  },
+  {
+   "command": "22125F",
+   "header": "7E0",
+   "name": "ECU Заданая скорость 2",
+   "unit": "км/ч",
+   "expr": "(A*256+B)*0.01"
+  },
+  {
+   "command": "221264",
+   "header": "7E0",
+   "name": "ECU ETHANOL CONS(64)",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22126A",
+   "header": "7E0",
+   "name": "ECU H/P FUEL PUMP DEG",
+   "unit": "°",
+   "expr": "(A*256+B)*0.1"
+  },
+  {
+   "command": "221277",
+   "header": "7E0",
+   "name": "ECU FUEL PRES SEN V",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "221278",
+   "header": "7E0",
+   "name": "ECU EOP SENSOR",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "221279",
+   "header": "7E0",
+   "name": "ECU L/FUEL PRES SEN",
+   "unit": "MPa",
+   "expr": "(A*256+B)*0.001"
+  },
+  {
+   "command": "221279",
+   "header": "7E0",
+   "name": "ECU L/FUEL PRES SEN V",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "22127D",
+   "header": "7E0",
+   "name": "ECU STRT LEARN VALUE",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22127F",
+   "header": "7E0",
+   "name": "ECU CML B/DCHG CRNT",
+   "unit": "",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "221281",
+   "header": "7E0",
+   "name": "ECU TRGT ALT VLTG",
+   "unit": "mV",
+   "expr": "(A*256+B)*20"
+  },
+  {
+   "command": "221282",
+   "header": "7E0",
+   "name": "ECU FUEL PRES 1",
+   "unit": "MPa",
+   "expr": "(A*256+B)*0.00023375"
+  },
+  {
+   "command": "221283",
+   "header": "7E0",
+   "name": "ECU FUEL PRES 2",
+   "unit": "MPa",
+   "expr": "(A*256+B)*0.00023375"
+  },
+  {
+   "command": "221284",
+   "header": "7E0",
+   "name": "ECU INJ PULSE",
+   "unit": "us",
+   "expr": "(A*256+B)*10"
+  },
+  {
+   "command": "221285",
+   "header": "7E0",
+   "name": "ECU PROPANE RATIO",
+   "unit": "%",
+   "expr": "(A*256+B)*1600/32768-100"
+  },
+  {
+   "command": "221286",
+   "header": "7E0",
+   "name": "ECU A/F ADJ(86)",
+   "unit": "",
+   "expr": "(A*256+B)/2048"
+  },
+  {
+   "command": "221288",
+   "header": "7E0",
+   "name": "ECU A/F LRN CNTR B2(88)",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "221289",
+   "header": "7E0",
+   "name": "ECU A/F LRN CNTR B1(89)",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "22128A",
+   "header": "7E0",
+   "name": "ECU G SENSOR",
+   "unit": "mV",
+   "expr": "(A*256+B)*5"
+  },
+  {
+   "command": "221301",
+   "header": "7E0",
+   "name": "ECU Режим 'Snow'",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221301",
+   "header": "7E0",
+   "name": "ECU Дроссельная заслонка закрыта",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221301",
+   "header": "7E0",
+   "name": "ECU CVTC LEARNING",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221301",
+   "header": "7E0",
+   "name": "ECU Датчик O2 B2 S3",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221301",
+   "header": "7E0",
+   "name": "ECU Датчик O2 B1 S3",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU Дроссельная заслонка закрыта(02)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU Стартер",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU Переключатель CVT в положении P/N",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU Усилитель рулевого управления",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU Кондиционер",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU Дополнительная нагрузка на бортовую сеть",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU CAN CON VC SW",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221302",
+   "header": "7E0",
+   "name": "ECU AMB TEMP SW",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU Shift Solenoid B",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU Shift Solenoid A",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU A/T Data 2 In",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU A/T Data 1 In",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU Датчик O2 B2 S2",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU Датчик O2 B1 S2",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU Датчик O2 B2 S1",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221303",
+   "header": "7E0",
+   "name": "ECU Датчик O2 B1 S1",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU Susp Unload",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU Датчик давления в кондиционере",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU TCC SWITCH",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU OD SWITCH",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU Вентилятор системы отопления/кондиционирования",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU CLUTCH P/P SW",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU SWL CON VC SW",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221304",
+   "header": "7E0",
+   "name": "ECU Зажигание",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221305",
+   "header": "7E0",
+   "name": "ECU Датчик нажатия на педаль тормоза",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221305",
+   "header": "7E0",
+   "name": "ECU REV UNIT DR",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221305",
+   "header": "7E0",
+   "name": "ECU BOOST VCUM SW",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221305",
+   "header": "7E0",
+   "name": "ECU FTVOLNEX",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221305",
+   "header": "7E0",
+   "name": "ECU Обучение подачи воздуха на ХХ",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221305",
+   "header": "7E0",
+   "name": "ECU FQCAL",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU VVL S/V-EXH",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU VVL S/V-INT",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU INT/V SOL-B2",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU INT/V SOL-B1",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU VIAS S/V-1",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU VARI DUCT S/V",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU VARI RESO S/V",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221306",
+   "header": "7E0",
+   "name": "ECU SWRL CONT S/V",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU A/T Data 3 Out",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU Режим ХХ",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU ENGINE MOUNT",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU OD CANCEL S/V",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU TCC SOL/V",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU Электроклапан EGRC",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU Реле кондиционера",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221307",
+   "header": "7E0",
+   "name": "ECU IACV-IDLE/UP",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221308",
+   "header": "7E0",
+   "name": "ECU Реле топливного насоса",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221308",
+   "header": "7E0",
+   "name": "ECU VVL S/V",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221308",
+   "header": "7E0",
+   "name": "ECU FUEL C/V ENG",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221308",
+   "header": "7E0",
+   "name": "ECU FUEL C/V CYL",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "221308",
+   "header": "7E0",
+   "name": "ECU Электроклапан EGRC (08)",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221309",
+   "header": "7E0",
+   "name": "ECU PURG CONT S/V (09)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221309",
+   "header": "7E0",
+   "name": "ECU VENT CONT S/V (09)",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221309",
+   "header": "7E0",
+   "name": "ECU PURG CONT S/V1 (09)",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221309",
+   "header": "7E0",
+   "name": "ECU VC/V BYPAS S/V (09)",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221309",
+   "header": "7E0",
+   "name": "ECU MAP/BARO SW/V (09)",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221309",
+   "header": "7E0",
+   "name": "ECU P/REG CONT/V (09)",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU IACV-FICD S/V (0A)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU AUXI CONT S/V (0A)",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU AIR PUMP RLY (0A)",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU AIR/P CNT S/V (0A)",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU Реле дроссельной заслонки",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU COLD START/V",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU HO2S3 HTR (B2)",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130A",
+   "header": "7E0",
+   "name": "ECU HO2S3 HTR (B1)",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "22130B",
+   "header": "7E0",
+   "name": "ECU HO2S2 HTR (B2)",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130B",
+   "header": "7E0",
+   "name": "ECU HO2S2 HTR (B1)",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130B",
+   "header": "7E0",
+   "name": "ECU HO2S1 HTR (B2)",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130B",
+   "header": "7E0",
+   "name": "ECU HO2S1 HTR (B1)",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130B",
+   "header": "7E0",
+   "name": "ECU Вентилятор радиатора ОЖ Mode",
+   "unit": "off/Low/Hi",
+   "expr": "{A:4}+{A:5}"
+  },
+  {
+   "command": "22130B",
+   "header": "7E0",
+   "name": "ECU W/G SOL/V-B2",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130B",
+   "header": "7E0",
+   "name": "ECU W/G SOL/V-B1",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: CATALYST",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: HEATED CAT",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: EVAP SYSTEM",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: S-AIR SYSTEM",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: REFRIGERANT",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: HO2S",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: HO2S HTR",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130C",
+   "header": "7E0",
+   "name": "ECU SRT STATUS: EGR/VVT SYSTEM",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "22130D",
+   "header": "7E0",
+   "name": "ECU MAIN SW",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130D",
+   "header": "7E0",
+   "name": "ECU CANCEL SW",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130D",
+   "header": "7E0",
+   "name": "ECU RESUME/ACC SW",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130D",
+   "header": "7E0",
+   "name": "ECU SET SW",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130D",
+   "header": "7E0",
+   "name": "ECU BRAKE SW1",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130D",
+   "header": "7E0",
+   "name": "ECU BRAKE SW2",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130D",
+   "header": "7E0",
+   "name": "ECU DIST SW",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130E",
+   "header": "7E0",
+   "name": "ECU VHCL SPD CUT",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130E",
+   "header": "7E0",
+   "name": "ECU LO SPEED CUT",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130E",
+   "header": "7E0",
+   "name": "ECU CRUISE LAMP",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130E",
+   "header": "7E0",
+   "name": "ECU AT OD MONITOR",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130E",
+   "header": "7E0",
+   "name": "ECU AT OD CANCEL",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130E",
+   "header": "7E0",
+   "name": "ECU SET LAMP",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU Initial Diagnostic",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU Transmit Diagnostic",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU TCM",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU VDC/TCS/ABS",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU Meter/M and A",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU ICC",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU BCM/SEC",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "22130F",
+   "header": "7E0",
+   "name": "ECU IPDM E/R",
+   "unit": "off/on",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "221311",
+   "header": "7E0",
+   "name": "ECU SCB/V CON S/V",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221311",
+   "header": "7E0",
+   "name": "ECU VT CONT LEARN",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221312",
+   "header": "7E0",
+   "name": "ECU LPG CUT S/V",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "221312",
+   "header": "7E0",
+   "name": "ECU SLOW CUT S/V",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221313",
+   "header": "7E0",
+   "name": "ECU COOLING FAN(0-Off/4-Low/2,6-Mid/1,3,5,7-Hi) ,",
+   "unit": "off/on",
+   "expr": "A&7"
+  },
+  {
+   "command": "221313",
+   "header": "7E0",
+   "name": "ECU ALT DUTY SIG",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221313",
+   "header": "7E0",
+   "name": "ECU VIAS S/V-2",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221314",
+   "header": "7E0",
+   "name": "ECU BLOWER FAN SW",
+   "unit": "off/on",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "221314",
+   "header": "7E0",
+   "name": "ECU DEFOGGER SW",
+   "unit": "off/on",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "221314",
+   "header": "7E0",
+   "name": "ECU FR FOG SW",
+   "unit": "off/on",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "221314",
+   "header": "7E0",
+   "name": "ECU HI BEAM SW",
+   "unit": "off/on",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "221314",
+   "header": "7E0",
+   "name": "ECU LOW BEAM SW",
+   "unit": "off/on",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "221314",
+   "header": "7E0",
+   "name": "ECU LIGHT SW 1ST",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2103",
+   "header": "7E1",
+   "name": "CVT DETERIORATION DATE",
+   "unit": "count",
+   "expr": "A*16777216+B*65536+C*256+D"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT VSP SENSOR",
+   "unit": "km/h",
+   "expr": "C"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ESTM VSP SIG",
+   "unit": "km/h",
+   "expr": "D"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT Primary speed sensor",
+   "unit": "rpm",
+   "expr": "E*32"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT Engine speed sensor",
+   "unit": "rpm",
+   "expr": "F*32"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT SEC HYDR SEN",
+   "unit": "V",
+   "expr": "G*5/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT PRI HYDR SEN",
+   "unit": "V",
+   "expr": "H*5/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ATF TEMP SEN",
+   "unit": "V",
+   "expr": "I*5/510"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT VIGN SEN",
+   "unit": "V",
+   "expr": "J*20/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT VEHICLE SPEED",
+   "unit": "km/h",
+   "expr": "K"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT PRI SPEED",
+   "unit": "rpm",
+   "expr": "M*32"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT SEC SPEED",
+   "unit": "rpm",
+   "expr": "N*64"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ENG SPEED",
+   "unit": "rpm",
+   "expr": "O*32"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT GEAR RATIO",
+   "unit": "",
+   "expr": "Q*0.01"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ACCEL POSI SEN 1",
+   "unit": "/8",
+   "expr": "S*8/255"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT TRQ RTO",
+   "unit": "-",
+   "expr": "AA/64"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT SEC PRESS",
+   "unit": "MPa",
+   "expr": "AB*0.025"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT PRI PRESS",
+   "unit": "MPa",
+   "expr": "AC*0.025"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT TEMP count",
+   "unit": "count",
+   "expr": "AD"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT TEMP",
+   "unit": "°C",
+   "expr": "(0.000000002344*(AD^5))+(-0.000001387*(AD^4))+(0.0003193*(AD^3))+(-0.03501*(AD^2))+(2.302*AD)+(-36.6)"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT DSR REV",
+   "unit": "rpm",
+   "expr": "AE*32"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT DGEAR RATIO",
+   "unit": "",
+   "expr": "AF*0.01"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT DSTM STEP",
+   "unit": "step",
+   "expr": "AG-30"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT STM STEP",
+   "unit": "step",
+   "expr": "AH-30"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT LINE PRS",
+   "unit": "MPa",
+   "expr": "AJ*0.025"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT TGT SEC PRESS",
+   "unit": "MPa",
+   "expr": "AK*0.025"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ISOLT1",
+   "unit": "A",
+   "expr": "(AO*256+AP)*0.001"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ISOLT2",
+   "unit": "A",
+   "expr": "(AQ*256+AR)*0.001"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ISOLT3",
+   "unit": "A",
+   "expr": "(AS*256+AT)*0.001"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT SOLMON1",
+   "unit": "A",
+   "expr": "(AU*256+AV)*0.001"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT SOLMON2",
+   "unit": "A",
+   "expr": "(AW*256+AX)*0.001"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT SOLMON3",
+   "unit": "A",
+   "expr": "(AY*256+AZ)*0.001"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT INPUT REV",
+   "unit": "rpm",
+   "expr": "BT*32"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT IDLE SW",
+   "unit": "off/on",
+   "expr": "{BB:0}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT FULL SW",
+   "unit": "off/on",
+   "expr": "{BB:1}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT L Position SW",
+   "unit": "off/on",
+   "expr": "{BB:2}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT Brake SW",
+   "unit": "off/on",
+   "expr": "{BB:3}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT P Position",
+   "unit": "off/on",
+   "expr": "{BB:4}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT R Position",
+   "unit": "off/on",
+   "expr": "{BB:5}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT N Position",
+   "unit": "off/on",
+   "expr": "{BB:6}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT D Position",
+   "unit": "off/on",
+   "expr": "{BB:7}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT Manual Mode",
+   "unit": "off/on",
+   "expr": "{BC:0}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT No Manual Mode",
+   "unit": "off/on",
+   "expr": "{BC:1}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT UP Shift SW",
+   "unit": "off/on",
+   "expr": "{BC:2}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT Down Shift SW",
+   "unit": "off/on",
+   "expr": "{BC:3}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT STR UP SW",
+   "unit": "off/on",
+   "expr": "{BC:4}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT STR DWN SW",
+   "unit": "off/on",
+   "expr": "{BC:5}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT Sport Mode SW",
+   "unit": "off/on",
+   "expr": "{BC:7}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ABS ON",
+   "unit": "off/on",
+   "expr": "{BD:0}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT TCS ON",
+   "unit": "off/on",
+   "expr": "{BD:4}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT VDC ON",
+   "unit": "off/on",
+   "expr": "{BD:6}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT ACC ON",
+   "unit": "off/on",
+   "expr": "{BE:4}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT RANGE(D-0/S-1/L-2/NP-3/R-4)",
+   "unit": "",
+   "expr": "BK"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT M Gear",
+   "unit": "",
+   "expr": "BL+1"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT BRAKE LVL(0-0/+1-1/-1-2/-2-3/OFF-4)",
+   "unit": "",
+   "expr": "BN"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT N IDLE",
+   "unit": "",
+   "expr": "{BS:5}"
+  },
+  {
+   "command": "2101",
+   "header": "7E1",
+   "name": "CVT DRIVE MODE(0-Normal, 01-ECO, 02-Sport, 03-Snow",
+   "unit": "",
+   "expr": "BW"
+  },
+  {
+   "command": "2110",
+   "header": "7E1",
+   "name": "CVT-A",
+   "unit": "",
+   "expr": "I"
+  },
+  {
+   "command": "2110",
+   "header": "7E1",
+   "name": "CVT-B",
+   "unit": "",
+   "expr": "A*256+B"
+  },
+  {
+   "command": "2101",
+   "header": "743",
+   "name": "METER Уровень топлива",
+   "unit": "l",
+   "expr": "M*0.8"
+  },
+  {
+   "command": "2101",
+   "header": "743",
+   "name": "METER Одометр",
+   "unit": "km",
+   "expr": "H*65536+I*256+J"
+  },
+  {
+   "command": "2101",
+   "header": "743",
+   "name": "METER Тахометр",
+   "unit": "rpm",
+   "expr": "(K*256+L)/8"
+  },
+  {
+   "command": "2101",
+   "header": "743",
+   "name": "METER Температура антифриза",
+   "unit": "°C",
+   "expr": "N-40"
+  },
+  {
+   "command": "2101",
+   "header": "743",
+   "name": "METER Остаток хода",
+   "unit": "km",
+   "expr": "(AJ*256+AK)/10"
+  },
+  {
+   "command": "2101",
+   "header": "743",
+   "name": "METER Температура внешняя",
+   "unit": "°C",
+   "expr": "AL-40"
+  },
+  {
+   "command": "2101",
+   "header": "748",
+   "name": "AWD Напряжение на соленойде",
+   "unit": "A",
+   "expr": "I*0.02"
+  }
+ ]
+}

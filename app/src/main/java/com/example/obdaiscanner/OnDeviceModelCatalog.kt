@@ -20,7 +20,15 @@ data class OnDeviceModelSpec(
     /** "task" — MediaPipe LiteRT; "gguf" — llama.cpp (arm64). */
     val format: String = FORMAT_TASK,
     /** false — публичный репозиторий, HF-токен для скачивания не обязателен. */
-    val needsToken: Boolean = true
+    val needsToken: Boolean = true,
+    /** Публичный GitHub-репозиторий (owner/repo) с зеркалом в Releases. */
+    val githubRepo: String = "",
+    /** Тег GitHub Release с ассетами-частями файла. */
+    val githubTag: String = "",
+    /** Имена ассетов релиза по порядку: GitHub ограничивает файл 2 ГиБ. */
+    val githubAssets: List<String> = emptyList(),
+    /** Размер каждой части, кроме последней (последняя — остаток `sizeBytes`). */
+    val githubPartBytes: Long = DEFAULT_GITHUB_PART_BYTES
 ) {
     val isGguf: Boolean get() = format == FORMAT_GGUF
 
@@ -33,13 +41,43 @@ data class OnDeviceModelSpec(
 
     fun spinnerLabel(): String = "${tierMark()} $title · ${sizeLabel()}"
 
-    /** Основной URL + зеркало (если HF режет по региону). */
-    fun downloadUrls(): List<String> {
+    fun githubUrls(): List<String> {
+        if (githubRepo.isBlank() || githubTag.isBlank() || githubAssets.isEmpty()) return emptyList()
+        return githubAssets.map { "https://github.com/$githubRepo/releases/download/$githubTag/$it" }
+    }
+
+    fun hasGithubSource(): Boolean = githubUrls().isNotEmpty()
+
+    /** HF + зеркало (если HF режет по региону). */
+    fun hfUrls(): List<String> {
         val path = "$repo/resolve/main/$fileName"
         return listOf(
             "https://huggingface.co/$path",
             "https://hf-mirror.com/$path"
         )
+    }
+
+    /** Все ссылки для ручного скачивания: сначала GitHub-части, потом HF. */
+    fun downloadUrls(): List<String> = githubUrls() + hfUrls()
+
+    /** Источники для загрузки: один источник — одна или несколько частей одного файла. */
+    fun downloadSources(): List<List<String>> = buildList {
+        val gh = githubUrls()
+        if (gh.isNotEmpty()) add(gh)
+        hfUrls().forEach { add(listOf(it)) }
+    }
+
+    /** Байтовый диапазон части `index` (включительно) в итоговом файле. */
+    fun githubPartRange(index: Int): LongRange {
+        require(index in githubAssets.indices) { "Нет части GitHub #$index" }
+        val start = index.toLong() * githubPartBytes
+        val endExclusive = if (index == githubAssets.lastIndex) {
+            sizeBytes
+        } else {
+            minOf((index + 1) * githubPartBytes, sizeBytes)
+        }
+        require(endExclusive > start) { "Части GitHub не покрывают файл: $start..$endExclusive" }
+        return start until endExclusive
     }
 
     private fun tierMark(): String = when (tier) {
@@ -53,10 +91,16 @@ data class OnDeviceModelSpec(
     companion object {
         const val FORMAT_TASK = "task"
         const val FORMAT_GGUF = "gguf"
+        /** Меньше лимита GitHub Release 2 ГиБ (2 147 483 648 байт). */
+        const val DEFAULT_GITHUB_PART_BYTES = 1_700_000_000L
     }
 }
 
 object OnDeviceModelCatalog {
+    /** Публичный репозиторий с Release-ассетами моделей (owner/repo). */
+    const val GITHUB_MODELS_REPO = "Goodbrvtb/OBD-ai"
+    const val GITHUB_MODELS_TAG = "models"
+
     val MODELS: List<OnDeviceModelSpec> = listOf(
         OnDeviceModelSpec(
             id = "gemma3_270m_q8",
@@ -179,15 +223,22 @@ object OnDeviceModelCatalog {
             title = "Pocket Mechanic · Gemma 4 E2B GGUF",
             fileName = "pocket-mechanic-q4_k_m.gguf",
             repo = "MindFreakGamer/gemma-4-E2B-pocket-mechanic-GGUF",
-            sizeBytes = 3_427_900_000L,
+            sizeBytes = 3_427_878_656L,
             minRamGb = 12,
             tier = "extreme",
             preferGpu = false,
             maxTokens = 800,
             description = "Эксперимент: OBD-датчики → причина и ремонт. ~3.2 ГБ, 12+ ГБ RAM, на CPU медленно. " +
+                "Скачивается после установки (GitHub Releases частями, HF — резерв). " +
                 "Архитектура Gemma 4 — если не загрузится, используйте Qwen2.5 GGUF или CARpsy.",
             format = OnDeviceModelSpec.FORMAT_GGUF,
-            needsToken = false
+            needsToken = false,
+            githubRepo = GITHUB_MODELS_REPO,
+            githubTag = GITHUB_MODELS_TAG,
+            githubAssets = listOf(
+                "pocket-mechanic-q4_k_m.gguf.part1",
+                "pocket-mechanic-q4_k_m.gguf.part2"
+            )
         )
     )
 

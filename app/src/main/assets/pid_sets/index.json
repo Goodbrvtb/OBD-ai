@@ -1,0 +1,19 @@
+{
+  "sets": [
+    "china.json",
+    "honda.json",
+    "hyundai_kia.json",
+    "jlr.json",
+    "misc.json",
+    "mitsubishi.json",
+    "nissan.json",
+    "opel.json",
+    "psa_kwp.json",
+    "renault_can.json",
+    "renault_kwp.json",
+    "ru_misc.json",
+    "ssangyong.json",
+    "toyota_jdm.json",
+    "vaz_kwp.json"
+  ]
+}

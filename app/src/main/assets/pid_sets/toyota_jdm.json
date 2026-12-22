@@ -1,0 +1,2031 @@
+{
+ "id": "toyota_jdm",
+ "title": "Toyota — JDM и KWP",
+ "description": "Vitz, Passo, Sienta, Prius, Axio. Японский внутренний рынок: ISO 9141 / KWP slow init.",
+ "initString": "ATSP5\\nATSH8110F0\\nATFI",
+ "pids": [
+  {
+   "command": "2104",
+   "header": "7E0",
+   "name": "Toyota Vitz Design load on the engine",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "2105",
+   "header": "7E0",
+   "name": "Toyota Vitz Engine coolant temperature",
+   "unit": "C",
+   "expr": "A-40"
+  },
+  {
+   "command": "2106",
+   "header": "7E0",
+   "name": "Toyota Vitz Short-term fuel correction bank 1",
+   "unit": "%",
+   "expr": "(A*199.15/255)-100"
+  },
+  {
+   "command": "2107",
+   "header": "7E0",
+   "name": "Toyota Vitz Long-term fuel correction bank 1",
+   "unit": "%",
+   "expr": "(A*199.15/255)-100"
+  },
+  {
+   "command": "210C",
+   "header": "7E0",
+   "name": "Toyota Vitz Engine RPM",
+   "unit": "rpm",
+   "expr": "(A*64)+(B*63/255)"
+  },
+  {
+   "command": "210D",
+   "header": "7E0",
+   "name": "Toyota Vitz Vehicle speed",
+   "unit": "km/h",
+   "expr": "A"
+  },
+  {
+   "command": "210E",
+   "header": "7E0",
+   "name": "Toyota Vitz Ignition timing",
+   "unit": "degree",
+   "expr": "(A*127.5/255)-64"
+  },
+  {
+   "command": "210F",
+   "header": "7E0",
+   "name": "Toyota Vitz Intake air temperature",
+   "unit": "C",
+   "expr": "A-40"
+  },
+  {
+   "command": "2110",
+   "header": "7E0",
+   "name": "Toyota Vitz Intake Air flow",
+   "unit": "gr/s",
+   "expr": "(A*2.56)+(B*0.01)"
+  },
+  {
+   "command": "2111",
+   "header": "7E0",
+   "name": "Toyota Vitz Throttle position",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "2114",
+   "header": "7E0",
+   "name": "Toyota Vitz U Oxygen Sensor Bank 1 №1",
+   "unit": "volt",
+   "expr": "A*1.274/255"
+  },
+  {
+   "command": "21E4",
+   "header": "7E0",
+   "name": "Toyota Vitz The pulse duration of opening injector",
+   "unit": "ms",
+   "expr": "A*32.6/255"
+  },
+  {
+   "command": "21D9",
+   "header": "7E0",
+   "name": "Toyota Vitz CVT oil temperature",
+   "unit": "C",
+   "expr": "D-40"
+  },
+  {
+   "command": "210501",
+   "header": "8310F0",
+   "name": "Toyota Passo Engine Coolant Temp",
+   "unit": "grad C",
+   "expr": "A-40"
+  },
+  {
+   "command": "210B01",
+   "header": "8310F0",
+   "name": "Toyota Passo Intace Air Barometric Absolute Pressure",
+   "unit": "кПа",
+   "expr": "A-102"
+  },
+  {
+   "command": "210C01",
+   "header": "8310F0",
+   "name": "Toyota Passo Engine speed",
+   "unit": "rpm",
+   "expr": "A*64+B*0.25"
+  },
+  {
+   "command": "210D01",
+   "header": "8310F0",
+   "name": "Toyota Passo Vehicle Speed",
+   "unit": "km/h",
+   "expr": "A"
+  },
+  {
+   "command": "210E01",
+   "header": "8310F0",
+   "name": "Toyota Passo IGN Advance",
+   "unit": "grad",
+   "expr": "A/2-64"
+  },
+  {
+   "command": "210F01",
+   "header": "8310F0",
+   "name": "Toyota Passo Intake Air Temp",
+   "unit": "grad C",
+   "expr": "A-40"
+  },
+  {
+   "command": "211101",
+   "header": "8310F0",
+   "name": "Toyota Passo Absolute Throttle Range Sensor",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "211401",
+   "header": "8310F0",
+   "name": "Toyota Passo FrO2 Sensor Output Voltage",
+   "unit": "volt",
+   "expr": "A*1.275/255"
+  },
+  {
+   "command": "211401",
+   "header": "8310F0",
+   "name": "Toyota Passo FrO2 Short Term Fuel Compensation",
+   "unit": "%",
+   "expr": "(B*199.2/255)-100"
+  },
+  {
+   "command": "211501",
+   "header": "8310F0",
+   "name": "Toyota Passo RrO2 Sensor Output Voltage",
+   "unit": "volt",
+   "expr": "A*1.275/255"
+  },
+  {
+   "command": "211501",
+   "header": "8310F0",
+   "name": "Toyota Passo RrO2 Short Term Fuel Compensation",
+   "unit": "%",
+   "expr": "(B*199.2/255)-100"
+  },
+  {
+   "command": "212C01",
+   "header": "8310F0",
+   "name": "Toyota Passo EGR Output",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "212D01",
+   "header": "8310F0",
+   "name": "Toyota Passo EGR Error",
+   "unit": "%",
+   "expr": "(A*199.2/255)-100"
+  },
+  {
+   "command": "212E01",
+   "header": "8310F0",
+   "name": "Toyota Passo EVAP Purge Output",
+   "unit": "%",
+   "expr": "A*100/255"
+  },
+  {
+   "command": "213101",
+   "header": "8310F0",
+   "name": "Toyota Passo Electrical Load",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "213201",
+   "header": "8310F0",
+   "name": "Toyota Passo A/C Switch Signal",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "213301",
+   "header": "8310F0",
+   "name": "Toyota Passo Atmosphere Pressure",
+   "unit": "кПа",
+   "expr": "A-102"
+  },
+  {
+   "command": "213401",
+   "header": "8310F0",
+   "name": "Toyota Passo Injector",
+   "unit": "ms",
+   "expr": "A*0.128"
+  },
+  {
+   "command": "213501",
+   "header": "8310F0",
+   "name": "Toyota Passo ISC Duty Ratio",
+   "unit": "%",
+   "expr": "A*99/255"
+  },
+  {
+   "command": "213601",
+   "header": "8310F0",
+   "name": "Toyota Passo Camshaft Position Ex Angle",
+   "unit": "grad",
+   "expr": "A*159.375/255+B*0.625/255"
+  },
+  {
+   "command": "213901",
+   "header": "8310F0",
+   "name": "Toyota Passo VF монитор",
+   "unit": "-",
+   "expr": "A*0.5/255+0.75"
+  },
+  {
+   "command": "213A01",
+   "header": "8310F0",
+   "name": "Toyota Passo Main Idle Switch",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "214201",
+   "header": "8310F0",
+   "name": "Toyota Passo Battery Voltage",
+   "unit": "volt",
+   "expr": "A*0.256+B*0.001"
+  },
+  {
+   "command": "214801",
+   "header": "8310F0",
+   "name": "Toyota Passo ISC Learning Value",
+   "unit": "%",
+   "expr": "A*99/255"
+  },
+  {
+   "command": "214901",
+   "header": "8310F0",
+   "name": "Toyota Passo ISC Current Step Position",
+   "unit": "step",
+   "expr": "A"
+  },
+  {
+   "command": "214E01",
+   "header": "8310F0",
+   "name": "Toyota Passo Purge Correct Coefficient",
+   "unit": "-",
+   "expr": "A*0.5/255"
+  },
+  {
+   "command": "214F01",
+   "header": "8310F0",
+   "name": "Toyota Passo Knock Correct Advance",
+   "unit": "grad",
+   "expr": "A*89.6/255"
+  },
+  {
+   "command": "215001",
+   "header": "8310F0",
+   "name": "Toyota Passo TVVT Angle Reduction Value",
+   "unit": "grad",
+   "expr": "A*159.3/255"
+  },
+  {
+   "command": "215101",
+   "header": "8310F0",
+   "name": "Toyota Passo VVT CTRL Duty Ratio",
+   "unit": "%",
+   "expr": "A*99/255"
+  },
+  {
+   "command": "215201",
+   "header": "8310F0",
+   "name": "Toyota Passo Actual Manifold Absolute Pressure",
+   "unit": "kPa",
+   "expr": "(A*25.6+B*0.1)-101.6"
+  },
+  {
+   "command": "215301",
+   "header": "8310F0",
+   "name": "Toyota Passo Diagnostic Flag",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "215401",
+   "header": "8310F0",
+   "name": "Toyota Passo Power Steering Signal",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "215501",
+   "header": "8310F0",
+   "name": "Toyota Passo Stop Lamp Signal",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "215601",
+   "header": "8310F0",
+   "name": "Toyota Passo EGR Step",
+   "unit": "step",
+   "expr": "A"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Stop Light SW",
+   "unit": "off/on",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Parking Brake SW",
+   "unit": "off/on",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Test Mode",
+   "unit": "test/normal",
+   "expr": "{B:1}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid Relay",
+   "unit": "off/on",
+   "expr": "{B:5}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta ABS Motor Relay",
+   "unit": "off/on",
+   "expr": "{B:6}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta FR Wheel ABS Control",
+   "unit": "Before/operate",
+   "expr": "{C:0}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta FL Wheel ABS Control",
+   "unit": "Beforeoperate",
+   "expr": "{C:1}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta RR Wheel ABS Control",
+   "unit": "Beforeoperate",
+   "expr": "{C:2}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta RL Wheel ABS Control",
+   "unit": "Before/operate",
+   "expr": "{C:3}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SFRH",
+   "unit": "off/on",
+   "expr": "{D:0}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SFRR",
+   "unit": "off/on",
+   "expr": "{D:1}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SFLH",
+   "unit": "off/on",
+   "expr": "{D:2}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SFLR",
+   "unit": "off/on",
+   "expr": "{D:3}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SRRH",
+   "unit": "off/on",
+   "expr": "{D:4}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SRRR",
+   "unit": "off/on",
+   "expr": "{D:5}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SRLH",
+   "unit": "off/on",
+   "expr": "{D:6}"
+  },
+  {
+   "command": "2121",
+   "header": "8229F1",
+   "name": "Toyota Sienta Solenoid SRLR",
+   "unit": "off/on",
+   "expr": "{D:7}"
+  },
+  {
+   "command": "2122",
+   "header": "8229F1",
+   "name": "Toyota Sienta FR Wheel Speed",
+   "unit": "km/h",
+   "expr": "A*326/255"
+  },
+  {
+   "command": "2122",
+   "header": "8229F1",
+   "name": "Toyota Sienta FL Wheel Speed",
+   "unit": "km/h",
+   "expr": "B*326/255"
+  },
+  {
+   "command": "2122",
+   "header": "8229F1",
+   "name": "Toyota Sienta RR Wheel Speed",
+   "unit": "km/h",
+   "expr": "C*326/255"
+  },
+  {
+   "command": "2122",
+   "header": "8229F1",
+   "name": "Toyota Sienta RL Wheel Speed",
+   "unit": "km/h",
+   "expr": "D*326/255"
+  },
+  {
+   "command": "2122",
+   "header": "8229F1",
+   "name": "Toyota Sienta Vehicle Speed",
+   "unit": "km/h",
+   "expr": "E*326/255"
+  },
+  {
+   "command": "2122",
+   "header": "8229F1",
+   "name": "Toyota Sienta ECU IG Power Voltage",
+   "unit": "times",
+   "expr": "F"
+  },
+  {
+   "command": "213B",
+   "header": "8229F1",
+   "name": "Toyota Sienta RL Speed Open",
+   "unit": "Normal/Opn_Det",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "213B",
+   "header": "8229F1",
+   "name": "Toyota Sienta RR Speed Open",
+   "unit": "Normal/Opn_Det",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "213B",
+   "header": "8229F1",
+   "name": "Toyota Sienta FR Speed Open",
+   "unit": "Normal/Opn_Det",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21E1",
+   "header": "8229F1",
+   "name": "Toyota Sienta Number of DTC",
+   "unit": "pieces",
+   "expr": "A"
+  },
+  {
+   "command": "2103",
+   "header": "7B0",
+   "name": "FR Wheel Speed",
+   "unit": "km/h",
+   "expr": "A * 32 / 25"
+  },
+  {
+   "command": "2103",
+   "header": "7B0",
+   "name": "FL Wheel Speed",
+   "unit": "km/h",
+   "expr": "B * 32 / 25"
+  },
+  {
+   "command": "2103",
+   "header": "7B0",
+   "name": "RR Wheel Speed",
+   "unit": "km/h",
+   "expr": "C * 32 / 25"
+  },
+  {
+   "command": "2103",
+   "header": "7B0",
+   "name": "RL Wheel Speed",
+   "unit": "km/h",
+   "expr": "D * 32 / 25"
+  },
+  {
+   "command": "2106",
+   "header": "7B0",
+   "name": "Yaw Rate Sensor",
+   "unit": "degrees/s",
+   "expr": "A - 128"
+  },
+  {
+   "command": "2106",
+   "header": "7B0",
+   "name": "Yaw Rate Sensor2",
+   "unit": "degrees/s",
+   "expr": "B - 128"
+  },
+  {
+   "command": "2107",
+   "header": "7B0",
+   "name": "Wheel Cylinder Pressure Sensor",
+   "unit": "V",
+   "expr": "A / 51"
+  },
+  {
+   "command": "2147",
+   "header": "7B0",
+   "name": "Lateral G",
+   "unit": "m/s2",
+   "expr": "A * 50.02 / 255 - 25.11"
+  },
+  {
+   "command": "2147",
+   "header": "7B0",
+   "name": "Forward and Rearward G",
+   "unit": "m/s2",
+   "expr": "B * 50.02 / 255 - 25.11"
+  },
+  {
+   "command": "2147",
+   "header": "7B0",
+   "name": "Yaw Rate Value",
+   "unit": "degrees/s",
+   "expr": "C - 128"
+  },
+  {
+   "command": "2147",
+   "header": "7B0",
+   "name": "Steering Angle Value",
+   "unit": "degrees",
+   "expr": "(D * 256 + E) / 10 - 3276.8"
+  },
+  {
+   "command": "2158",
+   "header": "7B0",
+   "name": "Regen Cooperation",
+   "unit": "Off/On",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21A3",
+   "header": "7B0",
+   "name": "SLA Solenoid Current",
+   "unit": "A",
+   "expr": "A * 3 / 255"
+  },
+  {
+   "command": "21A3",
+   "header": "7B0",
+   "name": "SLR Solenoid Current",
+   "unit": "A",
+   "expr": "B * 3 / 255"
+  },
+  {
+   "command": "21A3",
+   "header": "7B0",
+   "name": "SSC Solenoid Current",
+   "unit": "A",
+   "expr": "C * 3 / 255"
+  },
+  {
+   "command": "21A3",
+   "header": "7B0",
+   "name": "SCC Solenoid Current",
+   "unit": "A",
+   "expr": "D * 3 / 255"
+  },
+  {
+   "command": "21A3",
+   "header": "7B0",
+   "name": "SMC Solenoid Current",
+   "unit": "A",
+   "expr": "E * 3 / 255"
+  },
+  {
+   "command": "21A3",
+   "header": "7B0",
+   "name": "SRC Solenoid Current",
+   "unit": "A",
+   "expr": "F * 3 / 255"
+  },
+  {
+   "command": "21A6",
+   "header": "7B0",
+   "name": "Inspection Mode (Other=Off,Inspect=On)",
+   "unit": "Off/On",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21BC",
+   "header": "7B0",
+   "name": "Hazard Switch History (Incomplete=Off,Complete=On)",
+   "unit": "Off/On",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "FR Speed Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "FL Speed Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "RR Speed Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "RL Speed Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "Yaw Rate Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "Deceleration Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "Steering Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "Master Cylinder Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{B:7}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "Stroke Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{B:5}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "FR Wheel Cylinder Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{B:3}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "Accumulator Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{C:7}"
+  },
+  {
+   "command": "21BE",
+   "header": "7B0",
+   "name": "HV Communication Open (Normal=0,Error=1)",
+   "unit": "Off/On",
+   "expr": "{C:6}"
+  },
+  {
+   "command": "2112",
+   "header": "7C0",
+   "name": "Tail Cancel SW",
+   "unit": "Off/On",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2113",
+   "header": "7C0",
+   "name": "+B Voltage Value",
+   "unit": "V",
+   "expr": "A / 10"
+  },
+  {
+   "command": "2129",
+   "header": "7C0",
+   "name": "Fuel Input",
+   "unit": "Liter",
+   "expr": "A / 2"
+  },
+  {
+   "command": "2141",
+   "header": "7C0",
+   "name": "Distance Since Oil Change for U.S.A. (reset)",
+   "unit": "km",
+   "expr": "A * 2514600 / 15625"
+  },
+  {
+   "command": "2168",
+   "header": "7C0",
+   "name": "Rheostat value (dark=0,bright=255)",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "21A7",
+   "header": "7C0",
+   "name": "Seat Belt Beep Query (Dis A=0,Ena R=32,Ena P=64,Dis D=96,Ena D=128,Dis P=160,192=Dis R,Ena A=160)",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "21AC",
+   "header": "7C0",
+   "name": "Reverse Beep Query (Ena=0,Dis=64)",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "2121",
+   "header": "7C4",
+   "name": "Room Temp Sensor",
+   "unit": "C",
+   "expr": "A * 63.75 / 255 - 6.5"
+  },
+  {
+   "command": "2122",
+   "header": "7C4",
+   "name": "Ambient Temp Sensor",
+   "unit": "C",
+   "expr": "A * 89.25 / 255 - 23.3"
+  },
+  {
+   "command": "2124",
+   "header": "7C4",
+   "name": "Solar Sensor (D side)",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "2126",
+   "header": "7C4",
+   "name": "Engine Coolant Temp",
+   "unit": "C",
+   "expr": "A * 89.25 / 255 + 1.3"
+  },
+  {
+   "command": "2129",
+   "header": "7C4",
+   "name": "Set Temperature (D side)",
+   "unit": "C",
+   "expr": "A * 15 / 255 + 17.5"
+  },
+  {
+   "command": "213C",
+   "header": "7C4",
+   "name": "Blower Motor Speed Level",
+   "unit": "Number",
+   "expr": "A * 31 / 255"
+  },
+  {
+   "command": "213D",
+   "header": "7C4",
+   "name": "Adjusted Ambient Temp",
+   "unit": "C",
+   "expr": "A * 81.6 / 255 - 30.8"
+  },
+  {
+   "command": "2141",
+   "header": "7C4",
+   "name": "Air Mix Servo Targ Pulse (D)",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "2141",
+   "header": "7C4",
+   "name": "Air Mix Servo Actual Pulse (D)",
+   "unit": "Number",
+   "expr": "B"
+  },
+  {
+   "command": "2143",
+   "header": "7C4",
+   "name": "Air Outlet Servo Pulse (D)",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "2143",
+   "header": "7C4",
+   "name": "Air Outlet Servo Actu Pulse (D)",
+   "unit": "Number",
+   "expr": "B"
+  },
+  {
+   "command": "2144",
+   "header": "7C4",
+   "name": "Air Inlet Damper Targ Pulse",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "2144",
+   "header": "7C4",
+   "name": "Air Inlet Damper Actual Pulse",
+   "unit": "Number",
+   "expr": "B"
+  },
+  {
+   "command": "2149",
+   "header": "7C4",
+   "name": "Compressor Speed",
+   "unit": "RPM",
+   "expr": "A * 256 + B"
+  },
+  {
+   "command": "214A",
+   "header": "7C4",
+   "name": "Compressor Target Speed",
+   "unit": "RPM",
+   "expr": "A * 256 + B"
+  },
+  {
+   "command": "214B",
+   "header": "7C4",
+   "name": "Evaporator Fin Thermistor",
+   "unit": "C",
+   "expr": "A * 89.25 / 255 - 29.7"
+  },
+  {
+   "command": "214C",
+   "header": "7C4",
+   "name": "Evaporator Target Temp",
+   "unit": "C",
+   "expr": "(A * 256 + B) / 100 - 327.68"
+  },
+  {
+   "command": "2153",
+   "header": "7C4",
+   "name": "Regulator Pressure Sensor",
+   "unit": "MPaG",
+   "expr": "A * 3.75105 / 255 - 0.45668"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Calculated Load",
+   "unit": "%",
+   "expr": "A * 20 / 51"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Vehicle Load",
+   "unit": "%",
+   "expr": "(B * 256 + C) * 25700 / 65535"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Mass Air Flow",
+   "unit": "gm/sec",
+   "expr": "(D * 256 + E) / 100"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Manifold Air Pressure",
+   "unit": "kPa",
+   "expr": "F"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Intake air temperature",
+   "unit": "C",
+   "expr": "G - 40"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Atmosphere pressure",
+   "unit": "kPa",
+   "expr": "H"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Coolant temperature",
+   "unit": "C",
+   "expr": "I - 40"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Engine Speed",
+   "unit": "RPM",
+   "expr": "(J * 256 + K) / 4"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Vehicle Speed",
+   "unit": "km/h",
+   "expr": "L"
+  },
+  {
+   "command": "2101",
+   "header": "7E0",
+   "name": "Engine Run Time",
+   "unit": "sec.",
+   "expr": "M * 256 + N"
+  },
+  {
+   "command": "213C",
+   "header": "7E0",
+   "name": "Injection volume (Cylinder 1) for 10 times",
+   "unit": "ml",
+   "expr": "(A * 256 + B) * 2.047 / 65535"
+  },
+  {
+   "command": "213C",
+   "header": "7E0",
+   "name": "Injection duration for cylinder 1",
+   "unit": "micro sec.",
+   "expr": "C * 256 + D"
+  },
+  {
+   "command": "2149",
+   "header": "7E0",
+   "name": "Actual Engine Torque",
+   "unit": "Nm",
+   "expr": "(D * 256 + E) - 32768"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Calculated Load",
+   "unit": "%",
+   "expr": "A * 20 / 51"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Manifold Air Pressure",
+   "unit": "kPa",
+   "expr": "B"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Intake air temperature",
+   "unit": "C",
+   "expr": "C - 40"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Ambient Temperature",
+   "unit": "C",
+   "expr": "D - 40"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Atmosphere pressure",
+   "unit": "kPa",
+   "expr": "E"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Engine Coolant temperature",
+   "unit": "C",
+   "expr": "F - 40"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Engine Speed",
+   "unit": "RPM",
+   "expr": "(G * 256 + H) / 4"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Vehicle Speed",
+   "unit": "km/h",
+   "expr": "I"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Engine Run Time",
+   "unit": "sec.",
+   "expr": "J * 256 + K"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Throttle Position",
+   "unit": "%",
+   "expr": "L * 20 / 51"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Accel Pedal Pos #1",
+   "unit": "%",
+   "expr": "M * 20 / 51"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "Accel Pedal Pos #2",
+   "unit": "%",
+   "expr": "N * 20 / 51"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "DTC Clear Warm Up",
+   "unit": "Number",
+   "expr": "O"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "DTC Clear Run Distance",
+   "unit": "km",
+   "expr": "P * 256 + Q"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "DTC Clear Min",
+   "unit": "minutes",
+   "expr": "R * 256 + S"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "+B",
+   "unit": "V",
+   "expr": "(T * 256 + U) / 1000"
+  },
+  {
+   "command": "2101",
+   "header": "7E2",
+   "name": "State of Charge (All Bat)",
+   "unit": "%",
+   "expr": "V * 20 / 51"
+  },
+  {
+   "command": "2141",
+   "header": "7E2",
+   "name": "Shift Sensor Main",
+   "unit": "V",
+   "expr": "A * 4.98 / 255"
+  },
+  {
+   "command": "2141",
+   "header": "7E2",
+   "name": "Shift Sensor Sub",
+   "unit": "V",
+   "expr": "B * 4.98 / 255"
+  },
+  {
+   "command": "2141",
+   "header": "7E2",
+   "name": "Shift Sensor Select Main",
+   "unit": "V",
+   "expr": "C * 4.98 / 255"
+  },
+  {
+   "command": "2141",
+   "header": "7E2",
+   "name": "Shift Sensor Select Sub",
+   "unit": "V",
+   "expr": "D * 4.98 / 255"
+  },
+  {
+   "command": "2141",
+   "header": "7E2",
+   "name": "Auxiliary Battery Temperature",
+   "unit": "C",
+   "expr": "E - 40"
+  },
+  {
+   "command": "2141",
+   "header": "7E2",
+   "name": "Engine Rev (Sensor)",
+   "unit": "RPM",
+   "expr": "(F * 256 + G) / 4"
+  },
+  {
+   "command": "2141",
+   "header": "7E2",
+   "name": "P Pos SW Terminal Vol",
+   "unit": "V",
+   "expr": "H * 79.9987793 / 255"
+  },
+  {
+   "command": "2161",
+   "header": "7E2",
+   "name": "MG1 temperature",
+   "unit": "C",
+   "expr": "A - 40"
+  },
+  {
+   "command": "2161",
+   "header": "7E2",
+   "name": "MG1 temperature after IG-ON",
+   "unit": "C",
+   "expr": "B - 40"
+  },
+  {
+   "command": "2161",
+   "header": "7E2",
+   "name": "MG1 temperature Max",
+   "unit": "C",
+   "expr": "C - 40"
+  },
+  {
+   "command": "2161",
+   "header": "7E2",
+   "name": "MG1 revolution",
+   "unit": "RPM",
+   "expr": "D * 256 + E - 32768"
+  },
+  {
+   "command": "2162",
+   "header": "7E2",
+   "name": "MG2 temperature",
+   "unit": "C",
+   "expr": "A - 40"
+  },
+  {
+   "command": "2162",
+   "header": "7E2",
+   "name": "MG2 temperature after IG-ON",
+   "unit": "C",
+   "expr": "B - 40"
+  },
+  {
+   "command": "2162",
+   "header": "7E2",
+   "name": "MG2 temperature Max",
+   "unit": "C",
+   "expr": "C - 40"
+  },
+  {
+   "command": "2162",
+   "header": "7E2",
+   "name": "MG2 revolution",
+   "unit": "RPM",
+   "expr": "D * 256 + E - 32768"
+  },
+  {
+   "command": "2167",
+   "header": "7E2",
+   "name": "MG1 torque",
+   "unit": "Nm",
+   "expr": "(A * 256 + B) / 8 - 4096"
+  },
+  {
+   "command": "2167",
+   "header": "7E2",
+   "name": "MG1 torque execution value",
+   "unit": "Nm",
+   "expr": "(C * 256 + D) / 8 - 4096"
+  },
+  {
+   "command": "2167",
+   "header": "7E2",
+   "name": "MG1 Control Mode (PWM=0,Variable PWM=1,Rectangular wave=2)",
+   "unit": "Number",
+   "expr": "E"
+  },
+  {
+   "command": "2168",
+   "header": "7E2",
+   "name": "MG2 torque",
+   "unit": "Nm",
+   "expr": "(A * 256 + B) / 8 - 4096"
+  },
+  {
+   "command": "2168",
+   "header": "7E2",
+   "name": "MG2 torque execution value",
+   "unit": "Nm",
+   "expr": "(C * 256 + D) / 8 - 4096"
+  },
+  {
+   "command": "2168",
+   "header": "7E2",
+   "name": "MG2 Control Mode (PWM=0,Variable PWM=1,Rectangular wave=2)",
+   "unit": "Number",
+   "expr": "E"
+  },
+  {
+   "command": "2170",
+   "header": "7E2",
+   "name": "Inverter MG1 Temp",
+   "unit": "C",
+   "expr": "A - 40"
+  },
+  {
+   "command": "2170",
+   "header": "7E2",
+   "name": "Inverter MG1 Temp after IG-ON",
+   "unit": "C",
+   "expr": "B - 40"
+  },
+  {
+   "command": "2170",
+   "header": "7E2",
+   "name": "Inverter MG1 Temp Max",
+   "unit": "C",
+   "expr": "C - 40"
+  },
+  {
+   "command": "2170",
+   "header": "7E2",
+   "name": "MG1 Gate Status",
+   "unit": "Off/On",
+   "expr": "{D:7}"
+  },
+  {
+   "command": "2171",
+   "header": "7E2",
+   "name": "Inverter MG2 Temp",
+   "unit": "C",
+   "expr": "A - 40"
+  },
+  {
+   "command": "2171",
+   "header": "7E2",
+   "name": "Inverter MG2 Temp after IG-ON",
+   "unit": "C",
+   "expr": "B - 40"
+  },
+  {
+   "command": "2171",
+   "header": "7E2",
+   "name": "Inverter MG2 Temp Max",
+   "unit": "C",
+   "expr": "C - 40"
+  },
+  {
+   "command": "2171",
+   "header": "7E2",
+   "name": "MG2 Gate Status",
+   "unit": "Off/On",
+   "expr": "{D:7}"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "Boost converter temperature (upper)",
+   "unit": "C",
+   "expr": "A - 40"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "Boost converter temperature (lower)",
+   "unit": "C",
+   "expr": "B - 40"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "Boost converter temperature after IG-ON",
+   "unit": "C",
+   "expr": "C - 40"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "Boost converter temperature Max",
+   "unit": "C",
+   "expr": "D - 40"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "Converter Gate Status",
+   "unit": "Off/On",
+   "expr": "{E:7}"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "Overvoltage Input to Converter",
+   "unit": "Off/On",
+   "expr": "{E:6}"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "Overvoltage Input to Inverter",
+   "unit": "Off/On",
+   "expr": "{E:5}"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "VL-Voltage before Boosting",
+   "unit": "V",
+   "expr": "(F * 256 + G) / 2"
+  },
+  {
+   "command": "2174",
+   "header": "7E2",
+   "name": "VH-Voltage after Boosting",
+   "unit": "V",
+   "expr": "(H * 256 + I) / 2"
+  },
+  {
+   "command": "2175",
+   "header": "7E2",
+   "name": "Prohibit DC/DC converter signal",
+   "unit": "Off/On",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2175",
+   "header": "7E2",
+   "name": "Aircon Gate Status",
+   "unit": "Off/On",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "2175",
+   "header": "7E2",
+   "name": "Water Pump Running",
+   "unit": "Off/On",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "2175",
+   "header": "7E2",
+   "name": "Inverter Water Pump Revolution",
+   "unit": "RPM",
+   "expr": "B * 256 + C"
+  },
+  {
+   "command": "2175",
+   "header": "7E2",
+   "name": "Inverter Coolant Temp",
+   "unit": "C",
+   "expr": "D - 40"
+  },
+  {
+   "command": "2178",
+   "header": "7E2",
+   "name": "MG1 Inverter Shutdown",
+   "unit": "Off/On",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "2178",
+   "header": "7E2",
+   "name": "MG1 Inverter Fail",
+   "unit": "Off/On",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "2178",
+   "header": "7E2",
+   "name": "MG2 Inverter Shutdown",
+   "unit": "Off/On",
+   "expr": "{B:7}"
+  },
+  {
+   "command": "2178",
+   "header": "7E2",
+   "name": "MG2 Inverter Fail",
+   "unit": "Off/On",
+   "expr": "{B:6}"
+  },
+  {
+   "command": "2179",
+   "header": "7E2",
+   "name": "DCDC Cnv Target Pulse Duty",
+   "unit": "%",
+   "expr": "(A * 256 + B) * 399.9 / 65535"
+  },
+  {
+   "command": "2179",
+   "header": "7E2",
+   "name": "Water Pump Run Control Duty",
+   "unit": "%",
+   "expr": "C * 6.25"
+  },
+  {
+   "command": "2179",
+   "header": "7E2",
+   "name": "Converter Shutdown",
+   "unit": "Off/On",
+   "expr": "{D:7}"
+  },
+  {
+   "command": "2179",
+   "header": "7E2",
+   "name": "Converter Fail",
+   "unit": "Off/On",
+   "expr": "{D:6}"
+  },
+  {
+   "command": "217C",
+   "header": "7E2",
+   "name": "MG1 Carrier Frequency",
+   "unit": "kHz",
+   "expr": "A / 20"
+  },
+  {
+   "command": "217C",
+   "header": "7E2",
+   "name": "MG2 Carrier Frequency",
+   "unit": "kHz",
+   "expr": "B / 20"
+  },
+  {
+   "command": "217D",
+   "header": "7E2",
+   "name": "Boost Ratio",
+   "unit": "%",
+   "expr": "A / 2"
+  },
+  {
+   "command": "217D",
+   "header": "7E2",
+   "name": "Converter Carrier Frequency (9.55kHz=0,9.13kHz=1,8.71kHz=2,8.29kHz=3,7.87kHz=4,7.45kHz=5,4.8kHz=6)",
+   "unit": "Number",
+   "expr": "B"
+  },
+  {
+   "command": "217D",
+   "header": "7E2",
+   "name": "A/C consumption power",
+   "unit": "Watts",
+   "expr": "C * 50"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V01",
+   "unit": "V",
+   "expr": "(A * 256 + B) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V02",
+   "unit": "V",
+   "expr": "(C * 256 + D) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V03",
+   "unit": "V",
+   "expr": "(E * 256 + F) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V04",
+   "unit": "V",
+   "expr": "(G * 256 + H) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V05",
+   "unit": "V",
+   "expr": "(I * 256 + J) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V06",
+   "unit": "V",
+   "expr": "(K * 256 + L) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V07",
+   "unit": "V",
+   "expr": "(M * 256 + N) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V08",
+   "unit": "V",
+   "expr": "(O * 256 + P) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V09",
+   "unit": "V",
+   "expr": "(Q * 256 + R) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V10",
+   "unit": "V",
+   "expr": "(S * 256 + T) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V11",
+   "unit": "V",
+   "expr": "(U * 256 + V) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V12",
+   "unit": "V",
+   "expr": "(W * 256 + X) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V13",
+   "unit": "V",
+   "expr": "(Y * 256 + Z) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Battery Block Voltage -V14",
+   "unit": "V",
+   "expr": "(AA * 256 + AB) * 79.99 / 65535"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Auxiliary Battery Voltage",
+   "unit": "V",
+   "expr": "(AC * 256 + AD) * 79.9 / 65535 - 40"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "Power Resource VB",
+   "unit": "V",
+   "expr": "(AE * 256 + AF) / 10"
+  },
+  {
+   "command": "2181",
+   "header": "7E2",
+   "name": "VMF Fan Motor Voltage1",
+   "unit": "V",
+   "expr": "AG / 10"
+  },
+  {
+   "command": "2187",
+   "header": "7E2",
+   "name": "HV battery intake air temperature",
+   "unit": "C",
+   "expr": "(A * 256 + B) * 255.9 / 65535 - 50"
+  },
+  {
+   "command": "2187",
+   "header": "7E2",
+   "name": "Temp of Batt TB1",
+   "unit": "C",
+   "expr": "(C * 256 + D) * 255.9 / 65535 - 50"
+  },
+  {
+   "command": "2187",
+   "header": "7E2",
+   "name": "Temp of Batt TB2",
+   "unit": "C",
+   "expr": "(E * 256 + F) * 255.9 / 65535 - 50"
+  },
+  {
+   "command": "2187",
+   "header": "7E2",
+   "name": "Temp of Batt TB3",
+   "unit": "C",
+   "expr": "(G * 256 + H) * 255.9 / 65535 - 50"
+  },
+  {
+   "command": "218A",
+   "header": "7E2",
+   "name": "Power Resource IB",
+   "unit": "Amperes",
+   "expr": "(A * 256 + B) / 100 - 327.68"
+  },
+  {
+   "command": "218E",
+   "header": "7E2",
+   "name": "Cooling Fan 0",
+   "unit": "%",
+   "expr": "A / 2"
+  },
+  {
+   "command": "218E",
+   "header": "7E2",
+   "name": "Cooling Fan Relay Status",
+   "unit": "Off/On",
+   "expr": "{B:7}"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Battery block minimum voltage",
+   "unit": "V",
+   "expr": "(A * 256 + B) * 79.99 / 65535"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Battery block number with minimum voltage",
+   "unit": "Number",
+   "expr": "C"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Battery block maximum voltage",
+   "unit": "V",
+   "expr": "(D * 256 + E) * 79.99 / 65535"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Battery block number with maximum voltage",
+   "unit": "Number",
+   "expr": "F"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Difference between maximum & minimum voltage",
+   "unit": "V",
+   "expr": "((D - A) * 256 + E - B) * 79.99 / 65535"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Number of battery blocks",
+   "unit": "Number",
+   "expr": "G"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Accumulated Time of Battery Low",
+   "unit": "Number",
+   "expr": "H * 256 + I"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Accumulated Time of DC Inhibit",
+   "unit": "Number",
+   "expr": "J * 256 + K"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Accumulated Time of Battery too High",
+   "unit": "Number",
+   "expr": "L * 256 + M"
+  },
+  {
+   "command": "2192",
+   "header": "7E2",
+   "name": "Accumulated Time of Hot Temperature",
+   "unit": "Number",
+   "expr": "N * 256 + O"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R01",
+   "unit": "ohm",
+   "expr": "A / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R02",
+   "unit": "ohm",
+   "expr": "B / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R03",
+   "unit": "ohm",
+   "expr": "C / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R04",
+   "unit": "ohm",
+   "expr": "D / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R05",
+   "unit": "ohm",
+   "expr": "E / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R06",
+   "unit": "ohm",
+   "expr": "F / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R07",
+   "unit": "ohm",
+   "expr": "G / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R08",
+   "unit": "ohm",
+   "expr": "H / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R09",
+   "unit": "ohm",
+   "expr": "I / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R10",
+   "unit": "ohm",
+   "expr": "J / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R11",
+   "unit": "ohm",
+   "expr": "K / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R12",
+   "unit": "ohm",
+   "expr": "L / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R13",
+   "unit": "ohm",
+   "expr": "M / 1000"
+  },
+  {
+   "command": "2195",
+   "header": "7E2",
+   "name": "Internal Resistance R14",
+   "unit": "ohm",
+   "expr": "N / 1000"
+  },
+  {
+   "command": "2198",
+   "header": "7E2",
+   "name": "Batt Pack Current Val",
+   "unit": "Amperes",
+   "expr": "(A * 256 + B) / 100 - 327.68"
+  },
+  {
+   "command": "2198",
+   "header": "7E2",
+   "name": "HV battery discharge control",
+   "unit": "kW",
+   "expr": "C / 2 - 64"
+  },
+  {
+   "command": "2198",
+   "header": "7E2",
+   "name": "HV battery charge control",
+   "unit": "kW",
+   "expr": "D / 2 - 64"
+  },
+  {
+   "command": "2198",
+   "header": "7E2",
+   "name": "Delta SOC",
+   "unit": "%",
+   "expr": "E / 2"
+  },
+  {
+   "command": "2198",
+   "header": "7E2",
+   "name": "SOC after IG-ON",
+   "unit": "%",
+   "expr": "F / 2"
+  },
+  {
+   "command": "2198",
+   "header": "7E2",
+   "name": "SOC Max",
+   "unit": "%",
+   "expr": "G / 2"
+  },
+  {
+   "command": "2198",
+   "header": "7E2",
+   "name": "SOC Min",
+   "unit": "%",
+   "expr": "H / 2"
+  },
+  {
+   "command": "219B",
+   "header": "7E2",
+   "name": "ECU Control Mode (Driving control mode=1,Current sensor offset mode=2,External charge control mode=3,Power supply end mode=4)",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "219B",
+   "header": "7E2",
+   "name": "Cooling Fan Mode1",
+   "unit": "Number",
+   "expr": "B"
+  },
+  {
+   "command": "219B",
+   "header": "7E2",
+   "name": "Standby Blower Request Status",
+   "unit": "Off/On",
+   "expr": "{C:7}"
+  },
+  {
+   "command": "219B",
+   "header": "7E2",
+   "name": "Short Circuit Wave Highest Value",
+   "unit": "V",
+   "expr": "D * 4.98 / 255"
+  },
+  {
+   "command": "21C1",
+   "header": "7E2",
+   "name": "Destination (America=A=65)",
+   "unit": "Number",
+   "expr": "P"
+  },
+  {
+   "command": "21E1",
+   "header": "7E2",
+   "name": "Number of Current Code",
+   "unit": "Number",
+   "expr": "A"
+  },
+  {
+   "command": "21E1",
+   "header": "7E2",
+   "name": "Number of History Code",
+   "unit": "Number",
+   "expr": "B"
+  },
+  {
+   "command": "21B4",
+   "header": "7E0",
+   "name": "Toyota Axio Температура жидкости АКПП",
+   "unit": "град.C",
+   "expr": "(A*221/255)+(B*1/255)"
+  },
+  {
+   "command": "21BC",
+   "header": "7E0",
+   "name": "Toyota Axio SPD (NIN)",
+   "unit": "об/мин",
+   "expr": "A*50"
+  },
+  {
+   "command": "21BD",
+   "header": "7E0",
+   "name": "Toyota Axio SPD (NOUT)",
+   "unit": "об/мин",
+   "expr": "A*50"
+  },
+  {
+   "command": "21BE",
+   "header": "7E0",
+   "name": "Toyota Axio Давление масла в CVT",
+   "unit": "МПа",
+   "expr": "A*10.2/255"
+  },
+  {
+   "command": "21DA",
+   "header": "7E0",
+   "name": "Toyota Axio Задание угла поворота муфты VVTi B1",
+   "unit": "град",
+   "expr": "(A*637.5/255)+(B*2.49/255)"
+  },
+  {
+   "command": "21DA",
+   "header": "7E0",
+   "name": "Toyota Axio Угол поворота муфты VVTi B1",
+   "unit": "град",
+   "expr": "(C*637.5/255)+(D*2.49/255)"
+  },
+  {
+   "command": "21DA",
+   "header": "7E0",
+   "name": "Toyota Axio Ход клапана VVT-i B1",
+   "unit": "%",
+   "expr": "(E*398.43/255)+(F*1.56/255)"
+  },
+  {
+   "command": "21DD",
+   "header": "7E0",
+   "name": "Toyota Axio Состояние обучения CVT(Вариатора)",
+   "unit": "нет-0/да-1",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "21E7",
+   "header": "7E0",
+   "name": "Toyota Axio Шаг системы EGR",
+   "unit": "шаг",
+   "expr": "A"
+  },
+  {
+   "command": "21ED",
+   "header": "7E0",
+   "name": "Toyota Axio Температура EGR",
+   "unit": "град.C",
+   "expr": "A*159/255"
+  }
+ ]
+}

@@ -1,0 +1,1429 @@
+{
+ "id": "renault_kwp",
+ "title": "Renault / Dacia — K-line",
+ "description": "Logan, Sandero II, Kangoo, Trafic, Scenic RX4, Espace 1.9 dCi. Renault K-line: ATSH817AF1/827AF1.",
+ "initString": "ATSP5\\nATSH817AF1\\nATSW00",
+ "pids": [
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖЕНИЕ ПИТАНИЯ КОМПЬЮТЕРА",
+   "unit": "V",
+   "expr": "(P*0.0312)+8"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]АТМОСФЕРНОЕ ДАВЛЕНИЕ",
+   "unit": "мбар",
+   "expr": "103+(3.7*(255-L))"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ДАВЛЕНИЕ В КОЛЛЕКТОРЕ",
+   "unit": "мбар",
+   "expr": "103+(3.7*D)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ТЕМПЕРАТУРА ВОДЫ",
+   "unit": "*C",
+   "expr": "0.625*F-40"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[PR]ТЕМПЕРАТУРА ВОЗДУХА",
+   "unit": "*C",
+   "expr": "(O*0.625)-40"
+  },
+  {
+   "command": "21A5",
+   "header": "827AF1",
+   "name": "[PR]РЕЖИМ ДВИГАТЕЛЯ",
+   "unit": "об/мин",
+   "expr": "(K*256+L)"
+  },
+  {
+   "command": "21A7",
+   "header": "827AF1",
+   "name": "[PR]УСТАНОВКА РЕЖИМА ХОЛОСТОГО ХОДА",
+   "unit": "об/мин",
+   "expr": "(O*256+P)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]СЧИТЫВ. ЗНАЧ. ПОЛОЖ. ОТПУЩ. ПЕДАЛИ",
+   "unit": "",
+   "expr": "K"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ИЗМЕРЕННОЕ ПОЛОЖ. ДРОСС. ЗАСЛОНКИ",
+   "unit": "",
+   "expr": "E"
+  },
+  {
+   "command": "21A7",
+   "header": "827AF1",
+   "name": "[PR]ОТНОШ. ЦИКЛА ОТКР. ХОЛОСТОГО ХОДА",
+   "unit": "%",
+   "expr": "N*0.392"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]СРЕДНИЙ СИГНАЛ ДЕТОНАЦИЙ",
+   "unit": "",
+   "expr": "M"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]РЕГУЛИРОВКА ДЛЯ УСТР. ДЕТОНАЦИЙ",
+   "unit": "*V",
+   "expr": "N*0.375"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]СКОРОСТЬ АВТОМОБИЛЯ",
+   "unit": "км/час",
+   "expr": "J"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[PR]ИЗОБРАЖ. КРУТЯЩЕГО МОМЕНТА ДВИГ.",
+   "unit": "Nm",
+   "expr": "2*(R-50)"
+  },
+  {
+   "command": "21A7",
+   "header": "827AF1",
+   "name": "[PR]ЧИСЛО АКТИВНЫХ РЕЛЕ РЕЗ. СИСТ. ОХЛ.",
+   "unit": "",
+   "expr": "Q"
+  },
+  {
+   "command": "21A6",
+   "header": "827AF1",
+   "name": "[PR]ОТН. Ц. ОТКР. ЭМ. КЛ. ПР. Ф. ПАРОВ ТОПЛ.",
+   "unit": "%",
+   "expr": "O*0.392"
+  },
+  {
+   "command": "21A3",
+   "header": "827AF1",
+   "name": "[PR]ДАВЛЕНИЕ ХЛАДАГЕНТА",
+   "unit": "bar",
+   "expr": "N*0.2"
+  },
+  {
+   "command": "21A3",
+   "header": "827AF1",
+   "name": "[PR]МОЩН.. ПОТРЕБЛ. КОМПРЕССОРОМ КОНД.",
+   "unit": "W",
+   "expr": "M*20"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[PR]ПРОДОЛЖИТЕЛЬНОСТЬ ВПРЫСКА",
+   "unit": "ms",
+   "expr": "(N*256+O)*0.004"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖЕНИЕ ВЕРХН. ДАТЧ. КИСЛОРОДА",
+   "unit": "mV",
+   "expr": "L*9.76"
+  },
+  {
+   "command": "21A6",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖ. НИЖН. ДАТЧИКА КИСЛОРОДА",
+   "unit": "mV",
+   "expr": "Q*9.76"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]КОРРЕКЦИЯ СОСТАВА СМЕСИ ПРИ РАБОТЕ",
+   "unit": "",
+   "expr": "E"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]КОРРЕКЦИЯ СОСТАВА СМЕСИ ХОЛ. ХОДА",
+   "unit": "",
+   "expr": "D"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[PR]ВЕЛИЧИНА КОРРЕКЦИИ СМЕСИ",
+   "unit": "",
+   "expr": "M"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[PR]СОПРОТИВЛ. НАГРЕВ. НИЖН. ДАТЧИКА О2",
+   "unit": "Ом",
+   "expr": "T"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[PR]СОПРОТИВЛ. НАГРЕВ. ВЕРХ. ДАТЧИКА О2",
+   "unit": "Ом",
+   "expr": "S"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[PR]ЧАСТОТА ПРОПУСКОВ ЗАЖИГАНИЯ",
+   "unit": "%",
+   "expr": "K*0.392"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]СЧИТ. МИШ. ЦИЛ. 1-4 РАСПОЗН. ЦИЛ. 1",
+   "unit": "",
+   "expr": "(U*256+V)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]СЧИТ. МИШ. ЦИЛ. 2-3 РАСПОЗН. ЦИЛ. 1",
+   "unit": "",
+   "expr": "(W*256+X)"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[PR]ОПЕРЕЖЕНИЕ ЗАЖИГАНИЯ",
+   "unit": "*V",
+   "expr": "0.375*P-23.625"
+  },
+  {
+   "command": "21AB",
+   "header": "827AF1",
+   "name": "[PR]ОБЩ. КОРРЕКЦИЯ РЕГУЛИРОВКИ Х. ХОДА",
+   "unit": "%",
+   "expr": "E"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]+ ПОСЛЕ ВКЛ. ЗАЖИГ. НА КОМПЬЮТЕРЕ",
+   "unit": "",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ИМОБИЛАЙЗЕР",
+   "unit": "",
+   "expr": "{D:2}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ВВОД КОДА ИМОБИЛАЙЗЕРА ВЫПОЛНЕН",
+   "unit": "",
+   "expr": "{D:3}"
+  },
+  {
+   "command": "21BD",
+   "header": "827AF1",
+   "name": "[ST]УДАР ОБНАРУЖЕН КОМПЬЮТЕРОМ СИСТ. ВПРЫСКА",
+   "unit": "",
+   "expr": "N"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ПОЛОЖ. ДРОСС. ЗАСЛ.: ПЕДАЛЬ ОТПУЩЕНА",
+   "unit": "",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ПОЛОЖЕНИЕ ДРОСС. ЗАСЛ.: ПОЛНЫЙ ГАЗ",
+   "unit": "",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА РЕЛЕ ТОПЛИВНОГО НАСОСА",
+   "unit": "",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА РЕЛЕ ПРИВОДА",
+   "unit": "",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]РЕГУЛИРОВКА ХОЛОСТОГО ХОДА",
+   "unit": "",
+   "expr": "{C:6}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]РЕГУЛИРОВКА СОСТАВА СМЕСИ",
+   "unit": "",
+   "expr": "{C:7}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]УСКОРЕННЫЙ ХОЛОСТОЙ ХОД",
+   "unit": "",
+   "expr": "{B:5}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ПЕДАЛЬ ТОРМОЗА",
+   "unit": "",
+   "expr": "{B:0}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ДВОЙНОЙ КОНТУР СОСТАВА СМЕСИ",
+   "unit": "",
+   "expr": "{C:5}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]СИГНАЛ МАХОВИКА РАБОТАЮЩЕГО ДВИГ.",
+   "unit": "",
+   "expr": "{D:7}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]РАСПОЗНАВАНИЕ ЦИЛИНДРА 1",
+   "unit": "",
+   "expr": "{C:0}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]НАГРЕВ ВЕРХНЕГО ДАТЧИКА КИСЛОРОДА",
+   "unit": "",
+   "expr": "{B:3}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]ПОДОГРЕВ НИЖНЕГО КИСЛОРОДНОГО ДАТЧИКА",
+   "unit": "",
+   "expr": "{B:4}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ПОДКЛЮЧЕНИЕ РЕЛЕ ДАВЛЕНИЯ УС. РУЛ. УПР.",
+   "unit": "",
+   "expr": "{E:3}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]РЕЛЕ ДАВЛЕНИЯ УСИЛИТЕЛЯ РУЛ. УПР.",
+   "unit": "",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ЦЕПЬ ВПРЫСК -> КОНДИЦИОНЕР",
+   "unit": "",
+   "expr": "{E:4}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ЗАПРОС НА ВКЛ. КОНДИЦИОНЕРА",
+   "unit": "",
+   "expr": "{B:7}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]КОМПРЕССОР КОНДИЦИОНЕРА",
+   "unit": "",
+   "expr": "{C:2}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ВЫБОР ЭЛЕКТР. ОБОГРЕВА ВЕТР. СТЕКЛА",
+   "unit": "",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]НИЗКАЯ СКОРОСТЬ ЭЛ. ВЕНТИЛЯТОРА",
+   "unit": "",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]ВЫСОКАЯ СКОРОСТЬ ЭЛ. ВЕНТИЛЯТОРА",
+   "unit": "",
+   "expr": "{A:4}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]ПРОДУВКА ФИЛЬТРА ПАРОВ ТОПЛИВА",
+   "unit": "",
+   "expr": "{B:6}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА РЕГУЛЯТОРА РАСПРЕДЕЛИТ. ВАЛА",
+   "unit": "",
+   "expr": "{C:3}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ДИАГНОСТИКА ДАТЧИКОВ УЧТЕНА",
+   "unit": "",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ДИАГНОСТИКА ДАТЧИКОВ ВЫПОЛНЕНА",
+   "unit": "",
+   "expr": "{D:7}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ДИАГНОСТИКА КАТАЛИТИЧ. НЕЙТР. УЧТЕНА",
+   "unit": "",
+   "expr": "{A:5}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ДИАГНОСТИКА КАТ. НЕЙТР. ВЫПОЛНЕНА",
+   "unit": "",
+   "expr": "{D:5}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ДИАГНОСТИКА ПРОПУСКОВ ЗАЖИГАНИЯ УЧТЕНА",
+   "unit": "",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ПРОПУСК ЗАЖИГАНИЯ В ЦИЛИНДРЕ 1",
+   "unit": "",
+   "expr": "{B:7}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ПРОПУСК ЗАЖИГАНИЯ В ЦИЛИНДРЕ 2",
+   "unit": "",
+   "expr": "{B:6}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ПРОПУСК ЗАЖИГАНИЯ В ЦИЛИНДРЕ 3",
+   "unit": "",
+   "expr": "{B:5}"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]ПРОПУСК ЗАЖИГАНИЯ В ЦИЛИНДРЕ 4",
+   "unit": "",
+   "expr": "{B:4}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]ИНДИКАТОР СМЕНЫ ПЕРЕД. ОТНОШЕНИЙ",
+   "unit": "",
+   "expr": "{B:1}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]ИНДИКАТОР БОРТОВОГО КОМПЬЮТЕРА",
+   "unit": "",
+   "expr": "{A:2}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]СВЯЗЬ ЭБУ СИС ВПРЫСКА С ЭБУ АКП",
+   "unit": "",
+   "expr": "{E:5}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ЗАПР НА ВКЛ СИГ ЛАМ СИС ДИАГ",
+   "unit": "",
+   "expr": "{B:1}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]СГЛАЖИВАНИЕ КРУТЯЩЕГО МОМЕНТА",
+   "unit": "",
+   "expr": "{B:2}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]ИНДИКАТОР ПЕРЕГРЕВА",
+   "unit": "",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ИНФОРМАЦИЯ GPL",
+   "unit": "",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ЦЕПЬ СВЯЗИ БЕНЗИН <-> GPL",
+   "unit": "",
+   "expr": "{E:0}"
+  },
+  {
+   "command": "21A4",
+   "header": "827AF1",
+   "name": "[ST]СВЕТОВОЙ ИНДИКАТОР НЕИСПРАВНОСТИ",
+   "unit": "",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]РЕЗИСТОР НАГРЕВА САЛОНА",
+   "unit": "",
+   "expr": "{E:3}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ВЫВОД DF\"\"",
+   "unit": "",
+   "expr": "{E:2}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ИМОБИЛАЙЗЕР",
+   "unit": "",
+   "expr": "{F:5}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]УПРАВЛЕНИЕ РЕЗИСТОРАМИ СИСТЕМЫ ОХЛАЖДЕНИЯ",
+   "unit": "",
+   "expr": "{E:7}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ТИП КОРОБКИ ПЕРЕДАЧ",
+   "unit": "",
+   "expr": "{A:3}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]НОРМАЛЬНО ЗАМКНУТЫЙ КОНТАКТ ТОРМОЗА",
+   "unit": "",
+   "expr": "{E:4}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]БЕНЗОНАСОС С ПОНИЖЕННЫМ РАСХОДОМ",
+   "unit": "",
+   "expr": "{B:7}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ТИП КАТУШКИ ЗАЖИГ.: ЦИЛИНДР. НА СВЕЧЕ",
+   "unit": "",
+   "expr": "{B:2}"
+  },
+  {
+   "command": "21AE",
+   "header": "7E0",
+   "name": "[ST]ФАЗОРЕГУЛЯТОР РАСПР. ВАЛА ВПУСК. КЛАПАНОВ",
+   "unit": "",
+   "expr": "{A:0}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ВЕРХНИЙ ДАТЧИК КИСЛОРОДА",
+   "unit": "",
+   "expr": "{B:0}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]НИЖНИЙ ДАТЧИК КИСЛОРОДА",
+   "unit": "",
+   "expr": "{A:1}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ЦЕПЬ АБС -> ВПРЫСК",
+   "unit": "",
+   "expr": "{E:6}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ТИП СОЕДИНЕНИЯ СКОРОСТИ АВТОМОБИЛЯ",
+   "unit": "",
+   "expr": "{F:6}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ТИП СОЕДИНЕНИЯ АКП/СИСТЕМА ВПРЫСКА",
+   "unit": "",
+   "expr": "{B:3}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]УПРАВЛ. ЭЛ. ВЕНТИЛ-МИ ПРИ РАБОТ. ДВИГАТ.",
+   "unit": "",
+   "expr": "{A:7}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ИНДИКАТОР СМЕНЫ ПЕРЕД. ОТНОШЕНИЙ",
+   "unit": "",
+   "expr": "{E:5}"
+  },
+  {
+   "command": "21A2",
+   "header": "827AF1",
+   "name": "[ST]ВЕТР СТЕКЛО С ЭЛ.ОБОГРЕВОМ",
+   "unit": "",
+   "expr": "{E:6}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]КОМПРЕССОР С ПОСТ. РАБОЧИМ ОБЪЕМОМ",
+   "unit": "",
+   "expr": "{B:4}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ХОЛОДНЫЙ КОНТУР КОНДИЦ. В СИСТЕМЕ ВПРЫСКА",
+   "unit": "",
+   "expr": "{C:1}"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ИНДИКАТОР БОРТОВОГО КОМПЬЮТЕРА",
+   "unit": "",
+   "expr": "{A:6}"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Обороты двигателя",
+   "unit": "об/мин",
+   "expr": "(B*8160/255)+(C*31.875/255)"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Заданные обороты двигателя",
+   "unit": "об/мин",
+   "expr": "(D*8128/127)+(E*63.75/255)"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Положение дроссельной заслонки",
+   "unit": "%",
+   "expr": "(F*99.6109/255)+(G*0.3891/255)"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Температура ОЖ",
+   "unit": "C",
+   "expr": "H-40"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Температура на впуске",
+   "unit": "C",
+   "expr": "I-40"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Температура топлива",
+   "unit": "C",
+   "expr": "((L*25.6)+(M*0.1))-273"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Напряжение АКБ",
+   "unit": "Volt",
+   "expr": "(N*65.28/255)+(O*0.26/255)"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Атмосферное давление",
+   "unit": "mBar",
+   "expr": "P*256+Q"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Давление в турбине",
+   "unit": "mBar",
+   "expr": "R*256+S"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Скорость автомобиля",
+   "unit": "км/ч",
+   "expr": "(X*254/127)+(Y*1.9922/255)"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Давление в рампе",
+   "unit": "mBar",
+   "expr": "(AB*25.6)+(AC*0.1)"
+  },
+  {
+   "command": "21A0",
+   "header": "827AF1",
+   "name": "Reno Температура масла",
+   "unit": "C",
+   "expr": "((BA*25.6)+(BB*0.1))-273"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "Reno Пробег авто",
+   "unit": "км",
+   "expr": "(Y*256^3+Z*256^2+AA*256+AB)/1000"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Computer supply voltage",
+   "unit": "Volt",
+   "expr": "(Q*1331.7/255)+(R*5.2/255)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "Reno Engine speed",
+   "unit": "rpm",
+   "expr": "(M*256)+N"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "Reno Vehicle speed",
+   "unit": "km/h",
+   "expr": "O*652/255"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "Reno Idle speed reference",
+   "unit": "rpm",
+   "expr": "(K*256)+L"
+  },
+  {
+   "command": "21AF",
+   "header": "827AF1",
+   "name": "Reno Idle speed correction",
+   "unit": "rpm",
+   "expr": "(32768-((A*256)+B))-32768"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Water temperature",
+   "unit": "°C",
+   "expr": "((A*25.6)+(B*0.1))-273.0"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Fuel temperature",
+   "unit": "°C",
+   "expr": "((E*25.6)+(F*0.1))-273.0"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Air temperature",
+   "unit": "°C",
+   "expr": "((C*25.6)+(D*0.1))-273.0"
+  },
+  {
+   "command": "21AB",
+   "header": "827AF1",
+   "name": "Reno Fuel flow",
+   "unit": "mm3/cp",
+   "expr": "(C*652.8/255)+(D*2.6/255)"
+  },
+  {
+   "command": "21AB",
+   "header": "827AF1",
+   "name": "Reno Fuel flow reference when idling",
+   "unit": "mm3/cp",
+   "expr": "(A*652.8/255)+(B*2.6/255)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Pressure in the gallery",
+   "unit": "bar",
+   "expr": "(K*25.6)+(L*0.1)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Boost pressure",
+   "unit": "hPa",
+   "expr": "(I*256)+J"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Measure air flow",
+   "unit": "kg/h",
+   "expr": "(M*25.6)+(N*0.1)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "Reno Atmospheric pressure",
+   "unit": "hPa",
+   "expr": "(G*256)+H"
+  },
+  {
+   "command": "21AB",
+   "header": "827AF1",
+   "name": "Reno Controlled fuel flow",
+   "unit": "mm3/s",
+   "expr": "(M*2560)+(N*10)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "Reno Pedal load",
+   "unit": "%",
+   "expr": "(I*652/255)+(J*3/255)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "Reno Pedal load(trac 1)",
+   "unit": "%",
+   "expr": "(C*652/255)+(D*3/255)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "Reno Pedal load(trac 2)",
+   "unit": "%",
+   "expr": "(G*652/255)+(H*3/255)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖЕНИЕ ПИТАНИЯ КОМПЬЮТЕРА",
+   "unit": "V",
+   "expr": "(1.0*(20.4*(Q*256+R)))/1000"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖЕНИЕ No. 1 ПИТАНИЯ ДАТЧИКОВ",
+   "unit": "V",
+   "expr": "(1.0*(17.66*(S*256+T)))/1000"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖЕНИЕ No. 2 ПИТАНИЯ ДАТЧИКОВ",
+   "unit": "V",
+   "expr": "(1.0*(17.66*(U*256+V)))/1000"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖ. РУК. РЕГУЛИРОВКИ СКОРОСТИ",
+   "unit": "V",
+   "expr": "(1.0*(4.8*(U*256+V)))/1000"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]СКОРОСТИ АВТОМОБИЛЯ",
+   "unit": "км/час",
+   "expr": "0.01*(O*256+P)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]РЕЖИМ ДВИГАТЕЛЯ",
+   "unit": "об/мин",
+   "expr": "(M*256+N)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]УСТАНОВКА РЕЖИМА ХОЛОСТОГО ХОДА",
+   "unit": "об/мин",
+   "expr": "(K*256+L)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ТЕМПЕРАТУРА ТОПЛИВА",
+   "unit": "*C",
+   "expr": "0.1*(E*256+F)-273"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ТЕМПЕРАТУРА ВОДЫ",
+   "unit": "*C",
+   "expr": "0.1*(A*256+B)-273"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ТЕМПЕРАТУРА ВОЗДУХА",
+   "unit": "*C",
+   "expr": "0.1*(C*256+D)-273"
+  },
+  {
+   "command": "21AB",
+   "header": "827AF1",
+   "name": "[PR]ПОДАЧА ТОПЛИВА",
+   "unit": "mm3/cp",
+   "expr": "0.01*(C*256+D)"
+  },
+  {
+   "command": "21AB",
+   "header": "827AF1",
+   "name": "[PR]УСТАНОВКА ПОД. ТОПЛ. ПРИ ХОЛ. ХОДЕ",
+   "unit": "mm3/cp",
+   "expr": "0.01*(A*256+B)"
+  },
+  {
+   "command": "21AB",
+   "header": "827AF1",
+   "name": "[PR]РЕГУЛИРУЕМЫЙ РАСХОД ТОПЛИВА",
+   "unit": "mm3/s",
+   "expr": "10*(M*256+N)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ДАВЛЕНИЕ В ТОПЛИВНОЙ МАГИСТРАЛИ",
+   "unit": "bar",
+   "expr": "(1.0*(K*256+L))/10"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]АТМОСФЕРНОЕ ДАВЛЕНИЕ",
+   "unit": "мбар",
+   "expr": "(G*256+H)"
+  },
+  {
+   "command": "21AC",
+   "header": "827AF1",
+   "name": "[PR]ЦИКЛ. ОТНОШ. ОТКР. ДАВЛЕНИЯ ТУРБОНАДДУВА",
+   "unit": "%",
+   "expr": "0.01*(K*256+L)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]ДАВЛЕНИЕ НАДДУВА",
+   "unit": "мбар",
+   "expr": "(I*256+J)"
+  },
+  {
+   "command": "21AC",
+   "header": "827AF1",
+   "name": "[PR]ОТНОШ. ЦИКЛА ОТКРЫТИЯ КЛАПАНА РОГ",
+   "unit": "%",
+   "expr": "0.01*(I*256+J)"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]КОПИР. ПОЛОЖЕНИЯ КЛАПАНА РОГ",
+   "unit": "V",
+   "expr": "(1.0*(4.8*(O*256+P)))/1000"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[PR]РАСХОД ВОЗДУХА",
+   "unit": "kg/h",
+   "expr": "0.1*(M*256+N)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖЕНИЕ ПОТЕНЦ. ПЕДАЛИ ТРАКТ 1",
+   "unit": "V",
+   "expr": "(1.0*(4.8*(A*256+B)))/1000"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖЕНИЕ ПОТЕНЦ. ПЕДАЛИ ТРАКТ 2",
+   "unit": "V",
+   "expr": "(1.0*(4.8*(E*256+F)))/1000"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]НАГР. ПЕДАЛИ (ТРАКТ 1)",
+   "unit": "%",
+   "expr": "(1.0*((C*256+D)))/100"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]НАГР. ПЕДАЛИ (ТРАКТ 2)",
+   "unit": "%",
+   "expr": "(1.0*((G*256+H)))/100"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]ПОЛОЖЕНИЕ ПЕДАЛИ АКСЕЛЕРАТОРА",
+   "unit": "%",
+   "expr": "(1.0*((I*256+J)))/100"
+  },
+  {
+   "command": "21AC",
+   "header": "827AF1",
+   "name": "[PR]ОТН. Ц. ОТКР. КЛ. РЕГ. Д. В ОБЩ. Т-ПРОВ.",
+   "unit": "%",
+   "expr": "0.01*(M*256+N)"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[PR]ДАВЛЕНИЕ ХЛАДАГЕНТА",
+   "unit": "bar",
+   "expr": "(1.0*(W*256+X))/100"
+  },
+  {
+   "command": "21C7",
+   "header": "827AF1",
+   "name": "[PR]ПЕРВОЕ СМЕЩЕНИЕ КЛАПАНА РОГ",
+   "unit": "V",
+   "expr": "(1.0*(4.8*(AB*256+AC)))/1000"
+  },
+  {
+   "command": "21C7",
+   "header": "827AF1",
+   "name": "[PR]ПОСЛЕДНЕЕ ЗНАЧЕНИЕ СМЕЩЕНИЯ КЛАПАНА РОГ",
+   "unit": "V",
+   "expr": "(1.0*(4.8*(AD*256+AE)))/1000"
+  },
+  {
+   "command": "21B0",
+   "header": "827AF1",
+   "name": "[PR]УСТАНОВКА ДАВЛЕНИЯ НАДДУВА",
+   "unit": "мбар",
+   "expr": "(K*256+L)"
+  },
+  {
+   "command": "21B2",
+   "header": "827AF1",
+   "name": "[PR]УСТАВКА ДАВЛЕНИЯ В ТОПЛИВНОЙ МАГИСТРАЛИ",
+   "unit": "bar",
+   "expr": "(1.0*(100*(A*256+B)))/1000"
+  },
+  {
+   "command": "21BD",
+   "header": "827AF1",
+   "name": "[PR]УСТАВКА РЕГУЛИРОВКИ СКОРОСТИ",
+   "unit": "км/час",
+   "expr": "G"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[PR]НАПРЯЖ. ПИТ. РАСХОДОМЕРА ВОЗДУХА",
+   "unit": "V",
+   "expr": "(1.0*(4.8*(K*256+L)))/1000"
+  },
+  {
+   "command": "21A9",
+   "header": "827AF1",
+   "name": "[ST]+ ПОСЛЕ ВКЛ. ЗАЖИГ. НА КОМПЬЮТЕРЕ",
+   "unit": "",
+   "expr": "W"
+  },
+  {
+   "command": "21AC",
+   "header": "827AF1",
+   "name": "[ST]ИМОБИЛАЙЗЕР",
+   "unit": "",
+   "expr": "{V:3}"
+  },
+  {
+   "command": "21AC",
+   "header": "827AF1",
+   "name": "[ST]ВВОД КОДА ИМОБИЛАЙЗЕРА ВЫПОЛНЕН",
+   "unit": "",
+   "expr": "{V:1}"
+  },
+  {
+   "command": "21AA",
+   "header": "827AF1",
+   "name": "[ST]СИНХРОНИЗАЦИЯ",
+   "unit": "",
+   "expr": "(Q*256+R)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА БЛОКА ПРЕДВАРИТЕЛЬНОГО НАГРЕВА",
+   "unit": "",
+   "expr": "(A*256+B)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]УПРАВЛЕНИЕ РЕЛЕ НАСОСА НИЗК. ДАВЛЕНИЯ",
+   "unit": "",
+   "expr": "(C*256+D)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА РЕЛЕ НИЗК. СК. ЭЛ. ВЕНТИЛЯТОРА",
+   "unit": "",
+   "expr": "(G*256+H)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА РЕЛЕ ВЫС. СКОР. ЭЛ. ВЕНТИЛ.",
+   "unit": "",
+   "expr": "(I*256+J)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]УПРАВЛ. РЕЛЕ РЕЗ. СИСТ. ОХЛ. No. 1",
+   "unit": "",
+   "expr": "(K*256+L)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]УПРАВЛ. РЕЛЕ РЕЗ. СИСТ. ОХЛ. No. 2",
+   "unit": "",
+   "expr": "(M*256+N)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]УПРАВЛ. РЕЛЕ РЕЗ. СИСТ. ОХЛ. No. 3",
+   "unit": "",
+   "expr": "(O*256+P)"
+  },
+  {
+   "command": "21AE",
+   "header": "827AF1",
+   "name": "[ST]ИСП-Е КОДОВ ФОРСУНОК",
+   "unit": "",
+   "expr": "(M*256+N)"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА ВПУСКНОЙ ЗАСЛОНКИ",
+   "unit": "",
+   "expr": "(E*256+F)"
+  },
+  {
+   "command": "21C7",
+   "header": "827AF1",
+   "name": "[ST]ВВОД ПАРАМЕТРОВ ПЕРВОГО СМЕЩЕНИЯ РОГ",
+   "unit": "",
+   "expr": "AF"
+  },
+  {
+   "command": "21AD",
+   "header": "827AF1",
+   "name": "[ST]КОМАНДА ЗАСЛОНКИ ВИХРЕВОЙ КАМЕРЫ",
+   "unit": "",
+   "expr": "(S*256+T)"
+  },
+  {
+   "command": "2180",
+   "header": "827AF1",
+   "name": "[ST]КОНДИЦИОНЕР",
+   "unit": "",
+   "expr": "{V:0}"
+  },
+  {
+   "command": "2180",
+   "header": "827AF1",
+   "name": "[ST]РЕЗИСТОРЫ СИСТЕМЫ ОХЛАЖДЕНИЯ",
+   "unit": "",
+   "expr": "{V:1}"
+  },
+  {
+   "command": "2180",
+   "header": "827AF1",
+   "name": "[ST]СЧИТЫВАНИЕ ВАРИАНТА ВИХРЕВОЙ ЗАСЛОНКИ",
+   "unit": "",
+   "expr": "{V:2}"
+  },
+  {
+   "command": "2180",
+   "header": "827AF1",
+   "name": "[ST]ТИП КОРОБКИ ПЕРЕДАЧ",
+   "unit": "",
+   "expr": "{U:0}"
+  },
+  {
+   "command": "21AC",
+   "header": "827AF1",
+   "name": "[ST]ДЕТЕКТОР ВОДЫ В ДИЗЕЛЬНОМ ТОПЛИВЕ",
+   "unit": "",
+   "expr": "X"
+  },
+  {
+   "command": "222001",
+   "header": "7E0",
+   "name": "Reno Sandero 2014 Water temperature",
+   "unit": "grad.C",
+   "expr": "(A*25.6+B*0.1)-273"
+  },
+  {
+   "command": "222002",
+   "header": "7E0",
+   "name": "Reno Sandero 2014 Engine Speed",
+   "unit": "rpm",
+   "expr": "A*64+B*0.25"
+  },
+  {
+   "command": "222003",
+   "header": "7E0",
+   "name": "Reno Sandero 2014 Vehicle Speed",
+   "unit": "km/h",
+   "expr": "A*2.56+B*0.01"
+  },
+  {
+   "command": "222004",
+   "header": "7E0",
+   "name": "Reno Sandero 2014 Engine Torque",
+   "unit": "Nm",
+   "expr": "(A*8+B*8/255)-400"
+  },
+  {
+   "command": "222005",
+   "header": "7E0",
+   "name": "Reno Sandero 2014 Computer supply voltage",
+   "unit": "volt",
+   "expr": "A*2.56+B*0.01"
+  },
+  {
+   "command": "22200C",
+   "header": "743",
+   "name": "Reno Sandero 2014 External temperatute",
+   "unit": "grad C",
+   "expr": "C-40"
+  },
+  {
+   "command": "222203",
+   "header": "743",
+   "name": "Reno Sandero 2014 Fuel level displayed",
+   "unit": "litres",
+   "expr": "A*2.56+B*0.01"
+  },
+  {
+   "command": "222201",
+   "header": "743",
+   "name": "Reno Sandero 2014 Current Fuel level",
+   "unit": "litres",
+   "expr": "A*2.56+B*0.01"
+  },
+  {
+   "command": "220207",
+   "header": "743",
+   "name": "Reno Sandero 2014 Odometer in KM",
+   "unit": "km",
+   "expr": "A*65536+B*256+C"
+  },
+  {
+   "command": "222C01",
+   "header": "7E1",
+   "name": "Reno Sandero 2014 GEARBOX Oil temperature",
+   "unit": "grad.C",
+   "expr": "(A*25.6+B*0.1)-273"
+  },
+  {
+   "command": "22205E",
+   "header": "7E1",
+   "name": "Reno Sandero 2014 Computer internal temperature",
+   "unit": "grad.C",
+   "expr": "(A*25.6+B*0.1)-273"
+  },
+  {
+   "command": "222C4D",
+   "header": "7E0",
+   "name": "Reno Sandero 2014 External Air temperature",
+   "unit": "grad.C",
+   "expr": "A-40"
+  },
+  {
+   "command": "222E1D",
+   "header": "7E1",
+   "name": "Reno Sandero 2014 Current gear position",
+   "unit": "№",
+   "expr": "A"
+  },
+  {
+   "command": "222847",
+   "header": "7E0",
+   "name": "Sandero II Значение детонации цил.1",
+   "unit": "кол-во",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222848",
+   "header": "7E0",
+   "name": "Sandero II Значение детонации цил.2",
+   "unit": "кол-во",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222849",
+   "header": "7E0",
+   "name": "Sandero II Значение детонации цил.3",
+   "unit": "кол-во",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "22284A",
+   "header": "7E0",
+   "name": "Sandero II Значение детонации цил.4",
+   "unit": "кол-во",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222841",
+   "header": "7E0",
+   "name": "Sandero II Счетчик пропуск.восплам. цил.1",
+   "unit": "колич.",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222842",
+   "header": "7E0",
+   "name": "Sandero II Счетчик пропуск.восплам. цил.2",
+   "unit": "колич.",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222843",
+   "header": "7E0",
+   "name": "Sandero II Счетчик пропуск.восплам. цил.3",
+   "unit": "колич.",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222844",
+   "header": "7E0",
+   "name": "Sandero II Счетчик пропуск.восплам. цил.4",
+   "unit": "колич",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222874",
+   "header": "7E0",
+   "name": "Sandero II Счетчик пропусков воспламенения",
+   "unit": "колич.",
+   "expr": "A*256*B"
+  },
+  {
+   "command": "222007",
+   "header": "7E0",
+   "name": "Sandero II Расчетная температура моторн. масла",
+   "unit": "град С",
+   "expr": "(A*25.6+B*0.1)-273"
+  }
+ ]
+}

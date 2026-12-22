@@ -17,7 +17,8 @@ import kotlin.concurrent.thread
 object DebugLog {
 
     private const val TAG = "ObdAiScanner"
-    private const val MAX = 500
+    /** Кольцо под подробные PSA-логи: настройка канала + identify + проба дают 100+ строк. */
+    private const val MAX = 1200
     private const val PERSIST_FILE = "debug_ring.log"
     private const val PERSIST_EVERY = 8
 
@@ -108,6 +109,9 @@ object DebugLog {
 
     fun tx(cmd: String) = d("TX >> $cmd")
     fun rx(resp: String) = d("RX << ${resp.take(200)}")
+
+    /** Заголовок блока: выгрузку лога проще читать глазами, когда у этапов есть границы. */
+    fun sep(title: String) = i("──── $title ────")
 
     private fun write(level: String, msg: String) {
         when (level) {

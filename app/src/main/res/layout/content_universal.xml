@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/obd_surface"
+    android:padding="12dp">
+
+    <TextView android:id="@+id/txtUniversalStatus"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/obd_on_surface" android:textStyle="bold"
+        android:text="@string/universal_not_connected"/>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:layout_marginTop="6dp">
+        <Button android:id="@+id/btnUniversalConnect" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/universal_connect"
+            android:backgroundTint="@color/obd_btn_primary" android:textColor="@android:color/white"/>
+        <Button android:id="@+id/btnUniversalRescan" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/universal_rescan"
+            android:backgroundTint="@color/obd_btn_secondary" android:textColor="@android:color/white"/>
+        <Button android:id="@+id/btnUniversalStop" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/btn_stop"
+            android:backgroundTint="@color/obd_btn_neutral" android:textColor="@android:color/white"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:layout_marginTop="6dp">
+        <Button android:id="@+id/btnUniversalTabSensors" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/universal_tab_sensors"
+            android:backgroundTint="@color/obd_section_chip" android:textColor="@android:color/white"/>
+        <Button android:id="@+id/btnUniversalTabDtc" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/universal_tab_dtc"
+            android:backgroundTint="@color/obd_section_chip" android:textColor="@android:color/white"/>
+        <Button android:id="@+id/btnUniversalAi" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/btn_ai"
+            android:backgroundTint="@color/obd_btn_primary" android:textColor="@android:color/white"/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/txtUniversalHeader"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/obd_accent_dim" android:textStyle="bold"
+        android:layout_marginTop="8dp"/>
+
+    <LinearLayout android:id="@+id/layoutUniversalSensors"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/listUniversalSensors"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"/>
+
+        <TextView android:id="@+id/txtUniversalEmpty"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:gravity="center"
+            android:textColor="@color/obd_muted"
+            android:text="@string/universal_not_connected"/>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/layoutUniversalDtc"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView android:id="@+id/txtUniversalMil"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/obd_on_surface" android:textStyle="bold"
+            android:text="MIL: —"/>
+
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="6dp">
+            <Button android:id="@+id/btnUniversalReadDtc" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/btn_read"
+                android:backgroundTint="@color/obd_btn_primary" android:textColor="@android:color/white"/>
+            <Button android:id="@+id/btnUniversalClearDtc" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/btn_clear_dtc"
+                android:backgroundTint="@color/obd_btn_danger" android:textColor="@android:color/white"/>
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/listUniversalDtc"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:layout_marginTop="8dp"/>
+
+        <TextView android:id="@+id/txtUniversalDtcEmpty"
+            android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:gravity="center"
+            android:textColor="@color/obd_muted"
+            android:text="@string/dtc_empty"/>
+    </LinearLayout>
+</LinearLayout>

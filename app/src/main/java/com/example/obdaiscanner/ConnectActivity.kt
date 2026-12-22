@@ -29,6 +29,7 @@ class ConnectActivity : BaseScreenActivity() {
 
     companion object {
         const val EXTRA_DEMO = "demo"
+        const val EXTRA_UNIVERSAL = "universal"
         private const val REQ_PERMS = 1
         private const val REQ_ENABLE_BT = 2
         private const val CONN_BT = 0
@@ -62,6 +63,7 @@ class ConnectActivity : BaseScreenActivity() {
     private lateinit var txtLog: TextView
     private lateinit var btnOpenPsa: Button
     private var bondedList: List<BluetoothDevice> = emptyList()
+    private var universalMode = false
     private var brands: List<BrandGroup> = emptyList()
     private var brandModules: List<EcuModule> = emptyList()
     private var models: List<CarModel> = emptyList()
@@ -100,7 +102,7 @@ class ConnectActivity : BaseScreenActivity() {
         txtLog = findViewById(R.id.txtConnectLog)
         btnOpenPsa = findViewById(R.id.btnOpenPsa)
         btnOpenPsa.setOnClickListener {
-            startActivity(Intent(this, PsaActivity::class.java))
+            startActivity(Intent(this, PsaConnectActivity::class.java))
         }
 
         WorkLog.init(this)
@@ -123,8 +125,10 @@ class ConnectActivity : BaseScreenActivity() {
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
 
+        universalMode = intent.getBooleanExtra(EXTRA_UNIVERSAL, false)
         setupBrandAndModules()
         setupBrandSearch()
+        if (universalMode) applyUniversalPreset()
 
         spinDevice.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -149,6 +153,22 @@ class ConnectActivity : BaseScreenActivity() {
             Handler(Looper.getMainLooper()).postDelayed({ connect() }, 250)
         }
         refreshStatusUi()
+    }
+
+    /** Универсальный режим: марка «Универсальный», broadcast 7DF, без выбора модели/блока. */
+    private fun applyUniversalPreset() {
+        val idx = brands.indexOfFirst { it.id == "generic" }.takeIf { it >= 0 } ?: 0
+        suppressBrand = true
+        spinBrand.setSelection(idx)
+        suppressBrand = false
+        val generic = brands.getOrNull(idx) ?: return
+        bindModules(generic, preferModuleId = BrandCatalog.DEFAULT_MODULE_ID)
+        findViewById<View>(R.id.rowBrand)?.visibility = View.GONE
+        findViewById<View>(R.id.rowModule)?.visibility = View.GONE
+        rowModel.visibility = View.GONE
+        rowEngine.visibility = View.GONE
+        findViewById<View>(R.id.btnDetectEcu)?.visibility = View.GONE
+        txtStatus.text = "Универсальный режим · AUTO протокол · broadcast 7DF"
     }
 
     private fun setupBrandAndModules() {
@@ -357,27 +377,10 @@ class ConnectActivity : BaseScreenActivity() {
         refreshPsaButton()
     }
 
-    /** Предложение открыть PSA. Отказ оставляет универсальное OBD-подключение. */
-    private fun offerPsaWindow() {
-        if (isFinishing || isDestroyed) return
-        ObdDialogs.appCompatBuilder(this)
-            .setTitle(R.string.connect_psa_offer_title)
-            .setMessage(R.string.connect_psa_offer_message)
-            .setPositiveButton(R.string.connect_psa_offer_yes) { _, _ ->
-                startActivity(Intent(this, PsaActivity::class.java))
-            }
-            .setNegativeButton(R.string.connect_psa_offer_no, null)
-            .setCancelable(true)
-            .create()
-            .also { ObdDialogs.ensureReadable(it) }
-            .show()
-    }
-
-    /** Кнопка PSA — после BT/BLE/Demo и марке PSA. */
+    /** Кнопка PSA режим — отдельный экран, без смешивания с универсальным OBD. */
     private fun refreshPsaButton() {
         val btLike = spinConnType.selectedItemPosition in listOf(CONN_BT, CONN_BLE, CONN_DEMO)
-        val show = ObdSession.elmConnected && btLike && PsaOemCatalog.isPsaSession()
-        btnOpenPsa.visibility = if (show) View.VISIBLE else View.GONE
+        btnOpenPsa.visibility = if (btLike) View.VISIBLE else View.GONE
     }
 
     private fun hasPerms(): Boolean = if (Build.VERSION.SDK_INT >= 31) {
@@ -450,18 +453,22 @@ class ConnectActivity : BaseScreenActivity() {
                 val transport = buildTransport(type)
                 val mod = selectedModule()
                 val brand = selectedBrand()
+                // Марка PSA выбрана явно: пользователь уже в PSA-режиме, предлагать
+                // «универсальный OBD» не нужно — окно PSA откроем сами.
+                val psaBrandChosen = PsaOemCatalog.isPsaBrandChosen(brand?.id)
                 obd.setTransport(transport)
                 obd.selectModule(mod)
                 obd.connect(
                     this@ConnectActivity,
-                    protocolOverride = BrandCatalog.protocolOverride(selectedEngine())
+                    protocolOverride = if (universalMode) ProtocolCatalog.AUTO
+                    else BrandCatalog.protocolOverride(selectedEngine())
                 )
                 if (type != CONN_DEMO) {
                     resolveMacOrNull()?.let {
                         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_LAST_MAC, it).apply()
                     }
                 }
-                val detect = try {
+                val detect = if (universalMode) null else try {
                     obd.detectEcu(
                         this@ConnectActivity,
                         preferredProfileId = BrandCatalog.effectiveProfileId(brand, selectedEngine())
@@ -470,34 +477,46 @@ class ConnectActivity : BaseScreenActivity() {
                     DebugLog.w("detectEcu: ${e.message}")
                     null
                 }
-                var brandId = brand?.id ?: "generic"
-                detect?.vin?.let { vin ->
-                    BrandCatalog.matchByVin(this@ConnectActivity, vin)?.let { matched ->
-                        brandId = matched.id
-                        if (brand?.id != matched.id) {
-                            BrandCatalog.setLastBrandId(this@ConnectActivity, matched.id)
-                            runOnUi {
-                                val idx = brands.indexOfFirst { it.id == matched.id }
-                                if (idx >= 0) {
-                                    suppressBrand = true
-                                    spinBrand.setSelection(idx)
-                                    suppressBrand = false
-                                    bindModules(matched, preferModuleId = mod.id)
+                val vin = if (universalMode) {
+                    try {
+                        obd.readVin()
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else {
+                    detect?.vin
+                }
+                var brandId = if (universalMode) "generic" else brand?.id ?: "generic"
+                if (!universalMode) {
+                    detect?.vin?.let { detectVin ->
+                        BrandCatalog.matchByVin(this@ConnectActivity, detectVin)?.let { matched ->
+                            brandId = matched.id
+                            if (brand?.id != matched.id) {
+                                BrandCatalog.setLastBrandId(this@ConnectActivity, matched.id)
+                                runOnUi {
+                                    val idx = brands.indexOfFirst { it.id == matched.id }
+                                    if (idx >= 0) {
+                                        suppressBrand = true
+                                        spinBrand.setSelection(idx)
+                                        suppressBrand = false
+                                        bindModules(matched, preferModuleId = mod.id)
+                                    }
                                 }
                             }
                         }
                     }
                 }
+                ObdSession.universalSession = universalMode
                 ObdSession.markConnected(
                     spinConnType.selectedItem.toString(),
                     mod.title,
-                    vinValue = detect?.vin,
-                    profileValue = detect?.profile?.title,
+                    vinValue = vin,
+                    profileValue = if (universalMode) "Универсальный (OBD-II)" else detect?.profile?.title,
                     moduleIdValue = mod.id,
                     brandIdValue = brandId
                 )
-                ObdSession.markDetect(detect?.vin, detect?.profile)
-                val fuel = try {
+                ObdSession.markDetect(vin, detect?.profile)
+                val fuel = if (universalMode) null else try {
                     obd.readFuelType()
                 } catch (_: Exception) {
                     null
@@ -505,79 +524,57 @@ class ConnectActivity : BaseScreenActivity() {
                 if (fuel != null) WorkLog.append("Топливо (0151): $fuel")
                 runOnUi { applyFuelSuggestion(fuel) }
 
-                // PSA: после VIN сразу определяем ЭБУ и карту датчиков (FAP-стиль),
-                // чтобы окно PSA открывалось уже с готовым профилем, без ручного «Скан».
-                val psaNote = autoDetectPsa(mod)
-
+                // PSA больше не автодетектится здесь — отдельный PsaConnectActivity.
                 var sensorCount = 0
                 try {
                     ObdSession.sensorsDiscovering = true
-                    val pids = obd.discoverSupportedPids()
-                    ObdSession.applySupportedPids(pids)
-                    sensorCount = pids.size
-                    WorkLog.append("Датчики (bitmask): $sensorCount")
+                    if (universalMode) {
+                        obd.prepareUniversalMode()
+                        val found = obd.discoverUniversalSensors(full = false)
+                        ObdSession.applyFoundSensors(found)
+                        sensorCount = found.size
+                    } else {
+                        val pids = obd.discoverSupportedPids()
+                        ObdSession.applySupportedPids(pids)
+                        sensorCount = pids.size
+                        WorkLog.append("Датчики (bitmask): $sensorCount")
+                    }
                 } catch (e: Exception) {
-                    DebugLog.w("discoverSupportedPids: ${e.message}")
+                    DebugLog.w("discover sensors: ${e.message}")
                 } finally {
                     ObdSession.sensorsDiscovering = false
                 }
                 runOnUi {
-                    txtStatus.text = if (type == CONN_DEMO) "🎭 Демо · ${mod.title}" else "✅ ${mod.title}"
+                    txtStatus.text = when {
+                        universalMode && type == CONN_DEMO -> "🎭 Демо · Универсальный режим"
+                        universalMode -> "✅ Универсальный режим"
+                        type == CONN_DEMO -> "🎭 Демо · ${mod.title}"
+                        else -> "✅ ${mod.title}"
+                    }
                     txtLog.text = buildString {
-                        append("OK · ${brand?.title ?: "—"} · ATSH ${mod.requestHeader}\n")
-                        detect?.notes?.forEach { append(it).append('\n') }
-                        if (detect?.profile != null) {
-                            append("PID профиля: ${detect.profile.pids.size}\n")
+                        append("OK · ${if (universalMode) "Универсальный" else brand?.title ?: "—"} · ATSH ${mod.requestHeader}\n")
+                        if (universalMode) {
+                            append("Режим: AUTO протокол, broadcast 7DF, без профиля марки\n")
+                            vin?.let { append("VIN: $it\n") }
+                        } else {
+                            detect?.notes?.forEach { append(it).append('\n') }
+                            if (detect?.profile != null) {
+                                append("PID профиля: ${detect.profile.pids.size}\n")
+                            }
                         }
-                        if (sensorCount > 0) append("Датчики: $sensorCount по bitmask\n")
-                        if (psaNote != null) append(psaNote).append('\n')
+                        if (sensorCount > 0) append("Датчики: $sensorCount\n")
                         if (type == CONN_DEMO) append("Демо DTC: P0171 P0300 P0420")
-                        if (PsaOemCatalog.isPsaSession() && type != CONN_WIFI) {
-                            append("\nPSA: можно открыть окно PSA или остаться в OBD")
+                        if (!universalMode && (psaBrandChosen || PsaOemCatalog.isPsaSession())) {
+                            append("\nPSA: откройте «PSA режим»")
                         }
                     }
                     refreshPsaButton()
-                    if (PsaOemCatalog.isPsaSession() && type in listOf(CONN_BT, CONN_BLE, CONN_DEMO)) {
-                        offerPsaWindow()
-                    }
                 }
             } catch (e: Exception) {
                 DebugLog.e("connect", e)
                 ObdSession.disconnect()
                 runOnUi { txtStatus.text = "❌ Ошибка"; txtLog.text = e.message }
             }
-        }
-    }
-
-    /**
-     * PSA-автодетект (FAP-стиль): identity ЭБУ → карта OEM → профиль датчиков.
-     * Вызывается сразу после VIN, чтобы окно PSA открывалось с готовой картой.
-     * Ошибки не валят подключение — просто нет строки в логе.
-     */
-    private fun autoDetectPsa(mod: EcuModule): String? {
-        if (!PsaOemCatalog.isPsaSession()) return null
-        runOnUi { txtStatus.text = getString(R.string.psa_scanning) }
-        return try {
-            val identity = PsaOemCatalog.identifyEcu(obd)
-            val (profile, score) = PsaOemCatalog.autoSelectProfileScored(
-                this@ConnectActivity,
-                obd,
-                identity
-            )
-            val note = "PSA: ${identity.label} (${identity.family}) → карта ${profile.id}, " +
-                "${profile.pids.size} PID, score=$score"
-            WorkLog.append(note)
-            DebugLog.i(note)
-            obd.selectModule(mod)
-            note
-        } catch (e: Exception) {
-            DebugLog.w("PSA автодетект: ${e.message}")
-            WorkLog.append("PSA автодетект: ${e.message}")
-            try {
-                obd.selectModule(mod)
-            } catch (_: Exception) {
-            }
-            null
         }
     }
 

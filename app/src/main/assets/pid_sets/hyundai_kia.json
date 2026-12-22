@@ -1,0 +1,239 @@
+{
+ "id": "hyundai_kia",
+ "title": "Hyundai / KIA",
+ "description": "Elantra 2.0 (KWP2000, ATSH8111F1) и KIA Venga с DPF.",
+ "initString": "ATSP5\\nATSH8111F1",
+ "pids": [
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Датчик кислорода 1",
+   "unit": "вольт",
+   "expr": "AA*0.004883+AB*1.25"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Датчик абсолютного давления колектора(mbar)",
+   "unit": "мбар",
+   "expr": "N*21.14/255+O*21.2265"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Датчик абсолютного давления колектора(mV)",
+   "unit": "вольт",
+   "expr": "K*4.98/255"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Температура воздуха на впуске",
+   "unit": "град C",
+   "expr": "(F*191.25/255)-48"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Положение дроссельной заслонки",
+   "unit": "-",
+   "expr": "H*119.5/255"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Адаптированное положение дросселя",
+   "unit": "-",
+   "expr": "J*119.5/255"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Напряжение батареи",
+   "unit": "вольт",
+   "expr": "A*25.91/255"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Cranking сигнал",
+   "unit": "выкл/вкл",
+   "expr": "{BV:1}"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Датчик температуры ОЖ",
+   "unit": "град C",
+   "expr": "(D*191.25/255)-48"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Обороты двигателя",
+   "unit": "об/мин",
+   "expr": "T+U*256"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Заданные обороты двигателя",
+   "unit": "об/мин",
+   "expr": "V+W*256"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Скорость автомобиля",
+   "unit": "км/час",
+   "expr": "S"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Состояние частичной нагрузки",
+   "unit": "выкл/вкл",
+   "expr": "{BV:3}"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Переключатель закрытого положения дросселя",
+   "unit": "выкл/вкл",
+   "expr": "{BV:2}"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Переключатель кондиционера",
+   "unit": "выкл/вкл",
+   "expr": "{Z:0}"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Реле кондиционера",
+   "unit": "выкл/вкл",
+   "expr": "{Z:2}"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Переключатель КПП",
+   "unit": "P,N /D",
+   "expr": "{Y:0}"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Время запаздывания зажигания",
+   "unit": "мсек",
+   "expr": "BW*1.02/255+BX*1.024"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Время впрыска цилинд 1",
+   "unit": "мсек",
+   "expr": "AQ*1.02/255+AR*1.024"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Привод регулировки холостых оборотов",
+   "unit": "%",
+   "expr": "BF*0.39/255+BG*99.88/255"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Датчик кислорода 2",
+   "unit": "вольт",
+   "expr": "AC*0.004883+AD*1.25"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra EVAP -клапан продувки",
+   "unit": "%",
+   "expr": "BR*0.78/255+BS*199.23/255"
+  },
+  {
+   "command": "2101",
+   "header": "8111F1",
+   "name": "Elantra Статус топливной системы",
+   "unit": "выкл/вкл",
+   "expr": "{AU:0}"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "KIA Venga Exhaust gas temperature before the DPF",
+   "unit": "grad C",
+   "expr": "AJ*4.12-50"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "KIA Venga Regeneration demand",
+   "unit": "km",
+   "expr": "BC*16777+BD*65.536+BE*0.256+BF*0.001"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "KIA Venga Coverage driven length",
+   "unit": "km",
+   "expr": "AU*16777+AV*65.536+AW*0.256+AX*0.001"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "KIA Venga Total driven distance since last successful regeneration",
+   "unit": "km",
+   "expr": "AQ*16777+AR*65.536+AS*0.256+AT*0.001"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "KIA Venga Total driven distance at last successful regeneration",
+   "unit": "km",
+   "expr": "AM*16777+AN*65.536+AO*0.256+AP*0.001"
+  },
+  {
+   "command": "2103",
+   "header": "7E0",
+   "name": "KIA Venga Exhaust backpressure sensor before DPF, signal",
+   "unit": "mbar",
+   "expr": "AK"
+  },
+  {
+   "command": "21B0",
+   "header": "7E0",
+   "name": "KIA Venga DPF Differential Pressure",
+   "unit": "mbar",
+   "expr": "AU"
+  },
+  {
+   "command": "21B3",
+   "header": "7E0",
+   "name": "KIA Venga Vehicle total distance",
+   "unit": "km",
+   "expr": "AF*2560+AJ*10"
+  },
+  {
+   "command": "21B3",
+   "header": "7E0",
+   "name": "KIA Venga DPF Differential Pressure",
+   "unit": "kPa",
+   "expr": "C*16+D*16/255"
+  },
+  {
+   "command": "21C0",
+   "header": "7E0",
+   "name": "KIA Venga DPF - soot accumulated",
+   "unit": "gr",
+   "expr": "X*128/255+Y*0.5/255"
+  }
+ ]
+}

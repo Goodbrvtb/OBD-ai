@@ -121,6 +121,54 @@
                     android:popupBackground="@color/obd_spinner_dropdown_bg"/>
 
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_elm_init" android:textColor="@color/obd_accent_dim"
+                    android:textStyle="bold" android:layout_marginTop="16dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_elm_init_hint" android:textColor="@color/obd_muted"
+                    android:textSize="11sp"/>
+
+                <Spinner android:id="@+id/spinElmInit" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+
+                <EditText android:id="@+id/editElmInit" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:visibility="gone"
+                    android:hint="@string/hint_elm_init_custom"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:textColor="@color/obd_on_surface" android:textColorHint="@color/obd_muted"/>
+
+                <TextView android:id="@+id/txtElmInitInfo" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/obd_muted"
+                    android:textSize="11sp" android:layout_marginTop="4dp"/>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_pid_set" android:textColor="@color/obd_accent_dim"
+                    android:textStyle="bold" android:layout_marginTop="16dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/settings_pid_set_hint" android:textColor="@color/obd_muted"
+                    android:textSize="11sp"/>
+
+                <Spinner android:id="@+id/spinPidSet" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:popupBackground="@color/obd_spinner_dropdown_bg"/>
+
+                <TextView android:id="@+id/txtPidSetInfo" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/obd_muted"
+                    android:textSize="11sp" android:layout_marginTop="4dp"/>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="4dp">
+                    <Button android:id="@+id/btnImportPidCsv" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/btn_import_pid_csv"
+                        android:backgroundTint="@color/obd_section_chip" android:textColor="@android:color/white"/>
+                    <Button android:id="@+id/btnDeletePidSet" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="@string/btn_delete_pid_set"
+                        android:backgroundTint="@color/obd_section_chip" android:textColor="@android:color/white"/>
+                </LinearLayout>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/settings_vehicle" android:textColor="@color/obd_accent_dim"
                     android:textStyle="bold" android:layout_marginTop="16dp"/>
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"

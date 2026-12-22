@@ -1,0 +1,197 @@
+{
+ "id": "honda",
+ "title": "Honda",
+ "description": "Accord 2.4 (K-line, ATSHDA1DF1), CR-V RE6 Diesel, FIT GK3. Часть файлов рассчитана на 29-битный CAN.",
+ "initString": "ATSP7\\nATSHDA1DF1",
+ "pids": [
+  {
+   "command": "222201",
+   "header": "DA1DF1",
+   "name": "Accord Температура масла АКПП",
+   "unit": "град С",
+   "expr": "AA-40"
+  },
+  {
+   "command": "222203",
+   "header": "DA1DF1",
+   "name": "Accord Давление масла",
+   "unit": "kPa",
+   "expr": "J"
+  },
+  {
+   "command": "222221",
+   "header": "DA1DF1",
+   "name": "Accord Передача",
+   "unit": "-",
+   "expr": "X"
+  },
+  {
+   "command": "222610",
+   "header": "DA11F1",
+   "name": "Accord Генератор",
+   "unit": "%",
+   "expr": "X*100/255"
+  },
+  {
+   "command": "222662",
+   "header": "DA11F1",
+   "name": "Accord Контроль детонации",
+   "unit": "-",
+   "expr": "K*2/255"
+  },
+  {
+   "command": "222610",
+   "header": "DA11F1",
+   "name": "Accord Муфта кондиционера",
+   "unit": "off/on",
+   "expr": "{AG:1}"
+  },
+  {
+   "command": "222660",
+   "header": "DA1DF1",
+   "name": "Accord Общий пробег",
+   "unit": "км",
+   "expr": "AR*65536+AS*256+AT"
+  },
+  {
+   "command": "222660",
+   "header": "DA11F1",
+   "name": "Accord Время работы двигателя",
+   "unit": "мин",
+   "expr": "(AU*256+AV)/60"
+  },
+  {
+   "command": "222611",
+   "header": "DA11F1",
+   "name": "Accord Отношение вохдух/топливо",
+   "unit": "-",
+   "expr": "I*29.3/255+J*0.1/255"
+  },
+  {
+   "command": "222663",
+   "header": "DA1DF1",
+   "name": "Accord Пропуск воспламенения в цилидре 1",
+   "unit": "-",
+   "expr": "AI*256+AJ"
+  },
+  {
+   "command": "222663",
+   "header": "DA1DF1",
+   "name": "Accord Пропуск воспламенения в цилидре 2",
+   "unit": "-",
+   "expr": "AK*256+AL"
+  },
+  {
+   "command": "222663",
+   "header": "DA1DF1",
+   "name": "Accord Пропуск воспламенения в цилидре 3",
+   "unit": "-",
+   "expr": "AM*256+AN"
+  },
+  {
+   "command": "222663",
+   "header": "DA1DF1",
+   "name": "Accord Пропуск воспламенения в цилидре 4",
+   "unit": "-",
+   "expr": "AO*256+AP"
+  },
+  {
+   "command": "222666",
+   "header": "DA11F1",
+   "name": "Accord Температура масла двигателя",
+   "unit": "град С",
+   "expr": "L"
+  },
+  {
+   "command": "222666",
+   "header": "DA11F1",
+   "name": "Accord Уровень масла в двигателе",
+   "unit": "мм",
+   "expr": "G/2"
+  },
+  {
+   "command": "222611",
+   "header": "DA11F1",
+   "name": "Accord Лямбда соотношение",
+   "unit": "-",
+   "expr": "I*2/255"
+  },
+  {
+   "command": "222662",
+   "header": "DA11F1",
+   "name": "Accord Нагрузка э/м клапана VTC",
+   "unit": "%",
+   "expr": "AC*100/255"
+  },
+  {
+   "command": "222612",
+   "header": "DA11F1",
+   "name": "Accord Э/м клапан VTEC",
+   "unit": "off/on",
+   "expr": "{V:0}"
+  },
+  {
+   "command": "222510",
+   "header": "DA10F1",
+   "name": "CR-V D Напряжение батареи 1",
+   "unit": "В",
+   "expr": "AF/10"
+  },
+  {
+   "command": "222510",
+   "header": "DA10F1",
+   "name": "CR-V D Напряжение батареи 2",
+   "unit": "В",
+   "expr": "AH/10"
+  },
+  {
+   "command": "222510",
+   "header": "DA10F1",
+   "name": "CR-V D Температура топлива",
+   "unit": "°C",
+   "expr": "AK-40"
+  },
+  {
+   "command": "222510",
+   "header": "DA10F1",
+   "name": "CR-V D Температура моторного масла",
+   "unit": "°C",
+   "expr": "AT-40"
+  },
+  {
+   "command": "222510",
+   "header": "DA10F1",
+   "name": "CR-V D Датчик положения педали акселератора",
+   "unit": "%",
+   "expr": "K/2.55"
+  },
+  {
+   "command": "222516",
+   "header": "DA10F1",
+   "name": "CR-V D Уровень топлива %",
+   "unit": "%",
+   "expr": "AD/2.55"
+  },
+  {
+   "command": "222516",
+   "header": "DA10F1",
+   "name": "CR-V D Уровень топлива",
+   "unit": "л",
+   "expr": "AD*58/255"
+  },
+  {
+   "command": "222510",
+   "header": "DA10F1",
+   "name": "CR-V D Расчетное значение нагрузки",
+   "unit": "%",
+   "expr": "AG/2.55"
+  },
+  {
+   "command": "222510",
+   "header": "DA10F1",
+   "name": "CR-V D Электрическая нагрузка",
+   "unit": "А",
+   "expr": "AI/2"
+  }
+ ]
+}

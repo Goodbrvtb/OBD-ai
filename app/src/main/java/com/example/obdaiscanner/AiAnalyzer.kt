@@ -21,9 +21,12 @@ class AiAnalyzer(context: Context) {
     private val onDeviceStore = OnDeviceModelStore(appCtx)
     private val onDeviceLlm = OnDeviceLlmEngine(appCtx)
 
+    private fun effectiveDtcs(pack: AiContextPrep.Pack): List<String> =
+        if (pack.options.includeDtcs) (pack.dtcs + pack.permanentDtcs).distinct() else emptyList()
+
     fun analyzeLocal(pack: AiContextPrep.Pack): String {
         val result = localModel.infer(
-            if (pack.options.includeDtcs) pack.dtcs else emptyList(),
+            effectiveDtcs(pack),
             if (pack.options.includeSensors) pack.sensors else emptyMap()
         )
         val base = localModel.format(result)
@@ -52,7 +55,7 @@ class AiAnalyzer(context: Context) {
         try {
             localModel.formatForPrompt(
                 localModel.infer(
-                    if (pack.options.includeDtcs) pack.dtcs else emptyList(),
+                    effectiveDtcs(pack),
                     if (pack.options.includeSensors) pack.sensors else emptyMap()
                 )
             )

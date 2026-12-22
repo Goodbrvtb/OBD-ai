@@ -30,6 +30,7 @@ object AiPromptBuilder {
         includeDtcs: Boolean = true,
         includeSensors: Boolean = true,
         pendingDtcs: List<String> = ObdSession.lastPendingDtcs,
+        permanentDtcs: List<String> = emptyList(),
         milOn: Boolean = ObdSession.milOn,
         milCount: Int = ObdSession.milCount,
         tripSummary: String = "",
@@ -46,6 +47,7 @@ object AiPromptBuilder {
             includeDtcs = includeDtcs,
             includeSensors = includeSensors,
             pendingDtcs = pendingDtcs,
+            permanentDtcs = permanentDtcs,
             milOn = milOn,
             milCount = milCount,
             tripSummary = tripSummary,
@@ -69,6 +71,7 @@ object AiPromptBuilder {
         includeDtcs = pack.options.includeDtcs,
         includeSensors = pack.options.includeSensors,
         pendingDtcs = pack.pendingDtcs,
+        permanentDtcs = pack.permanentDtcs,
         milOn = pack.milOn,
         milCount = pack.milCount,
         tripSummary = if (pack.options.includeTrip) {
@@ -87,6 +90,7 @@ object AiPromptBuilder {
         includeDtcs: Boolean,
         includeSensors: Boolean,
         pendingDtcs: List<String>,
+        permanentDtcs: List<String>,
         milOn: Boolean,
         milCount: Int,
         tripSummary: String,
@@ -120,6 +124,9 @@ object AiPromptBuilder {
             append("DTC сохранённые: ").append(dtcs.joinToString(", ").ifEmpty { "нет" }).append('\n')
             if (pendingDtcs.isNotEmpty()) {
                 append("DTC ожидающие: ").append(pendingDtcs.joinToString(", ")).append('\n')
+            }
+            if (permanentDtcs.isNotEmpty()) {
+                append("DTC постоянные (0A): ").append(permanentDtcs.joinToString(", ")).append('\n')
             }
             append("MIL (Check Engine): ")
                 .append(if (milOn) "горит" else "не горит")

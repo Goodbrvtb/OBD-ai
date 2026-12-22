@@ -93,6 +93,9 @@ class HomeActivity : AppCompatActivity() {
             host,
             R.string.home_section_diagnose,
             listOf(
+                Tile(R.string.home_universal, android.R.drawable.ic_menu_compass) {
+                    startActivity(Intent(this, UniversalActivity::class.java))
+                },
                 Tile(R.string.home_sensors, android.R.drawable.ic_menu_agenda) {
                     startActivity(Intent(this, SensorsActivity::class.java))
                 },
@@ -106,24 +109,43 @@ class HomeActivity : AppCompatActivity() {
                     startActivity(Intent(this, ServiceActivity::class.java))
                 },
                 Tile(R.string.home_ai, android.R.drawable.ic_menu_edit) {
-                    startActivity(Intent(this, AiActivity::class.java))
+                    val mode = ObdSession.activeAiMode()
+                    startActivity(
+                        Intent(this, AiActivity::class.java)
+                            .putExtra(AiActivity.EXTRA_MODE, mode.key)
+                    )
                 }
             )
         )
-        // PSA — показываем только при подключении и марке PSA
+        // PSA режим — отдельный вход (подключение + стол), всегда в меню
         val psaViews = addSectionReturning(
             host,
             R.string.home_section_psa,
             listOf(
+                Tile(R.string.home_psa_connect, android.R.drawable.ic_menu_share) {
+                    startActivity(Intent(this, PsaConnectActivity::class.java))
+                },
                 Tile(R.string.home_psa, android.R.drawable.ic_menu_compass) {
                     startActivity(Intent(this, PsaActivity::class.java))
+                },
+                Tile(R.string.home_ai_psa, android.R.drawable.ic_menu_edit) {
+                    if (ObdSession.activeAiMode() != AiMode.PSA) {
+                        Toast.makeText(
+                            this,
+                            "Сначала подключитесь в PSA-режиме",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        startActivity(
+                            Intent(this, AiActivity::class.java)
+                                .putExtra(AiActivity.EXTRA_MODE, AiMode.PSA.key)
+                        )
+                    }
                 }
             )
         )
         psaSectionTitle = psaViews.first
         psaSectionGrid = psaViews.second
-        psaSectionTitle?.visibility = View.GONE
-        psaSectionGrid?.visibility = View.GONE
         addSection(
             host,
             R.string.home_section_logs,
@@ -212,6 +234,7 @@ class HomeActivity : AppCompatActivity() {
                         BrandCatalog.setLastBrandId(this, matched.id)
                     }
                 }
+                ObdSession.universalSession = false
                 ObdSession.markConnected(
                     conn = "BT $mac",
                     ecu = module.title,
@@ -388,8 +411,8 @@ class HomeActivity : AppCompatActivity() {
             txtProfile.visibility = View.GONE
         }
 
-        val showPsa = elmOk && PsaOemCatalog.isPsaSession()
-        psaSectionTitle?.visibility = if (showPsa) View.VISIBLE else View.GONE
-        psaSectionGrid?.visibility = if (showPsa) View.VISIBLE else View.GONE
+        // PSA режим — отдельный вход, всегда доступен с Home
+        psaSectionTitle?.visibility = View.VISIBLE
+        psaSectionGrid?.visibility = View.VISIBLE
     }
 }

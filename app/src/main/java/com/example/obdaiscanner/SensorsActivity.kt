@@ -40,6 +40,13 @@ class SensorsActivity : BaseScreenActivity() {
         findViewById<Button>(R.id.btnScanAll).setOnClickListener { scanAll() }
         findViewById<Button>(R.id.btnPoll).setOnClickListener { startPoll(manual = true) }
         findViewById<Button>(R.id.btnStopPoll).setOnClickListener { stopPoll("Опрос остановлен") }
+        findViewById<Button>(R.id.btnAi).setOnClickListener {
+            val mode = ObdSession.activeAiMode()
+            startActivity(
+                Intent(this, AiActivity::class.java)
+                    .putExtra(AiActivity.EXTRA_MODE, mode.key)
+            )
+        }
         findViewById<Button>(R.id.btnFontMinus).setOnClickListener {
             AppPrefs.bumpFont(this, -AppPrefs.FONT_STEP)
             applyFont()
@@ -331,7 +338,7 @@ class SensorsActivity : BaseScreenActivity() {
         val timeout = AppPrefs.pollTimeoutMs(this)
         val pause = AppPrefs.pollPauseMs(this)
         WorkLog.append(
-            "Старт опроса FAP-style (${fast.size}+${slow.size} PID, timeout=${timeout}ms, pause=${pause}ms)"
+            "Старт опроса (${fast.size}+${slow.size} PID, timeout=${timeout}ms, pause=${pause}ms)"
         )
         renderLatest("Опрос")
 
@@ -343,6 +350,7 @@ class SensorsActivity : BaseScreenActivity() {
                     owner = PollOwner.Sensors,
                     timeoutMs = timeout,
                     pauseMs = pause,
+                    prepare = { obd.restoreObdBusAfterPsa() },
                     logTag = "Опрос",
                     isAlive = { gen == pollGeneration },
                     defsForCycle = { cycle ->
@@ -351,7 +359,10 @@ class SensorsActivity : BaseScreenActivity() {
                             cycle % 4 == 0 -> fast + slow
                             else -> fast
                         }
-                    }
+                    },
+                    adaptiveSkipAfter = 3,
+                    adaptiveRetryEvery = 10,
+                    onBusStall = { obd.recoverPollingBus() }
                 )
             ) { event ->
                 when (event) {

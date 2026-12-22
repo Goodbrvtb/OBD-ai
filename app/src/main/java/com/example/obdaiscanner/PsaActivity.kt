@@ -18,8 +18,8 @@ import androidx.recyclerview.widget.RecyclerView
 import kotlin.concurrent.thread
 
 /**
- * Рабочий стол PSA после BT-подключения.
- * Полный OEM-каталог (профили ЭБУ) + Mode 01 + DTC + OEM-проба + AI.
+ * Рабочий стол PSA режима после [PsaConnectActivity].
+ * OEM-каталог + опрос unique-команд + keepalive; Mode 01 — явный fallback.
  */
 class PsaActivity : BaseScreenActivity() {
 
@@ -40,6 +40,8 @@ class PsaActivity : BaseScreenActivity() {
     private val adapter = SensorAdapter()
     @Volatile private var pollGeneration = 0
     @Volatile private var oemOk: Boolean? = null
+    /** Идёт опрос, запущенный этим окном (опрос мог остаться от «Датчиков»). */
+    @Volatile private var pollActive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,10 +68,11 @@ class PsaActivity : BaseScreenActivity() {
         findViewById<Button>(R.id.btnPsaDtc).setOnClickListener { readDtc() }
         findViewById<Button>(R.id.btnPsaClearDtc).setOnClickListener { confirmClearDtc() }
         findViewById<Button>(R.id.btnPsaOemProbe).setOnClickListener { oemProbe() }
+        findViewById<Button>(R.id.btnPsaMode01).setOnClickListener { showMode01Fallback() }
         btnAi.setOnClickListener { openAiScreen() }
 
-        if (ObdSession.lastAiReport.isNotBlank()) {
-            showAiText(ObdSession.lastAiReport)
+        if (ObdSession.aiReport(AiMode.PSA).isNotBlank()) {
+            showAiText(ObdSession.aiReport(AiMode.PSA))
         }
 
         refreshHeader()
@@ -78,12 +81,36 @@ class PsaActivity : BaseScreenActivity() {
             txtStatus.setText(R.string.psa_need_connect)
         } else if (!PsaOemCatalog.isPsaSession()) {
             txtStatus.setText(R.string.psa_need_brand)
-        } else if (savedInstanceState == null && !ObdSession.isPolling(PollOwner.Sensors) &&
-            (!PsaOemCatalog.lastIdentity.isKnown || ObdSession.lastFoundSensors.isEmpty())
-        ) {
-            // Карта ещё не определена (вошли не из Connect) — определяем сразу.
-            txtStatus.setText(R.string.psa_scanning)
-            scan()
+        } else if (savedInstanceState == null) {
+            hydrateFromSession()
+            if (PsaOemCatalog.bootstrapReady) {
+                if (PsaOemCatalog.isChannelVerified) {
+                    // Карта уже выбрана на PsaConnect — не гоняем повторный identify.
+                    active = PsaOemCatalog.oemSensorsOnly(this)
+                    txtStatus.text = buildString {
+                        append(
+                            getString(
+                                R.string.psa_scan_identity,
+                                ObdSession.psaEcuIdentity,
+                                PsaOemCatalog.lastIdentity.family,
+                                PsaOemCatalog.activeProfileId
+                            )
+                        )
+                        append('\n')
+                        append("канал подтверждён ЭБУ: ${PsaOemCatalog.activeChannel.label}")
+                    }
+                    render("Bootstrap")
+                } else {
+                    // Без ответа ЭБУ — не вешаем OEM-карту и не стартуем LIVE.
+                    active = emptyList()
+                    txtStatus.setText(R.string.psa_ecu_silent)
+                    showEmpty(true)
+                    render("Silent")
+                }
+            } else {
+                txtStatus.setText(R.string.psa_scanning)
+                scan()
+            }
         }
     }
 
@@ -102,7 +129,7 @@ class PsaActivity : BaseScreenActivity() {
                 PsaOemCatalog.setActiveProfile(this@PsaActivity, oemProfiles[pos].id)
                 // Ручная смена карты: полный каталог (не Mode01-core), значения «—» до скана/опроса
                 if (oemProfiles[pos].id != prevId || active.isEmpty()) {
-                    active = PsaOemCatalog.allSensors(this@PsaActivity)
+                    active = PsaOemCatalog.oemSensorsOnly(this@PsaActivity)
                     oemOk = null
                     synchronized(latest) { latest.clear() }
                     txtStatus.text = "Карта: ${PsaOemCatalog.displayTitle(oemProfiles[pos])}"
@@ -147,6 +174,7 @@ class PsaActivity : BaseScreenActivity() {
 
     private fun stopPoll(message: String?) {
         pollGeneration++
+        pollActive = false
         ObdSession.releasePoll(PollOwner.Sensors)
         if (message != null) {
             WorkLog.append(message)
@@ -155,40 +183,101 @@ class PsaActivity : BaseScreenActivity() {
         }
     }
 
+    /**
+     * Показать значения из кэша сессии, пока идёт скан: после Connect («Датчики» по bitmask)
+     * и после прошлого скана часть значений уже есть — иначе окно PSA пустое до конца скана.
+     */
+    private fun hydrateFromSession() {
+        val cached = ObdSession.lastFoundSensors.filter { it.value.isFinite() }
+        if (active.isEmpty()) {
+            active = cached.map { it.def }.ifEmpty {
+                PsaOemCatalog.oemSensorsOnly(this).ifEmpty { PsaOemCatalog.allSensors(this) }
+            }
+        }
+        synchronized(latest) {
+            latest.clear()
+            cached.forEach { latest[it.def.key()] = it }
+            active.forEach { def ->
+                if (latest.containsKey(def.key())) return@forEach
+                val v = ObdSession.sensorData[def.name]
+                if (v != null && v.isFinite()) latest[def.key()] = ObdManager.SensorReading(def, v)
+            }
+        }
+        render("Кэш")
+    }
+
     private fun scan() {
         val obd = requireObdOrToast() ?: return
         if (!PsaOemCatalog.isPsaSession()) {
             toast(getString(R.string.psa_need_brand))
             return
         }
+        if (!PsaOemCatalog.tryBeginBusWork("psaScan")) {
+            toast(getString(R.string.psa_connect_bus_busy))
+            return
+        }
         stopPoll(null)
         txtStatus.setText(R.string.psa_scanning)
         thread {
+            val startedAt = System.currentTimeMillis()
             try {
-                val selected = PsaOemCatalog.selectProfile(this@PsaActivity, obd)
+                DebugLog.sep("PSA скан")
+                val selected = if (PsaOemCatalog.bootstrapReady && PsaOemCatalog.isChannelVerified) {
+                    // Карта уже с bootstrap — только чтение OEM, без повторного identify.
+                    PsaOemCatalog.SelectResult(
+                        PsaOemCatalog.activeProfile(this@PsaActivity),
+                        PsaOemCatalog.lastIdentity,
+                        0
+                    )
+                } else {
+                    PsaOemCatalog.selectProfile(this@PsaActivity, obd)
+                }
                 val chosen = selected.profile
                 val identity = selected.identity
                 val oemDefs = chosen.pids
+                PsaOemCatalog.prepareActiveBus(obd)
+                if (!PsaOemCatalog.activeChannel.isObd) {
+                    obd.enterPsaDiagnosticSession(PsaOemCatalog.activeChannel)
+                }
+                val tOem = System.currentTimeMillis()
                 val oem = obd.readPidsGrouped(oemDefs, timeoutMs = 2500)
+                val oemMs = System.currentTimeMillis() - tOem
                 oemOk = oem.isNotEmpty()
-                val mode01 = obd.readPidsGrouped(PsaOemCatalog.MODE01_CORE, timeoutMs = 1500)
-                val found = if (oem.isNotEmpty()) oem + mode01 else mode01
-                val fullList = PsaOemCatalog.allSensors(this@PsaActivity)
+                // Основной список — OEM-карта; Mode 01 не подмешиваем в скан.
                 synchronized(latest) {
                     latest.clear()
-                    found.forEach {
+                    oem.forEach {
                         latest[it.def.key()] = it
                         ObdSession.putSensor(it.def.name, it.value, it.def.unit)
                     }
                 }
-                // Полный каталог профиля: без ответа — «—» в UI
-                active = fullList.ifEmpty { found.map { it.def } }
-                ObdSession.lastFoundSensors = found
+                val verified = PsaOemCatalog.isChannelVerified
+                active = if (oem.isNotEmpty()) {
+                    oemDefs.ifEmpty { oem.map { it.def } }
+                } else if (verified) {
+                    oemDefs
+                } else {
+                    emptyList()
+                }
+                ObdSession.lastFoundSensors = oem
+                val busLine = if (verified) {
+                    "Канал подтверждён ЭБУ: ${PsaOemCatalog.activeChannel.label}"
+                } else {
+                    getString(R.string.psa_ecu_silent)
+                } + " (протокол ${obd.lockedProtocol ?: "?"})"
+                val totalMs = System.currentTimeMillis() - startedAt
                 WorkLog.append(
                     "PSA скан [${chosen.id}] ЭБУ=${identity.label}/${identity.family} " +
                         "via ${identity.sourceCmd}: OEM=${oem.size}/${oemDefs.size} " +
-                        "Mode01=${mode01.size} каталог=${active.size}"
+                        "каталог=${active.size}, $busLine, oem=${oemMs}ms всего=${totalMs}ms"
                 )
+                if (oem.isEmpty()) {
+                    DebugLog.w(
+                        "PSA скан: OEM не ответил ни на одну из ${oemDefs.size} PID " +
+                            "(команды ${chosen.commands().joinToString(",").take(300)})"
+                    )
+                    obd.adapterStateLine()
+                }
                 runOnUi {
                     rebindProfileSpinnerLabels()
                     syncSpinnerToActive()
@@ -198,41 +287,94 @@ class PsaActivity : BaseScreenActivity() {
                         identity.family,
                         chosen.id
                     )
-                    txtStatus.text = if (oem.isNotEmpty()) {
-                        "$idLine\n" + getString(R.string.psa_scan_ok_oem, oem.size, mode01.size) +
-                            "\n" + getString(R.string.psa_scan_answered, oem.size, oemDefs.size)
-                    } else {
-                        "$idLine\n" + getString(R.string.psa_scan_ok_mode01, mode01.size)
+                    txtStatus.text = buildString {
+                        append(idLine).append('\n').append(busLine).append('\n')
+                        if (oem.isNotEmpty()) {
+                            append(getString(R.string.psa_scan_answered, oem.size, oemDefs.size))
+                        } else {
+                            append(getString(R.string.psa_ecu_silent))
+                            append('\n').append(getString(R.string.psa_show_mode01))
+                        }
                     }
                     render("Скан")
                 }
             } catch (e: Exception) {
                 DebugLog.e("psaScan", e)
                 runOnUi { txtStatus.text = "Ошибка: ${e.message}" }
+            } finally {
+                PsaOemCatalog.endBusWork()
+            }
+        }
+    }
+
+    /** Явный fallback: стандартные Mode 01 на 7DF, без смешивания с OEM-poll. */
+    private fun showMode01Fallback() {
+        val obd = requireObdOrToast() ?: return
+        stopPoll(null)
+        txtStatus.setText(R.string.psa_scanning)
+        thread {
+            try {
+                obd.restoreObdBusAfterPsa()
+                val mode01 = obd.readPidsGrouped(PsaOemCatalog.MODE01_CORE, timeoutMs = 1500)
+                synchronized(latest) {
+                    latest.clear()
+                    mode01.forEach {
+                        latest[it.def.key()] = it
+                        ObdSession.putSensor(it.def.name, it.value, it.def.unit)
+                    }
+                }
+                active = PsaOemCatalog.MODE01_CORE
+                ObdSession.lastFoundSensors = mode01
+                WorkLog.append("PSA Mode01 fallback: ${mode01.size}/${PsaOemCatalog.MODE01_CORE.size}")
+                runOnUi {
+                    txtStatus.text = getString(R.string.psa_mode01_fallback) +
+                        " · ${mode01.size}/${PsaOemCatalog.MODE01_CORE.size}"
+                    render("Mode01")
+                }
+            } catch (e: Exception) {
+                DebugLog.e("psaMode01", e)
+                runOnUi { txtStatus.text = "Mode 01: ${e.message}" }
             }
         }
     }
 
     private fun startPoll() {
         val obd = requireObdOrToast() ?: return
-        if (ObdSession.isPolling(PollOwner.Sensors)) {
+        if (pollActive) {
             toast("Уже идёт опрос")
             return
         }
-        // Всегда полный каталог активной карты (как после скана), не ужимать до Mode01
+        // Шина одна: опрос мог остаться от «Датчиков» (тот же PollOwner.Sensors) —
+        // забираем его у прошлого экрана, иначе кнопка LIVE отказывала «Уже идёт опрос».
+        stopPoll(null)
+        // Опрос OEM-карты; Mode01 только если пользователь явно переключил список.
         val defs = when {
             active.isNotEmpty() -> active
-            else -> PsaOemCatalog.allSensors(this).ifEmpty { PsaOemCatalog.MODE01_CORE }
+            PsaOemCatalog.isChannelVerified -> PsaOemCatalog.oemSensorsOnly(this)
+            else -> emptyList()
         }.also { active = it }
         if (defs.isEmpty()) {
-            toast(getString(R.string.psa_empty))
+            if (!PsaOemCatalog.isChannelVerified) {
+                toast(getString(R.string.psa_oem_poll_blocked))
+            } else {
+                toast(getString(R.string.psa_empty))
+            }
+            return
+        }
+        val mode01Only = defs.all { it.command.startsWith("01") }
+        if (!mode01Only && !PsaOemCatalog.isChannelVerified) {
+            toast(getString(R.string.psa_oem_poll_blocked))
             return
         }
         ObdSession.claimPoll(PollOwner.Sensors)
+        pollActive = true
         val gen = ++pollGeneration
         val timeout = AppPrefs.pollTimeoutMs(this).coerceAtLeast(1500L)
         val pause = AppPrefs.pollPauseMs(this)
-        WorkLog.append("PSA опрос FAP-style: ${defs.size} PID, pause=${pause}ms")
+        WorkLog.append(
+            "PSA опрос: ${defs.size} PID, pause=${pause}ms" +
+                if (mode01Only) " (Mode01)" else ""
+        )
         runOnUi { render("LIVE") }
         thread(name = "psa-poll") {
             var lastUi = 0L
@@ -243,7 +385,14 @@ class PsaActivity : BaseScreenActivity() {
                     defs = defs,
                     timeoutMs = timeout,
                     pauseMs = pause,
-                    prepare = { obd.preparePsaOemBus(PsaOemCatalog.busHeader) },
+                    prepare = {
+                        if (mode01Only) {
+                            obd.restoreObdBusAfterPsa()
+                            "Mode01"
+                        } else {
+                            PsaOemCatalog.prepareActiveBus(obd)
+                        }
+                    },
                     logTag = "PSA",
                     isAlive = { gen == pollGeneration }
                 )
@@ -274,6 +423,7 @@ class PsaActivity : BaseScreenActivity() {
                 }
             }
             if (gen == pollGeneration) {
+                pollActive = false
                 ObdSession.releasePoll(PollOwner.Sensors)
                 runOnUi { render("Стоп") }
             }
@@ -285,7 +435,7 @@ class PsaActivity : BaseScreenActivity() {
         txtStatus.setText(R.string.psa_dtc_reading)
         thread {
             try {
-                obd.preparePsaOemBus(PsaOemCatalog.busHeader)
+                PsaOemCatalog.prepareActiveBus(obd)
                 val stored = obd.readDtcs()
                 val pending = obd.readPendingDtcs()
                 ObdSession.lastDtcs = stored
@@ -372,6 +522,7 @@ class PsaActivity : BaseScreenActivity() {
         txtStatus.setText(R.string.psa_probe_running)
         thread(name = "psa-deep") {
             try {
+                DebugLog.sep("PSA глубокий поиск")
                 val identity = PsaOemCatalog.identifyEcu(obd)
                 val notes = mutableListOf<String>()
                 notes += "ЭБУ: ${identity.label} · ${identity.family} · " +
@@ -383,18 +534,20 @@ class PsaActivity : BaseScreenActivity() {
                 }
                 val deep = PsaOemCatalog.deepProbe(obd)
                 notes += "Глубокий поиск: ${deep.answered.size} из ${deep.total} команд, шина ${deep.bus}"
+                notes += "Каналы: ${deep.channelsTried.joinToString(", ").ifBlank { "—" }}"
                 deep.answered.take(12).forEach { (cmd, raw) ->
                     notes += "  OK $cmd → $raw"
                 }
                 val best = deep.profile
                 if (best != null) {
                     PsaOemCatalog.setActiveProfile(this@PsaActivity, best.id)
-                    active = PsaOemCatalog.allSensors(this@PsaActivity)
+                    active = PsaOemCatalog.oemSensorsOnly(this@PsaActivity)
                     synchronized(latest) { latest.clear() }
                     notes += "Карта по ответам: ${PsaOemCatalog.displayTitle(best)}"
                 } else if (deep.answered.isEmpty()) {
                     notes += "Ни одна OEM-команда не ответила — ЭБУ не поддерживает Mode 21/22 " +
                         "или адаптер не пропускает нестандартные сервисы"
+                    notes += obd.adapterStateLine()
                 }
                 WorkLog.append(notes.joinToString("\n"))
                 runOnUi {
@@ -429,12 +582,12 @@ class PsaActivity : BaseScreenActivity() {
     override fun onResume() {
         super.onResume()
         // Отчёт готовится на отдельном экране AI — подхватываем его при возврате.
-        val report = ObdSession.lastAiReport
+        val report = ObdSession.aiReport(AiMode.PSA)
         if (report.isNotBlank() && txtAi.text != report) showAiText(report)
     }
 
     private fun openAiScreen() {
-        if (!PsaOemCatalog.isPsaSession()) {
+        if (ObdSession.activeAiMode() != AiMode.PSA) {
             toast(getString(R.string.psa_need_brand))
             return
         }

@@ -105,7 +105,7 @@ class PsaAutoDetectTest {
             val result = PsaOemCatalog.selectProfile(app, manager)
             assertThat(result.identity.label).isEqualTo("EDC17")
             assertThat(result.identity.preferMode22).isFalse()
-            assertThat(result.profile.isMode21FapMap).isTrue()
+            assertThat(result.profile.isMode21Map).isTrue()
             assertThat(result.profile.pids.any { it.command == "21CB8001" }).isTrue()
             assertThat(result.score).isGreaterThan(3)
         } finally {
@@ -124,8 +124,41 @@ class PsaAutoDetectTest {
             manager.connect()
             val result = PsaOemCatalog.selectProfile(app, manager)
             assertThat(result.identity.label).isEqualTo("EDC17")
-            assertThat(result.profile.isMode21FapMap).isTrue()
+            assertThat(result.profile.isMode21Map).isTrue()
             assertThat(PsaOemCatalog.busHeader).isEqualTo("7E0")
+        } finally {
+            manager.disconnect()
+        }
+    }
+
+    @Test
+    fun psaOffer_skippedWhenBrandChosenExplicitly() {
+        // Марка PSA выбрана на экране «Подключение» — предлагать уход в универсальный
+        // (авто) режим не нужно, окно PSA открывается сразу.
+        assertThat(PsaOemCatalog.isPsaBrandChosen("psa")).isTrue()
+        assertThat(PsaOemCatalog.isPsaBrandChosen("PSA")).isTrue()
+        assertThat(PsaOemCatalog.needsPsaOffer("psa")).isFalse()
+
+        // PSA найден по VIN при «Универсальный (OBD-II)» — спросить уместно.
+        assertThat(PsaOemCatalog.isPsaBrandChosen("generic")).isFalse()
+        assertThat(PsaOemCatalog.needsPsaOffer("generic")).isTrue()
+        assertThat(PsaOemCatalog.needsPsaOffer(null)).isTrue()
+    }
+
+    @Test
+    fun canPsaEcu_answersOn6A8Channel() {
+        // C4 Picasso 2007 (PF2, CAN): OEM-сервисы живут на 6A8/665, а не на 7DF/7E0 —
+        // раньше проба уходила на OBD-адреса и получала NODATA (см. obd_debug_log).
+        val manager = ObdManager(FakePsaTransport(mapOf(
+            "6A8|21FE" to "61FE4544433137",
+            "6A8|21CB8001" to oemFrame("61CB")
+        )))
+        try {
+            manager.connect()
+            val result = PsaOemCatalog.selectProfile(app, manager)
+            assertThat(result.identity.label).isEqualTo("EDC17")
+            assertThat(result.profile.pids.any { it.command == "21CB8001" }).isTrue()
+            assertThat(PsaOemCatalog.busHeader).isEqualTo("6A8")
         } finally {
             manager.disconnect()
         }
