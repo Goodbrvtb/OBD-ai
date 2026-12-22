@@ -238,7 +238,8 @@ object OnDeviceModelCatalog {
             githubAssets = listOf(
                 "pocket-mechanic-q4_k_m.gguf.part1",
                 "pocket-mechanic-q4_k_m.gguf.part2"
-            )
+            ),
+            githubPartBytes = 1_713_939_328L
         )
     )
 
