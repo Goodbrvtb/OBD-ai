@@ -55,4 +55,22 @@ class AiQuickAnalysisTest {
         assertThat(report).startsWith("⚡ Быстрый разбор (правила OBD)")
         assertThat(report.length).isGreaterThan(20)
     }
+
+    @Test
+    fun cloudProvidersHidden_onlyLocalAvailable_staleCloudConfigFallsBack() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        assertThat(LlmProviders.available.map { it.id })
+            .containsExactly("local_only", "ondevice_llm")
+
+        val ai = AiAnalyzer(app)
+        ai.saveRemoteConfig("groq", "llama-3.3-70b-versatile", "test-key", "")
+        try {
+            val cfg = ai.loadRemoteConfig()
+            assertThat(cfg.provider.id).isEqualTo("local_only")
+            assertThat(cfg.model).isEmpty()
+            assertThat(ai.isRemoteEnabled()).isFalse()
+        } finally {
+            ai.saveRemoteConfig("local_only", "", "", "")
+        }
+    }
 }

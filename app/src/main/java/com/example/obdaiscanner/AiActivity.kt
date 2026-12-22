@@ -90,12 +90,12 @@ class AiActivity : BaseScreenActivity() {
         btnCtxAll = findViewById(R.id.btnAiCtxAll)
         txtContext = findViewById(R.id.txtAiContextSummary)
 
-        spinProvider.adapter = SpinnerAdapters.of(this, LlmProviders.ALL.map { it.title })
+        spinProvider.adapter = SpinnerAdapters.of(this, LlmProviders.available.map { it.title })
 
         spinProvider.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
                 if (suppressSpinner) return
-                bindModels(LlmProviders.ALL[pos], preferModel = null, persist = true)
+                bindModels(LlmProviders.available.getOrElse(pos) { LlmProviders.available.first() }, preferModel = null, persist = true)
                 refreshSummary()
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
@@ -111,8 +111,11 @@ class AiActivity : BaseScreenActivity() {
 
         if (ObdSession.aiReport(aiMode).isNotBlank()) txtResult.text = ObdSession.aiReport(aiMode)
 
-        findViewById<Button>(R.id.btnOpenAiSettings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+        findViewById<Button>(R.id.btnOpenAiSettings).apply {
+            if (!Features.CLOUD_AI) text = "Настройки AI / скачать модель"
+            setOnClickListener {
+                startActivity(Intent(this@AiActivity, SettingsActivity::class.java))
+            }
         }
         btnRun.setOnClickListener { runAi() }
         btnQuick.setOnClickListener { runQuick() }
@@ -160,10 +163,14 @@ class AiActivity : BaseScreenActivity() {
 
     private fun reloadSpinnersFromPrefs() {
         val cfg = ai.loadRemoteConfig()
-        val pIdx = LlmProviders.ALL.indexOfFirst { it.id == cfg.provider.id }.coerceAtLeast(0)
+        val pIdx = LlmProviders.available.indexOfFirst { it.id == cfg.provider.id }.coerceAtLeast(0)
         suppressSpinner = true
         spinProvider.setSelection(pIdx)
-        bindModels(LlmProviders.ALL[pIdx], preferModel = cfg.model, persist = false)
+        bindModels(
+            LlmProviders.available.getOrElse(pIdx) { LlmProviders.available.first() },
+            preferModel = cfg.model,
+            persist = false
+        )
         suppressSpinner = false
     }
 
@@ -189,7 +196,7 @@ class AiActivity : BaseScreenActivity() {
     }
 
     private fun selectedProvider(): LlmProvider =
-        LlmProviders.ALL.getOrElse(spinProvider.selectedItemPosition) { LlmProviders.ALL.first() }
+        LlmProviders.available.getOrElse(spinProvider.selectedItemPosition) { LlmProviders.available.first() }
 
     private fun selectedModelId(): String {
         val provider = selectedProvider()

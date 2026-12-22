@@ -155,6 +155,15 @@ object LlmProviders {
         )
     )
 
-    fun byId(id: String): LlmProvider =
-        ALL.firstOrNull { it.id == id } ?: ALL.first()
+    /** Провайдеры без выхода в облако. */
+    private val LOCAL_IDS = setOf("local_only", "ondevice_llm")
+
+    /** Провайдеры для UI: при выключенном облаке — только локальные. */
+    val available: List<LlmProvider>
+        get() = if (Features.CLOUD_AI) ALL else ALL.filter { it.id in LOCAL_IDS }
+
+    fun byId(id: String): LlmProvider {
+        val pool = available
+        return pool.firstOrNull { it.id == id } ?: pool.first()
+    }
 }

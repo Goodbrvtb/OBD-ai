@@ -93,8 +93,13 @@ class AiAnalyzer(context: Context) {
     )
 
     fun loadRemoteConfig(): RemoteConfig {
-        val provider = LlmProviders.byId(prefs.getString(KEY_PROVIDER, "local_only")!!)
-        val model = prefs.getString(KEY_MODEL, provider.models.firstOrNull().orEmpty()).orEmpty()
+        val savedId = prefs.getString(KEY_PROVIDER, "local_only")!!
+        val provider = LlmProviders.byId(savedId)
+        val model = if (provider.id == savedId) {
+            prefs.getString(KEY_MODEL, provider.models.firstOrNull().orEmpty()).orEmpty()
+        } else {
+            provider.models.firstOrNull().orEmpty()
+        }
         val key = prefs.getString(KEY_API_KEY, "").orEmpty()
         val customUrl = prefs.getString(KEY_CUSTOM_URL, provider.baseUrl).orEmpty()
         return RemoteConfig(provider, model, key, customUrl)
@@ -110,6 +115,7 @@ class AiAnalyzer(context: Context) {
     }
 
     fun isRemoteEnabled(): Boolean {
+        if (!Features.CLOUD_AI) return false
         val cfg = loadRemoteConfig()
         if (cfg.provider.id == "local_only" || cfg.provider.id == "ondevice_llm") return false
         if (cfg.apiKey.isBlank()) return false

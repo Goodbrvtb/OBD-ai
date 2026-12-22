@@ -2,6 +2,7 @@ package com.example.obdaiscanner
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.example.obdaiscanner.transport.ObdTransport
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Test
@@ -119,6 +120,55 @@ class PidSetsTest {
         val result = PidSets.importCsv(app, "bad.csv", csv.toByteArray())
         assertThat(result.ok).isFalse()
         assertThat(result.error).isNotEmpty()
+    }
+
+    @Test
+    fun connectWithContext_usesAutoProtocolAndIgnoresExtendedPidSettings() {
+        PidSets.setSelected(app, "vaz_kwp")
+        AppPrefs.setElmProtocolId(app, 6)
+        ElmInitCatalog.setSelectedId(app, ElmInitCatalog.CUSTOM)
+        ElmInitCatalog.setCustomText(app, "ATSH8110F1\nATSP5")
+        val transport = RecordingTransport()
+        val obd = ObdManager(transport)
+        try {
+            obd.connect(app)
+            assertThat(obd.activePidSet).isNull()
+            assertThat(transport.commands).contains("ATSP0")
+            assertThat(transport.commands).doesNotContain("ATSP5")
+            assertThat(transport.commands).doesNotContain("ATSH8110F1")
+        } finally {
+            AppPrefs.setElmProtocolId(app, ProtocolCatalog.AUTO)
+            ElmInitCatalog.setSelectedId(app, ElmInitCatalog.AUTO)
+            ElmInitCatalog.setCustomText(app, "")
+            PidSets.setSelected(app, null)
+        }
+    }
+
+    private class RecordingTransport : ObdTransport {
+        val commands = mutableListOf<String>()
+        private val rx = ArrayDeque<Byte>()
+        override var isConnected = false
+
+        override fun connect() {
+            isConnected = true
+        }
+
+        override fun disconnect() {
+            isConnected = false
+        }
+
+        override fun write(data: ByteArray) {
+            val cmd = String(data, Charsets.US_ASCII).trim().trimEnd('\r', '\n')
+            commands += cmd
+            val answer = if (cmd == "ATDPN") "A6" else "OK"
+            (answer + "\r\r>").forEach { rx.addLast(it.code.toByte()) }
+        }
+
+        override fun read(buffer: ByteArray, timeoutMs: Long): Int {
+            var n = 0
+            while (n < buffer.size && rx.isNotEmpty()) buffer[n++] = rx.removeFirst().toByte()
+            return n
+        }
     }
 
     private fun List<PidSet>.totalPids(): Int = sumOf { it.pids.size }

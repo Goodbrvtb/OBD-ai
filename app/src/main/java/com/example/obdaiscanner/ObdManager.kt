@@ -110,7 +110,7 @@ class ObdManager(var transport: ObdTransport) {
      */
     fun connect(context: Context? = null, protocolOverride: Int? = null) {
         DebugLog.i("OBD connect via ${transport.javaClass.simpleName}")
-        if (context != null) applyPidSet(PidSets.selected(context))
+        if (context != null) applyPidSet(if (Features.EXTENDED_PIDS) PidSets.selected(context) else null)
         transport.connect()
         val demo = transport is DemoTransport
         sendElmBaseInit(demo)
@@ -133,7 +133,7 @@ class ObdManager(var transport: ObdTransport) {
      */
     fun connectForPsaMode(context: Context? = null) {
         DebugLog.i("PSA mode connect via ${transport.javaClass.simpleName}")
-        if (context != null) applyPidSet(PidSets.selected(context))
+        if (context != null) applyPidSet(if (Features.EXTENDED_PIDS) PidSets.selected(context) else null)
         transport.connect()
         val demo = transport is DemoTransport
         // Как reference: короткая пауза после BT, затем ATZ…ATAL без автопротокола.
@@ -163,7 +163,7 @@ class ObdManager(var transport: ObdTransport) {
      * Идёт после штатных AT-команд: пресет вправе переопределить протокол и заголовок.
      */
     private fun applyInit(context: Context?) {
-        val cmds = if (context == null) emptyList() else
+        val cmds = if (context == null || !Features.EXTENDED_PIDS) emptyList() else
             ElmInitCatalog.commands(context, activePidSet?.initString)
         initCommands = cmds
         if (cmds.isEmpty()) return
@@ -191,7 +191,12 @@ class ObdManager(var transport: ObdTransport) {
             lockProtocolFromAdapter()
             return
         }
-        val chosen = ProtocolCatalog.byId(context, protocolOverride ?: AppPrefs.elmProtocolId(context))
+        val protocolId = if (Features.EXTENDED_PIDS) {
+            protocolOverride ?: AppPrefs.elmProtocolId(context)
+        } else {
+            ProtocolCatalog.AUTO
+        }
+        val chosen = ProtocolCatalog.byId(context, protocolId)
         sendCommand(chosen.selectCommand())
         if (chosen.isAuto) {
             lockProtocolFromAdapter()

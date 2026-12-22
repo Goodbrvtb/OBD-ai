@@ -125,7 +125,7 @@ class ConnectActivity : BaseScreenActivity() {
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
 
-        universalMode = intent.getBooleanExtra(EXTRA_UNIVERSAL, false)
+        universalMode = !Features.VEHICLE_LEVELS || intent.getBooleanExtra(EXTRA_UNIVERSAL, false)
         setupBrandAndModules()
         setupBrandSearch()
         if (universalMode) applyUniversalPreset()

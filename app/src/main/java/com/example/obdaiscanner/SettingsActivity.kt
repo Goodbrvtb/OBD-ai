@@ -132,6 +132,10 @@ class SettingsActivity : BaseScreenActivity() {
         bindPidViews()
         setupElmInitUi()
         setupPidSetUi()
+        if (!Features.EXTENDED_PIDS) {
+            listOf(R.id.blockElmProtocol, R.id.blockElmInit, R.id.blockPidSet)
+                .forEach { findViewById<View>(it).visibility = View.GONE }
+        }
 
         findViewById<CheckBox>(R.id.chkCloudConsent).isChecked = VehicleProfiles.cloudConsent(this)
         findViewById<CheckBox>(R.id.chkSendFullVin).isChecked = VehicleProfiles.sendFullVin(this)
@@ -154,7 +158,7 @@ class SettingsActivity : BaseScreenActivity() {
             refreshOnDeviceStatus()
         }
 
-        spinProvider.adapter = SpinnerAdapters.of(this, LlmProviders.ALL.map { it.title })
+        spinProvider.adapter = SpinnerAdapters.of(this, LlmProviders.available.map { it.title })
 
         spinOnDevice.adapter = SpinnerAdapters.of(
             this,
@@ -173,17 +177,21 @@ class SettingsActivity : BaseScreenActivity() {
         }
 
         val cfg = ai.loadRemoteConfig()
-        val idx = LlmProviders.ALL.indexOfFirst { it.id == cfg.provider.id }.coerceAtLeast(0)
+        val idx = LlmProviders.available.indexOfFirst { it.id == cfg.provider.id }.coerceAtLeast(0)
         spinProvider.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                bindProvider(LlmProviders.ALL[pos], null)
+                bindProvider(LlmProviders.available.getOrElse(pos) { LlmProviders.available.first() }, null)
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
         spinProvider.setSelection(idx)
-        bindProvider(LlmProviders.ALL[idx], cfg.model)
+        bindProvider(LlmProviders.available.getOrElse(idx) { LlmProviders.available.first() }, cfg.model)
         editKey.setText(cfg.apiKey)
-        editUrl.setText(cfg.customUrl.ifBlank { LlmProviders.ALL[idx].baseUrl })
+        editUrl.setText(cfg.customUrl.ifBlank { LlmProviders.available.getOrElse(idx) { LlmProviders.available.first() }.baseUrl })
+        if (!Features.CLOUD_AI) {
+            listOf(R.id.editApiKey, R.id.editApiUrl, R.id.chkCloudConsent, R.id.chkSendFullVin)
+                .forEach { findViewById<View>(it).visibility = View.GONE }
+        }
 
         if (!prefsHadManualPick()) {
             val rec = DeviceAiHints.advice(this).recommendedId
@@ -354,10 +362,10 @@ class SettingsActivity : BaseScreenActivity() {
                     txtOnDeviceProgress.visibility = View.VISIBLE
                     txtOnDeviceProgress.text = "Готово: ${spec.fileName}"
                     refreshOnDeviceStatus()
-                    val pIdx = LlmProviders.ALL.indexOfFirst { it.id == "ondevice_llm" }
+                    val pIdx = LlmProviders.available.indexOfFirst { it.id == "ondevice_llm" }
                     if (pIdx >= 0) {
                         spinProvider.setSelection(pIdx)
-                        bindProvider(LlmProviders.ALL[pIdx], spec.id)
+                        bindProvider(LlmProviders.available[pIdx], spec.id)
                     }
                     saveAi()
                     toast("Модель готова")
@@ -417,7 +425,9 @@ class SettingsActivity : BaseScreenActivity() {
     }
 
     private fun saveAi() {
-        val provider = LlmProviders.ALL[spinProvider.selectedItemPosition]
+        val provider = LlmProviders.available.getOrElse(spinProvider.selectedItemPosition) {
+            LlmProviders.available.first()
+        }
         val model = spinModel.selectedItem?.toString().orEmpty().takeIf { it != "—" }.orEmpty()
         if (provider.id == "ondevice_llm" && model.isNotBlank()) {
             store.setSelectedId(model)

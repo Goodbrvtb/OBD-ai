@@ -212,47 +212,81 @@ class HomeActivity : AppCompatActivity() {
                 if (!adapter.isEnabled) {
                     throw IllegalStateException("Включите Bluetooth")
                 }
-                val brandId = BrandCatalog.lastBrandId(this)
-                val brand = BrandCatalog.byId(this, brandId)
-                val module = brand?.modules?.firstOrNull { it.id == ObdSession.moduleId }
-                    ?: BrandCatalog.defaultModule(brand)
-                    ?: VehicleCatalog.MODULES.first()
                 val obd = ObdSession.ensureManager()
                 obd.setTransport(BtClassicTransport(mac))
-                obd.selectModule(module)
-                obd.connect(this@HomeActivity)
-                val detect = try {
-                    obd.detectEcu(this, preferredProfileId = brand?.ecuProfileId)
-                } catch (e: Exception) {
-                    DebugLog.w("home detectEcu: ${e.message}")
-                    null
-                }
-                var resolvedBrand = brandId
-                detect?.vin?.let { vin ->
-                    BrandCatalog.matchByVin(this, vin)?.let { matched ->
-                        resolvedBrand = matched.id
-                        BrandCatalog.setLastBrandId(this, matched.id)
+                if (Features.VEHICLE_LEVELS) {
+                    val brandId = BrandCatalog.lastBrandId(this)
+                    val brand = BrandCatalog.byId(this, brandId)
+                    val module = brand?.modules?.firstOrNull { it.id == ObdSession.moduleId }
+                        ?: BrandCatalog.defaultModule(brand)
+                        ?: VehicleCatalog.MODULES.first()
+                    obd.selectModule(module)
+                    obd.connect(this@HomeActivity)
+                    val detect = try {
+                        obd.detectEcu(this, preferredProfileId = brand?.ecuProfileId)
+                    } catch (e: Exception) {
+                        DebugLog.w("home detectEcu: ${e.message}")
+                        null
                     }
-                }
-                ObdSession.universalSession = false
-                ObdSession.markConnected(
-                    conn = "BT $mac",
-                    ecu = module.title,
-                    vinValue = detect?.vin,
-                    profileValue = detect?.profile?.title,
-                    moduleIdValue = module.id,
-                    brandIdValue = resolvedBrand
-                )
-                ObdSession.markDetect(detect?.vin, detect?.profile)
-                try {
-                    ObdSession.sensorsDiscovering = true
-                    val pids = obd.discoverSupportedPids()
-                    ObdSession.applySupportedPids(pids)
-                    WorkLog.append("Датчики (bitmask): ${pids.size}")
-                } catch (e: Exception) {
-                    DebugLog.w("home discoverSupportedPids: ${e.message}")
-                } finally {
-                    ObdSession.sensorsDiscovering = false
+                    var resolvedBrand = brandId
+                    detect?.vin?.let { vin ->
+                        BrandCatalog.matchByVin(this, vin)?.let { matched ->
+                            resolvedBrand = matched.id
+                            BrandCatalog.setLastBrandId(this, matched.id)
+                        }
+                    }
+                    ObdSession.universalSession = false
+                    ObdSession.markConnected(
+                        conn = "BT $mac",
+                        ecu = module.title,
+                        vinValue = detect?.vin,
+                        profileValue = detect?.profile?.title,
+                        moduleIdValue = module.id,
+                        brandIdValue = resolvedBrand
+                    )
+                    ObdSession.markDetect(detect?.vin, detect?.profile)
+                    try {
+                        ObdSession.sensorsDiscovering = true
+                        val pids = obd.discoverSupportedPids()
+                        ObdSession.applySupportedPids(pids)
+                        WorkLog.append("Датчики (bitmask): ${pids.size}")
+                    } catch (e: Exception) {
+                        DebugLog.w("home discoverSupportedPids: ${e.message}")
+                    } finally {
+                        ObdSession.sensorsDiscovering = false
+                    }
+                } else {
+                    val module = BrandCatalog.defaultModule(BrandCatalog.byId(this, "generic"))
+                        ?: VehicleCatalog.MODULES.first()
+                    obd.selectModule(module)
+                    obd.connect(this@HomeActivity, protocolOverride = ProtocolCatalog.AUTO)
+                    val vin = try {
+                        obd.readVin()
+                    } catch (e: Exception) {
+                        DebugLog.w("home readVin: ${e.message}")
+                        null
+                    }
+                    ObdSession.universalSession = true
+                    ObdSession.markConnected(
+                        conn = "BT $mac",
+                        ecu = module.title,
+                        vinValue = vin,
+                        profileValue = "Универсальный (OBD-II)",
+                        moduleIdValue = module.id,
+                        brandIdValue = "generic"
+                    )
+                    ObdSession.markDetect(vin, null)
+                    try {
+                        ObdSession.sensorsDiscovering = true
+                        obd.prepareUniversalMode()
+                        val found = obd.discoverUniversalSensors(full = false)
+                        ObdSession.applyFoundSensors(found)
+                        WorkLog.append("Датчики (универсальный): ${found.size}")
+                    } catch (e: Exception) {
+                        DebugLog.w("home discoverUniversalSensors: ${e.message}")
+                    } finally {
+                        ObdSession.sensorsDiscovering = false
+                    }
                 }
                 runOnUiThread {
                     connecting = false
